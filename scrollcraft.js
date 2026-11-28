@@ -1,3 +1,4 @@
+/* scroll-craft engine, Copyright (c) 2026 Nate Herk, MIT License. See scrollcraft-LICENSE.txt */
 /* ============================================================================
    scrollcraft: a scroll-driven interaction runtime
    ----------------------------------------------------------------------------
