@@ -3,15 +3,10 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <script>
-    // Apply the theme before first paint (no flash). The sleeve is printed on deep ink by default;
-    // the paper (light) version is an explicit choice the visitor makes with the toggle.
+    // The M+K intro plays once per visit (tab session), and never when reduced motion is asked for.
     (function () {
-      var saved = null;
-      try { saved = localStorage.getItem('theme'); } catch (e) { }
-      if (saved !== 'light') document.documentElement.dataset.theme = 'dark';
-      // The M+K intro plays once per visit (tab session), and never when reduced motion is asked for.
       try {
         if (!sessionStorage.getItem('intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
           document.documentElement.classList.add('intro-on');
@@ -35,7 +30,7 @@
   <meta property="og:image:alt" content="Metehan Karadeniz, Computer Science student at Bilkent University">
   <meta property="og:url" content="https://metehankaradeniz.com/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#2338A8">
+  <meta name="theme-color" content="#0A0E2A">
   <link rel="canonical" href="https://metehankaradeniz.com/">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -69,786 +64,375 @@
   ]
 }
 </script>
+  <link rel="stylesheet" href="scrollcraft.css">
   <style>
     /* ------------------------------------------------------------------
-       Liner notes: the page is set like the back of a record sleeve.
-       Two inks: cobalt printed as whole fields, blue-black ink on paper.
+       Record, two sides. The page is a record: the sleeve, Side A (About,
+       Crescendo), Side B (Credits, Contact), and the run-out groove.
+       Two inks as before: cobalt printed as whole fields, blue-black ground.
        ------------------------------------------------------------------ */
     :root {
-      color-scheme: light;
+      --sc-canvas: #0A0E2A;
+      --sc-surface: #131943;
+      --sc-ink: #ECEEFA;
+      --sc-ink-soft: #AEB5D6;
+      --sc-accent: #AEBBFF;
+      --sc-accent-ink: #0A0E2A;
+      --sc-font-display: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+      --sc-font-text: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+      --sc-shadow-color: 232 62% 4%;
+
       --cobalt: #2338A8;
       --cobalt-deep: #1A2A86;
-      --press: #0E1230;
-      /* fixed blue-black for pressed/hover fills, same in both themes */
       --on-cobalt: #F6F7FF;
       --on-cobalt-2: #C9D1FF;
-      /* secondary text on cobalt, 6.4:1 */
-      --paper: #FAFAF7;
-      --ink: #0E1230;
-      --ink-2: #454B6E;
-      /* secondary text on paper, 8.1:1 */
-      --rule: #CDD0DE;
-      --link: #2338A8;
-      --ground: var(--paper);
-      --text: var(--ink);
-      --text-2: var(--ink-2);
-      --measure: 66ch;
-      --pad: clamp(20px, 5vw, 64px);
-      --font: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
-    }
-
-    :root[data-theme="dark"] {
-      color-scheme: dark;
-      --paper: #0A0E2A;
-      --ink: #ECEEFA;
-      --ink-2: #AEB5D6;
+      --press: #0E1230;
       --rule: #2A3160;
-      --link: #AEBBFF;
-      --ground: var(--paper);
-      --text: var(--ink);
-      --text-2: var(--ink-2);
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-      scrollbar-color: var(--cobalt) var(--ground);
+      --vinyl: #16182A;
+      --vinyl-2: #222539;
     }
 
     body {
-      margin: 0;
-      background: var(--ground);
-      color: var(--text);
-      font-family: var(--font);
-      font-size: 18px;
-      line-height: 1.6;
+      background: var(--sc-canvas);
       font-variation-settings: "wdth" 100;
-      -webkit-font-smoothing: antialiased;
-      caret-color: var(--cobalt);
+      font-size: 18px;
+      letter-spacing: 0;
     }
 
-    ::selection {
-      background: var(--cobalt);
-      color: var(--on-cobalt);
-    }
+    a { color: var(--sc-accent); }
+    a:hover { text-decoration-thickness: 2px; }
 
-    a {
-      color: var(--link);
-      text-decoration-thickness: 1px;
-      text-underline-offset: 3px;
-    }
-
-    a:hover {
-      text-decoration-thickness: 2px;
-    }
-
-    :focus-visible {
-      outline: 2px solid currentColor;
-      outline-offset: 3px;
-    }
-
-    .front :focus-visible,
-    .contact :focus-visible {
-      outline-color: var(--on-cobalt);
-    }
-
-    .wrap {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 0 var(--pad);
-    }
-
-    .skip {
-      position: absolute;
-      left: -9999px;
-    }
-
-    .skip:focus {
-      left: 12px;
-      top: 12px;
-      z-index: 10;
-      background: var(--paper);
-      color: var(--ink);
-      padding: 8px 12px;
-    }
+    .skip { position: absolute; left: -9999px; }
+    .skip:focus { left: 12px; top: 12px; z-index: 200; background: var(--on-cobalt); color: var(--press); padding: 8px 12px; }
 
     svg.icon {
-      width: 1em;
-      height: 1em;
-      flex: none;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
+      width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor;
+      stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: inline-block;
     }
 
-    /* ---------- front of the sleeve: one cobalt field ---------- */
-    .front {
-      background: var(--cobalt);
-      color: var(--on-cobalt);
-    }
-
-    .front a {
-      color: var(--on-cobalt);
-    }
-
-    .bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      padding-top: 16px;
-      padding-bottom: 16px;
-      font-size: 15px;
-      border-bottom: 1px solid rgba(246, 247, 255, 0.28);
-    }
-
-    .bar .site {
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
-      font-weight: 600;
-      letter-spacing: 0.02em;
-      text-decoration: none;
-    }
-
-    .bar .site .mk {
-      width: 30px;
-      height: 27px;
-      margin-right: 12px;
-      flex: none;
-    }
-
-    /* ---------- intro: the monogram assembles itself ---------- */
-    .intro {
-      display: none;
-    }
-
-    .intro-on .intro {
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      display: grid;
-      place-items: center;
-      overflow: hidden;
-      background: var(--cobalt);
-      color: var(--on-cobalt);
-      cursor: pointer;
-      animation: intro-out 320ms ease-in 1500ms forwards;
-    }
-
-    .intro-mark {
-      position: relative;
-      width: min(68vw, 460px);
-      aspect-ratio: 1;
-    }
-
-    .intro-mark svg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-    }
-
-    .intro-notch {
-      fill: var(--cobalt);
-    }
-
-    .intro-m {
-      animation: intro-from-left 900ms cubic-bezier(0.22, 1, 0.36, 1) 120ms backwards;
-    }
-
-    .intro-k {
-      animation: intro-from-right 900ms cubic-bezier(0.22, 1, 0.36, 1) 200ms backwards;
-    }
-
-    @keyframes intro-from-left {
-      from { transform: translateX(-100vw); }
-    }
-
-    @keyframes intro-from-right {
-      from { transform: translateX(100vw); }
-    }
-
-    @keyframes intro-out {
-      to { opacity: 0; visibility: hidden; }
-    }
-
-    /* the portrait waits for the intro to clear before it is printed */
-    .intro-on .portrait img {
-      animation-delay: 1650ms;
-    }
-
-    .theme-toggle {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      min-height: 44px;
-      padding: 0 16px;
-      font: inherit;
-      white-space: nowrap;
-      font-size: 15px;
-      color: var(--on-cobalt);
-      background: transparent;
-      border: 1px solid rgba(246, 247, 255, 0.5);
-      border-radius: 0;
-      cursor: pointer;
-    }
-
-    .theme-toggle:hover {
-      background: var(--on-cobalt);
-      color: var(--cobalt);
-    }
-
-    .theme-toggle .when-dark,
-    [data-theme="dark"] .theme-toggle .when-light {
-      display: none;
-    }
-
-    [data-theme="dark"] .theme-toggle .when-dark {
-      display: inline;
-    }
-
-    .cover {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: clamp(28px, 5vw, 72px);
-      align-items: end;
-      padding-top: clamp(32px, 4.5vw, 56px);
-      padding-bottom: clamp(24px, 3.5vw, 40px);
-    }
-
-    h1 {
+    /* the signage face: condensed, uppercase, set tight because it is large */
+    .signage {
       margin: 0;
-      font-size: clamp(56px, 11vw, 96px);
-      line-height: 0.86;
       font-weight: 900;
       font-variation-settings: "wdth" 62;
-      letter-spacing: -0.01em;
       text-transform: uppercase;
+      line-height: 0.88;
+      letter-spacing: -0.01em;
     }
 
-    h1 span {
-      display: block;
-    }
-
-    .descriptor {
-      margin: 24px 0 0;
-      max-width: 34ch;
-      font-size: clamp(18px, 2vw, 21px);
-      line-height: 1.45;
-      color: var(--on-cobalt);
-    }
-
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 24px;
-    }
-
-    .act {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      min-height: 48px;
-      padding: 0 20px;
-      font-size: 16px;
+    .pos {
+      font-variation-settings: "wdth" 100;
       font-weight: 600;
-      text-decoration: none;
-      border: 1.5px solid var(--on-cobalt);
-      transition: background-color .15s ease-out, color .15s ease-out;
+      font-variant-numeric: tabular-nums;
+      color: var(--sc-accent);
     }
 
-    .cv-alt {
-      display: inline-flex;
-      align-items: center;
-      min-height: 48px;
-      padding: 0;
-      font-size: 16px;
-      color: var(--on-cobalt-2);
+    /* ---------- intro: the monogram assembles itself (unchanged) ---------- */
+    .intro { display: none; }
+    .intro-on .intro {
+      position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; overflow: hidden;
+      background: var(--cobalt); color: var(--on-cobalt); cursor: pointer;
+      animation: intro-out 320ms ease-in 1500ms forwards;
     }
+    .intro-mark { position: relative; width: min(68vw, 460px); aspect-ratio: 1; }
+    .intro-mark svg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+    .intro-notch { fill: var(--cobalt); }
+    .intro-m { animation: intro-from-left 900ms cubic-bezier(0.22, 1, 0.36, 1) 120ms backwards; }
+    .intro-k { animation: intro-from-right 900ms cubic-bezier(0.22, 1, 0.36, 1) 200ms backwards; }
+    @keyframes intro-from-left { from { transform: translateX(-100vw); } }
+    @keyframes intro-from-right { from { transform: translateX(100vw); } }
+    @keyframes intro-out { to { opacity: 0; visibility: hidden; } }
 
-    .front .cv-alt {
-      color: var(--on-cobalt-2);
-    }
-
-    .front .cv-alt:hover {
-      color: var(--on-cobalt);
-    }
-
-    .act.primary {
-      background: var(--on-cobalt);
-      color: var(--cobalt);
-    }
-
-    .front .act.primary {
-      color: var(--cobalt);
-    }
-
-    .act:hover {
-      background: var(--press);
-      border-color: var(--press);
-      color: var(--on-cobalt);
-    }
-
-    .front .act:hover {
-      color: var(--on-cobalt);
-    }
-
-    .portrait {
+    /* ---------- the record, drawn ---------- */
+    .disc {
       position: relative;
-      width: clamp(200px, min(26vw, 34vh), 340px);
       aspect-ratio: 1;
-      margin: 0;
-      background: var(--cobalt-deep);
-      overflow: hidden;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle, transparent 0 31%, rgba(255, 255, 255, 0.05) 31.4% 32%, transparent 32.4%),
+        radial-gradient(circle, transparent 0 66%, rgba(255, 255, 255, 0.07) 66.3% 67%, transparent 67.3%),
+        repeating-radial-gradient(circle, var(--vinyl) 0 2px, var(--vinyl-2) 2px 3px),
+        var(--vinyl);
+      box-shadow: var(--sc-e3), inset 0 0 0 1px rgba(236, 238, 250, 0.22), inset 0 0 0 6px rgba(10, 14, 42, 0.5);
     }
+    /* the label turns with the disc; the sheen does not, so rotation reads */
+    .disc__label {
+      position: absolute; inset: 31%;
+      border-radius: 50%;
+      background: var(--cobalt);
+      color: var(--on-cobalt);
+      display: grid; place-items: center;
+    }
+    .disc__label svg { width: 46%; height: auto; max-width: none; transform: translateY(-14%); }
+    .disc__label::after {
+      content: ""; position: absolute; width: 7%; aspect-ratio: 1; border-radius: 50%;
+      background: var(--sc-canvas); left: 46.5%; top: 46.5%;
+    }
+    .disc__sheen {
+      position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+      background: conic-gradient(from 20deg, transparent 0 6%, rgba(236, 238, 250, 0.16) 12%, transparent 19% 50%,
+          rgba(236, 238, 250, 0.12) 62%, transparent 69%);
+    }
+    .disc__spin { position: absolute; inset: 0; border-radius: 50%; will-change: transform; }
 
-    .portrait img {
-      display: block;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
+    /* ======================= 1 · the sleeve ======================= */
+    .sleeve-stage { display: grid; }
+    .groovefield {
+      position: absolute; inset: -20% -10%; pointer-events: none;
+      background: repeating-radial-gradient(circle at 78% 52%, transparent 0 18px, rgba(174, 187, 255, 0.035) 18px 19px);
+      -webkit-mask-image: radial-gradient(60% 70% at 78% 52%, #000 30%, transparent 75%);
+      mask-image: radial-gradient(60% 70% at 78% 52%, #000 30%, transparent 75%);
+    }
+    .wordmark {
+      position: absolute; z-index: 30; top: 0; left: var(--sc-gutter);
+      display: inline-flex; align-items: center; min-height: 64px; gap: 12px;
+      color: var(--sc-ink); text-decoration: none; font-size: 15px; font-weight: 600; letter-spacing: 0.02em;
+    }
+    .wordmark .mk { width: 30px; height: 27px; flex: none; max-width: none; }
+
+    .hero-copy {
+      position: absolute; z-index: 20; left: var(--sc-gutter); bottom: clamp(48px, 12vh, 120px);
+      width: min(40rem, 40vw);
+    }
+    .hero-copy h1 { font-size: clamp(64px, 7.6vw, 124px); }
+    .hero-copy h1 span { display: block; }
+    .descriptor {
+      margin: 24px 0 0; max-width: 34ch; font-size: clamp(18px, 1.5vw, 21px); line-height: 1.5;
+      color: var(--sc-ink); text-wrap: pretty;
+    }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 28px; }
+    .act {
+      display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px;
+      font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap;
+      color: var(--sc-ink); border: 1.5px solid var(--sc-ink);
+      transition: background-color 160ms var(--sc-ease-out), color 160ms var(--sc-ease-out), border-color 160ms var(--sc-ease-out);
+    }
+    .act.primary { background: var(--sc-ink); color: var(--press); }
+    .act:hover { background: var(--cobalt); border-color: var(--cobalt); color: var(--on-cobalt); text-decoration: none; }
+    .act:active { transform: translateY(1px); }
+    .cv-alt { display: inline-flex; align-items: center; min-height: 48px; font-size: 16px; color: var(--sc-ink-soft); }
+    .cv-alt:hover { color: var(--sc-ink); }
+
+    /* the rig: the record sits behind the sleeve and is pulled out by the scroll */
+    .rig {
+      --s: min(56vh, 28vw);
+      position: absolute; z-index: 10; top: 50%; left: calc(100% - var(--sc-gutter) - var(--s) * 1.7);
+      width: calc(var(--s) * 1.7); height: var(--s);
+      translate: 0 -46%;
+    }
+    .rig .pull {
+      position: absolute; top: 2%; left: 1%; width: calc(var(--s) * 0.96); height: calc(var(--s) * 0.96);
+      transform: translateX(calc(8% + var(--sc-p, 0) * 60%));
+    }
+    .rig .pull .disc { width: 100%; height: 100%; }
+    .rig .pull .disc__spin { transform: rotate(calc(var(--sc-p, 0) * 210deg)); }
+    .rig .lift { position: absolute; inset: 0 auto 0 0; width: var(--s); transform: translate3d(0, calc(var(--sc-p, 0) * 18px), 0); }
+    .sleeve {
+      position: relative; width: 100%; height: 100%; margin: 0;
+      background: var(--cobalt); overflow: hidden;
+      box-shadow: var(--sc-e3), inset 0 1px 0 rgba(246, 247, 255, 0.18);
+    }
+    .sleeve img {
+      position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover;
       object-position: 50% 28%;
     }
-
-    .portrait figcaption {
-      position: absolute;
-      left: 0;
-      bottom: 0;
-      padding: 4px 8px;
-      font-size: 13px;
-      background: var(--cobalt);
-      color: var(--on-cobalt-2);
+    .sleeve .mk { position: absolute; left: 6%; top: 6%; width: 13%; height: auto; color: var(--cobalt); max-width: none; }
+    .sleeve::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(115deg, rgba(255, 255, 255, 0.10), transparent 38%);
     }
 
-    /* ---------- tracklist: the table of contents ---------- */
-    .tracklist {
-      list-style: none;
-      margin: 0;
-      padding: 0 0 clamp(28px, 4vw, 48px);
-      border-top: 1px solid rgba(246, 247, 255, 0.28);
-      counter-reset: none;
+    /* ======================= 2 · A1 About ======================= */
+    .chapter { padding-block: clamp(96px, 12vw, 176px) 0; }
+    .chapter-h {
+      display: flex; align-items: baseline; gap: 16px; margin: 0 0 32px; padding-bottom: 16px;
+      border-bottom: 2px solid var(--sc-ink); font-size: clamp(40px, 5.4vw, 72px);
     }
+    .chapter-h .pos { font-size: 0.36em; }
+    .liner { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 64px); }
+    .lede { font-size: clamp(20px, 2.1vw, 26px); line-height: 1.5; margin: 0 0 16px; max-width: 34ch; text-wrap: pretty; }
+    .liner p.muted { color: var(--sc-ink-soft); margin: 0; max-width: 58ch; line-height: 1.65; }
+    .facts { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); font-size: 16px; }
+    .facts li { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+    .facts span:first-child { color: var(--sc-ink-soft); }
+    .facts span:last-child { text-align: right; }
 
-    .tracklist a {
-      display: grid;
-      grid-template-columns: 3.2em auto minmax(24px, 1fr) auto;
-      align-items: baseline;
-      gap: 16px;
-      padding: 12px 0;
-      text-decoration: none;
-      border-bottom: 1px solid rgba(246, 247, 255, 0.28);
-      font-size: clamp(18px, 2.2vw, 24px);
-      transition: background-color .15s ease-out, color .15s ease-out, box-shadow .15s ease-out;
+    /* ======================= 3 · A2 the needle drop (peak) ======================= */
+    .drop-stage {
+      --t: clamp(0, (var(--sc-p, 0) - 0.36) / 0.3, 1);       /* label opens into the app */
+      --arm: clamp(0, (var(--sc-p, 0) - 0.06) / 0.22, 1);     /* arm swings over and drops */
     }
-
-    .tracklist .pos {
-      font-variant-numeric: tabular-nums;
-      color: var(--on-cobalt-2);
-      font-size: 0.8em;
+    .deckbig {
+      --d: min(68vh, 40vw);
+      position: absolute; z-index: 5; top: 50%;
+      left: calc(max(var(--sc-gutter) + var(--d) * 0.66, 28vw) - var(--d) / 2);
+      width: var(--d); height: var(--d); translate: 0 -50%;
     }
-
-    .tracklist .title {
-      font-weight: 600;
-      font-variation-settings: "wdth" 80;
+    .deckbig .platter {
+      position: absolute; inset: -4%; border-radius: 50%;
+      background: radial-gradient(circle, #10143A 0 70%, #0D1132 70.5%);
+      box-shadow: inset 0 1px 0 rgba(236, 238, 250, 0.06), var(--sc-e2);
     }
-
-    .tracklist .lead {
-      border-bottom: 2px dotted rgba(246, 247, 255, 0.45);
-      transform: translateY(-0.3em);
+    .deckbig .disc { position: absolute; inset: 0; }
+    .deckbig .disc__spin { transform: rotate(calc(var(--sc-p, 0) * 620deg)); }
+    .deckbig .arm {
+      position: absolute; right: -14%; top: -12%; width: 46%; height: auto; max-width: none; overflow: visible;
+      transform-origin: 82% 12%;
+      transform: rotate(calc(-34deg + var(--arm) * 30deg));
+      opacity: calc(1 - var(--t));
+      z-index: 3;
     }
-
-    .tracklist .note {
-      color: var(--on-cobalt-2);
-      font-size: 0.75em;
-      text-align: right;
+    .app-window {
+      position: absolute; z-index: 2; margin: 0;
+      left: 50%; top: 50%; width: 130%; aspect-ratio: 16 / 10; translate: -50% -50%;
+      clip-path: circle(calc(var(--t) * 72%) at 50% 50%);
+      opacity: calc(var(--t) * 30);
+      box-shadow: var(--sc-e3);
     }
-
-    .tracklist a:hover,
-    .tracklist a:focus-visible {
-      background: var(--on-cobalt);
-      box-shadow: -10px 0 0 var(--on-cobalt), 10px 0 0 var(--on-cobalt);
-      color: var(--cobalt);
-      outline: none;
+    .app-window img { width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: top left; }
+    .drop-copy {
+      position: absolute; z-index: 20; right: var(--sc-gutter); top: 50%; translate: 0 -50%;
+      width: min(30rem, 34vw);
     }
+    .drop-copy h2 { display: flex; align-items: baseline; gap: 16px; font-size: clamp(48px, 6vw, 96px); margin: 0 0 24px; }
+    .drop-copy h2 .pos { font-size: 0.3em; }
+    .drop-copy .tag { font-size: 15px; color: var(--sc-ink-soft); margin: 0 0 12px; }
+    .drop-copy p { margin: 0 0 16px; line-height: 1.6; text-wrap: pretty; }
+    .drop-copy .more { position: absolute; left: 0; right: 0; top: 100%; }
+    .drop-copy .more p { color: var(--sc-ink-soft); }
 
-    .tracklist a:hover .pos,
-    .tracklist a:hover .note,
-    .tracklist a:focus-visible .pos,
-    .tracklist a:focus-visible .note {
-      color: var(--cobalt);
-    }
-
-    .tracklist a:hover .lead,
-    .tracklist a:focus-visible .lead {
-      border-bottom-color: var(--cobalt);
-    }
-
-    /* ---------- inner pages ---------- */
-    main section {
-      padding: clamp(56px, 8vw, 104px) 0 0;
-      scroll-margin-top: 12px;
-    }
-
-    h2 {
-      display: flex;
-      align-items: baseline;
-      gap: 16px;
-      margin: 0 0 28px;
-      padding-bottom: 16px;
-      border-bottom: 2px solid var(--text);
-      font-size: clamp(34px, 5vw, 56px);
-      line-height: 1;
-      font-weight: 900;
-      font-variation-settings: "wdth" 66;
-      text-transform: uppercase;
-      letter-spacing: -0.005em;
-    }
-
-    h2 .pos {
-      font-size: 0.42em;
-      font-weight: 600;
-      font-variation-settings: "wdth" 100;
-      font-variant-numeric: tabular-nums;
-      color: var(--cobalt);
-    }
-
-    [data-theme="dark"] h2 .pos {
-      color: var(--link);
-    }
-
-    h3 {
-      margin: 0 0 8px;
-      font-size: 20px;
-      font-weight: 600;
-    }
-
-    p {
-      margin: 0 0 16px;
-      max-width: var(--measure);
-    }
-
-    .muted {
-      color: var(--text-2);
-    }
-
-    /* About */
-    .about-body {
-      display: grid;
-      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-      gap: clamp(24px, 4vw, 56px);
-    }
-
-    .about-body .lede {
-      font-size: clamp(20px, 2.2vw, 24px);
-      line-height: 1.5;
-    }
-
-    .facts-list {
-      margin: 0;
-      padding: 0;
-      list-style: none;
-      border-top: 1px solid var(--rule);
-      font-size: 16px;
-    }
-
-    .facts-list li {
-      display: flex;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 12px 0;
-      border-bottom: 1px solid var(--rule);
-    }
-
-    .facts-list span:first-child {
-      color: var(--text-2);
-    }
-
-    .facts-list span:last-child {
-      text-align: right;
-    }
-
-    /* Crescendo */
-    .project-head {
-      display: grid;
-      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-      gap: clamp(24px, 4vw, 56px);
-      align-items: start;
-      margin-bottom: 32px;
-    }
-
-    .project-head .tag {
-      font-size: 15px;
-      color: var(--text-2);
-      margin: 0 0 12px;
-    }
-
-    .repo-links {
-      margin: 0;
-      padding: 0;
-      list-style: none;
-      border-top: 1px solid var(--rule);
-    }
-
+    /* ======================= 4 · the app, screen by screen ======================= */
+    .screens-stage { display: flex; align-items: center; }
+    .rail { gap: clamp(24px, 3vw, 48px); padding-inline: var(--sc-gutter); align-items: center; }
+    .rail > * { flex: none; }
+    .rail__lead { width: min(24rem, 80vw); }
+    .rail__lead p { margin: 0 0 16px; line-height: 1.6; }
+    .rail__lead .tag { color: var(--sc-ink-soft); font-size: 15px; }
+    .shot { margin: 0; width: min(64vw, 960px); }
+    .shot a { display: block; border: 1px solid var(--rule); background: #14110d; box-shadow: var(--sc-e2); }
+    .shot img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; }
+    .shot figcaption { padding-top: 12px; font-size: 14px; color: var(--sc-ink-soft); }
+    .rail__end { width: min(22rem, 80vw); }
+    .repo-links { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
     .repo-links a {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      min-height: 56px;
-      padding: 12px 0;
-      text-decoration: none;
-      color: var(--text);
-      border-bottom: 1px solid var(--rule);
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 64px; padding: 12px 0;
+      text-decoration: none; color: var(--sc-ink); border-bottom: 1px solid var(--rule);
     }
-
-    .repo-links a b {
-      font-size: 18px;
-      font-weight: 600;
-    }
-
-    .repo-links a span {
-      font-size: 15px;
-      color: var(--text-2);
-    }
-
-    .repo-links a .icon {
-      color: var(--link);
-      font-size: 20px;
-      transition: transform .15s ease-out;
-    }
-
-    .repo-links a:hover .icon {
-      transform: translate(2px, -2px);
-    }
-
-    .shots {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-      margin: 0;
-    }
-
-    .shots figure {
-      margin: 0;
-    }
-
-    .shots figure:first-child {
-      grid-column: 1 / -1;
-    }
-
-    .shots a {
-      display: block;
-      border: 1px solid var(--rule);
-      background: #14110d;
-    }
-
-    .shots img {
-      display: block;
-      width: 100%;
-      height: auto;
-      aspect-ratio: 16 / 10;
-      object-fit: cover;
-      object-position: top left;
-    }
-
-    .shots figcaption {
-      padding-top: 8px;
-      font-size: 14px;
-      color: var(--text-2);
-    }
-
-    /* Credits */
-    .credits {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0 clamp(24px, 4vw, 56px);
-      margin: 0;
-    }
-
-    .credits div {
-      display: grid;
-      grid-template-columns: 9.5em minmax(0, 1fr);
-      gap: 16px;
-      padding: 16px 0;
-      border-bottom: 1px solid var(--rule);
-    }
-
-    .credits dt {
-      color: var(--text-2);
-      font-size: 15px;
-      padding-top: 2px;
-    }
-
-    .credits dd {
-      margin: 0;
-      font-weight: 600;
-    }
-
-    .credits dd small {
-      font-weight: 400;
-      font-size: 15px;
-      color: var(--text-2);
-    }
-
-    /* Contact: the back cover closes in cobalt again */
-    .contact {
-      margin-top: clamp(64px, 9vw, 120px);
-      background: var(--cobalt);
-      color: var(--on-cobalt);
-    }
-
-    .contact .wrap {
-      padding-top: clamp(48px, 7vw, 88px);
-      padding-bottom: clamp(48px, 7vw, 88px);
-    }
-
-    .contact h2 {
-      border-bottom-color: var(--on-cobalt);
-    }
-
-    .contact h2 .pos {
-      color: var(--on-cobalt-2);
-    }
-
-    .contact p {
-      color: var(--on-cobalt);
-    }
-
-    .contact a {
-      color: var(--on-cobalt);
-    }
-
-    .email {
-      display: inline-block;
-      margin: 8px 0 32px;
-      font-size: clamp(24px, 4.4vw, 48px);
-      font-weight: 600;
-      font-variation-settings: "wdth" 75;
-      line-height: 1.1;
-      overflow-wrap: anywhere;
-      text-decoration-thickness: 2px;
-      text-underline-offset: 6px;
-    }
-
-    .contact .act:hover {
-      background: var(--press);
-      border-color: var(--press);
-    }
-
-    /* fine print at the foot of the sleeve */
-    footer {
-      padding: 32px 0 40px;
-      font-size: 14px;
-      color: var(--text-2);
-    }
-
-    footer .wrap {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 8px 24px;
-    }
-
-    /* one authored moment: the portrait is pulled through the press once, top to bottom.
-       It starts with the top of the photo already printed (a visible state), so a paused
-       animation never hides it; the rest is pulled through top to bottom. */
+    .repo-links b { font-size: 18px; font-weight: 600; }
+    .repo-links small { display: block; font-size: 15px; color: var(--sc-ink-soft); }
+    .repo-links .icon { color: var(--sc-accent); font-size: 20px; transition: transform 160ms var(--sc-ease-out); }
+    .repo-links a:hover .icon { transform: translate(2px, -2px); }
     @media (prefers-reduced-motion: no-preference) {
-      .portrait img {
-        animation: print-in 1200ms cubic-bezier(0.16, 1, 0.3, 1) 150ms backwards;
-      }
-
-      @keyframes print-in {
-        from {
-          clip-path: inset(0 0 55% 0);
-        }
-
-        to {
-          clip-path: inset(0 0 0 0);
-        }
+      .rail > :not(:first-child) {
+        opacity: clamp(0.55, (var(--sc-p, 0) * 3.2) - var(--i, 1) * 0.6 + 1, 1);
       }
     }
 
+    /* ======================= 5 · B1 Credits ======================= */
+    .credits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(24px, 4vw, 64px); margin: 0; }
+    .credits div { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--rule); }
+    .credits dt { color: var(--sc-ink-soft); font-size: 15px; padding-top: 2px; }
+    .credits dd { margin: 0; font-weight: 600; }
+    .credits dd small { font-weight: 400; font-size: 15px; color: var(--sc-ink-soft); }
+
+    /* ======================= 6 · B2 the run-out (back cover) ======================= */
+    .back { background: var(--cobalt); color: var(--on-cobalt); display: flex; flex-direction: column; }
+    .back :focus-visible { outline-color: var(--on-cobalt); }
+    .back a { color: var(--on-cobalt); }
+    .back__inner { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+    .back .chapter-h { border-bottom-color: var(--on-cobalt); }
+    .back .chapter-h .pos { color: var(--on-cobalt-2); }
+    .back p { margin: 0; max-width: 46ch; }
+    .email {
+      display: inline-block; margin: 16px 0 32px; font-size: clamp(28px, 4.6vw, 64px); font-weight: 600;
+      font-variation-settings: "wdth" 75; line-height: 1.1; overflow-wrap: anywhere;
+      text-decoration-thickness: 2px; text-underline-offset: 8px;
+    }
+    .back .act { color: var(--on-cobalt); border-color: var(--on-cobalt); }
+    .back .act:hover { background: var(--press); border-color: var(--press); }
+    .foot {
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px;
+      padding-block: 24px 32px; padding-right: 280px; font-size: 14px; color: var(--on-cobalt-2);
+      border-top: 1px solid rgba(246, 247, 255, 0.28);
+    }
+
+    /* ======================= the deck (signature): plays the page ======================= */
+    .deck {
+      position: fixed; z-index: 80; right: 20px; bottom: 20px;
+      display: flex; align-items: center; gap: 16px;
+      opacity: 0; transition: opacity 240ms var(--sc-ease-out);
+    }
+    .deck.on { opacity: 1; }
+    .deck__tracks {
+      list-style: none; margin: 0; padding: 8px 12px; display: grid; gap: 0;
+      background: rgba(10, 14, 42, 0.86); border: 1px solid var(--rule);
+      -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    }
+    .deck__tracks a {
+      display: flex; gap: 10px; align-items: baseline; min-height: 28px; padding: 2px 0;
+      font-size: 13px; color: var(--sc-ink-soft); text-decoration: none; white-space: nowrap;
+    }
+    .deck__tracks a span { font-variant-numeric: tabular-nums; width: 1.8em; }
+    .deck__tracks a:hover { color: var(--sc-ink); }
+    .deck__tracks a[aria-current="true"] { color: var(--sc-ink); font-weight: 600; }
+    .deck__tracks a[aria-current="true"] span { color: var(--sc-accent); }
+    .deck__player { position: relative; width: 96px; height: 96px; flex: none; }
+    .deck__player .platter {
+      position: absolute; inset: 0; border-radius: 8px; background: #121741;
+      box-shadow: var(--sc-e2), inset 0 1px 0 rgba(236, 238, 250, 0.08);
+    }
+    .deck__player .disc { position: absolute; inset: 10px; box-shadow: none; }
+    .deck__player .disc__label svg { width: 52%; }
+    .deck__arm { position: absolute; right: 2px; top: 2px; width: 48px; height: 48px; max-width: none; overflow: visible; transform-origin: 40px 8px; }
+    .deck.ended .disc { filter: brightness(0.92); }
+    .back-on .deck__tracks { background: rgba(26, 42, 134, 0.9); border-color: rgba(246, 247, 255, 0.28); }
+
+    /* ---------- smaller screens: re-composed, not shrunk ---------- */
+    @media (max-width: 900px) {
+      .liner, .credits { grid-template-columns: minmax(0, 1fr); }
+      .deck__tracks { display: none; }
+      .deck__player { width: 64px; height: 64px; }
+      .deck__player .disc { inset: 7px; }
+      .deck__arm { width: 32px; height: 32px; transform-origin: 27px 5px; }
+
+      .hero-copy { left: var(--sc-gutter); right: var(--sc-gutter); width: auto; bottom: clamp(24px, 5vh, 48px); }
+      .hero-copy h1 { font-size: clamp(44px, 13vw, 72px); }
+      .descriptor { margin-top: 16px; font-size: 16px; }
+      .actions { margin-top: 20px; }
+      .rig { --s: min(50vw, 30vh); top: calc(64px + 2vh); left: var(--sc-gutter); translate: 0 0; }
+      .rig .pull { transform: translateX(calc(8% + var(--sc-p, 0) * 56%)); }
+
+      .deckbig { --d: min(78vw, 40vh); left: 50%; top: calc(64px + 2vh); translate: -50% 0; }
+      .app-window { width: 112%; }
+      .drop-copy { left: var(--sc-gutter); right: var(--sc-gutter); width: auto; top: auto; bottom: clamp(24px, 5vh, 48px); translate: none; }
+      .drop-copy h2 { font-size: clamp(40px, 12vw, 64px); margin-bottom: 12px; }
+      .drop-copy .more { position: static; }
+      .drop-copy p { font-size: 16px; margin-bottom: 8px; }
+      .shot { width: 84vw; }
+      .credits div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+      .foot { padding-right: 88px; }
+    }
+    @media (max-width: 900px) and (max-height: 700px) {
+      .drop-copy .more { display: none; }
+    }
+
+    /* reduced motion: the static composition keeps the record half out and the app open */
     @media (prefers-reduced-motion: reduce) {
-      html {
-        scroll-behavior: auto;
-      }
-    }
-
-    /* ---------- smaller screens ---------- */
-    @media (max-width: 820px) {
-
-      .about-body,
-      .project-head,
-      .credits {
-        grid-template-columns: minmax(0, 1fr);
-      }
-    }
-
-    @media (max-width: 640px) {
-      body {
-        font-size: 17px;
-      }
-
-      .cover {
-        grid-template-columns: minmax(0, 1fr);
-        align-items: start;
-      }
-
-      .theme-toggle .v {
-        display: none;
-      }
-
-      .portrait {
-        order: -1;
-        width: min(220px, 58vw);
-      }
-
-      .tracklist a {
-        grid-template-columns: 2.6em auto minmax(16px, 1fr) auto;
-        gap: 12px;
-      }
-
-      .shots {
-        grid-template-columns: minmax(0, 1fr);
-      }
-
-      .credits div {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 2px;
-      }
+      .rig .pull { transform: translateX(40%); }
+      .rig .lift { transform: none; }
+      .drop-stage { --t: 1; --arm: 1; }
+      .deckbig .disc__spin, .rig .pull .disc__spin { transform: none; }
+      .deck { transition: none; }
     }
 
     @media print {
-
-      .bar,
-      .theme-toggle,
-      .actions {
-        display: none;
-      }
-
-      .front,
-      .contact {
-        background: #fff;
-        color: #000;
-      }
+      .deck, .intro, .rig, .deckbig { display: none; }
     }
   </style>
-  <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
-  <link rel="icon" href="favicon.ico?v=2" sizes="16x16 32x32 48x48">
-  <link rel="icon" type="image/png" sizes="512x512" href="mk-icon.png?v=2">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 </head>
 
 <body>
   <a class="skip" href="#main">Skip to content</a>
-
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="i-out" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" /></symbol>
     <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v12M6 11l6 6 6-6M5 20h14" /></symbol>
@@ -857,6 +441,7 @@
     <symbol id="mk-m-full" viewBox="0 0 1080 1080"><path fill="currentColor" d="M186.375 562 L186.375 218 L340.375 218 L371.875 339 C373.208 343.333 375.125 350.5 377.625 360.5 C380.125 370.5 382.792 381.333 385.625 393 C388.458 404.667 391.042 415.5 393.375 425.5 L397.375 425.5 C399.042 418.167 401.125 409.417 403.625 399.25 C406.125 389.083 408.708 378.667 411.375 368 C414.042 357.333 416.375 347.667 418.375 339 L449.875 218 L598.375 218 L598.375 562 L492.875 562 L492.875 438 C492.875 424.667 492.958 410.917 493.125 396.75 C493.292 382.583 493.458 369.167 493.625 356.5 C493.792 343.833 493.875 333.333 493.875 325 L489.875 325 C488.875 331.667 487.458 339.5 485.625 348.5 C483.792 357.5 481.875 366.417 479.875 375.25 C477.875 384.083 475.875 391.833 473.875 398.5 L429.375 562 L346.875 562 L301.875 398.5 C300.208 391.833 298.292 384.083 296.125 375.25 C293.958 366.417 292.042 357.5 290.375 348.5 C288.708 339.5 287.208 331.833 285.875 325.5 L281.875 325.5 C282.208 333.833 282.542 344.333 282.875 357 C283.208 369.667 283.458 383 283.625 397 C283.792 411 283.875 424.667 283.875 438 L283.875 562 Z" /></symbol>
     <symbol id="mk-k" viewBox="0 0 1080 1080"><polygon fill="currentColor" points="521.125,862 521.125,518 631.625,518 631.625,665 754.125,518 891.125,518 767.625,659.5 893.625,862 763.125,862 690.125,733.5 631.625,790 631.625,862" /></symbol>
   </svg>
+  <div class="sc-grain" aria-hidden="true"></div>
 
   <!-- intro: M comes in from the left, K from the right, until the K's corner locks into the M's notch -->
   <div class="intro" aria-hidden="true">
@@ -867,18 +452,49 @@
     </div>
   </div>
 
-  <header class="front">
-    <div class="wrap">
-      <div class="bar">
-        <a class="site" href="#top"><svg class="mk" viewBox="186 218 708 644" aria-hidden="true"><use href="#mk-m" width="1080" height="1080" /><use href="#mk-k" width="1080" height="1080" /></svg>metehankaradeniz.com</a>
-        <button class="theme-toggle" type="button">
-          <span class="when-light">Ink<span class="v"> version</span></span><span class="when-dark">Paper<span class="v"> version</span></span>
-        </button>
+  <!-- the deck: a turntable that plays the page. The arm is where you are; the list jumps. -->
+  <nav class="deck" aria-label="Tracks">
+    <ol class="deck__tracks">
+      <li><a href="#about" data-track="0"><span>A1</span>About</a></li>
+      <li><a href="#crescendo" data-track="1"><span>A2</span>Crescendo</a></li>
+      <li><a href="#credits" data-track="2"><span>B1</span>Credits</a></li>
+      <li><a href="#contact" data-track="3"><span>B2</span>Contact</a></li>
+    </ol>
+    <div class="deck__player" aria-hidden="true">
+      <div class="platter"></div>
+      <div class="disc">
+        <div class="disc__spin"><div class="disc__label"><svg viewBox="186 218 708 644"><use href="#mk-m" width="1080" height="1080" /><use href="#mk-k" width="1080" height="1080" /></svg></div></div>
+        <div class="disc__sheen"></div>
       </div>
+      <svg class="deck__arm" viewBox="0 0 48 48"><circle cx="40" cy="8" r="5" fill="#2A3160" /><path d="M40 8 L30 34 L22 42" fill="none" stroke="#C9D1FF" stroke-width="2.4" stroke-linecap="round" /><rect x="17" y="39" width="9" height="6" rx="1" fill="#ECEEFA" transform="rotate(-38 21 42)" /></svg>
+    </div>
+  </nav>
 
-      <div class="cover" id="top">
-        <div>
-          <h1><span>Metehan</span><span>Karadeniz</span></h1>
+  <main id="main">
+
+    <!-- 1 · the sleeve: the record is pulled out of it as you scroll -->
+    <section id="top" class="act-sleeve" data-sc-act="pin" data-sc-span="2.2" data-sc-drift="#0A0E2A" aria-label="Introduction">
+      <div data-sc-stage class="sleeve-stage">
+        <div class="groovefield" data-sc-parallax="-1.4" aria-hidden="true"></div>
+        <a class="wordmark" href="#top"><svg class="mk" viewBox="186 218 708 644" aria-hidden="true"><use href="#mk-m" width="1080" height="1080" /><use href="#mk-k" width="1080" height="1080" /></svg>metehankaradeniz.com</a>
+
+        <div class="rig">
+          <div class="pull" aria-hidden="true">
+            <div class="disc">
+              <div class="disc__spin"><div class="disc__label"><svg viewBox="186 218 708 644"><use href="#mk-m" width="1080" height="1080" /><use href="#mk-k" width="1080" height="1080" /></svg></div></div>
+              <div class="disc__sheen"></div>
+            </div>
+          </div>
+          <div class="lift">
+            <figure class="sleeve" data-sc-tilt="5">
+              <img src="headshot.jpg" alt="Portrait of Metehan Karadeniz" width="640" height="640">
+              <svg class="mk" viewBox="186 218 708 644" aria-hidden="true"><use href="#mk-m" width="1080" height="1080" /><use href="#mk-k" width="1080" height="1080" /></svg>
+            </figure>
+          </div>
+        </div>
+
+        <div class="hero-copy" data-sc-cue="0 1 0 0.2">
+          <h1 class="signage"><span>Metehan</span><span>Karadeniz</span></h1>
           <p class="descriptor">Computer Science student at Bilkent University in Ankara. I write Python and Java,
             and I'm building Crescendo, a track-by-track music rating app.</p>
           <div class="actions">
@@ -889,32 +505,14 @@
             <a class="cv-alt" href="Metehan_Karadeniz_CV_TR.pdf" download lang="tr" hreflang="tr">Türkçe</a>
           </div>
         </div>
-        <figure class="portrait">
-          <img src="headshot.jpg" alt="Portrait of Metehan Karadeniz" width="640" height="640">
-        </figure>
       </div>
+    </section>
 
-      <nav aria-label="Contents">
-        <ol class="tracklist">
-          <li><a href="#about"><span class="pos">A1</span><span class="title">About</span><span class="lead"
-                aria-hidden="true"></span><span class="note">Bilkent, Ankara</span></a></li>
-          <li><a href="#crescendo"><span class="pos">A2</span><span class="title">Crescendo</span><span class="lead"
-                aria-hidden="true"></span><span class="note">In progress</span></a></li>
-          <li><a href="#credits"><span class="pos">B1</span><span class="title">Credits</span><span class="lead"
-                aria-hidden="true"></span><span class="note">Python, Java, Flutter</span></a></li>
-          <li><a href="#contact"><span class="pos">B2</span><span class="title">Contact</span><span class="lead"
-                aria-hidden="true"></span><span class="note">Email, CV</span></a></li>
-        </ol>
-      </nav>
-    </div>
-  </header>
-
-  <main id="main">
-    <div class="wrap">
-
-      <section id="about" aria-labelledby="about-h">
-        <h2 id="about-h"><span class="pos">A1</span>About</h2>
-        <div class="about-body">
+    <!-- 2 · A1 About: liner notes, the quiet before the drop -->
+    <section id="about" class="chapter" data-sc-act="flow" data-sc-drift="#0C1036" aria-labelledby="about-h">
+      <div class="sc-wrap">
+        <h2 id="about-h" class="signage chapter-h" data-sc-in><span class="pos">A1</span>About</h2>
+        <div class="liner" data-sc-in data-sc-stagger="70">
           <div>
             <p class="lede">I'm a second-year Computer Science student at Bilkent University. Most of my code is in
               Java and Python, and I'm learning C++ this year.</p>
@@ -922,145 +520,141 @@
               albums song by song. I'm also on the MCT committee of Bilkent's Management and Economics Community.
               I also help organize the StepForward career conference.</p>
           </div>
-          <ul class="facts-list" aria-label="At a glance">
+          <ul class="facts" aria-label="At a glance">
             <li><span>Studying</span><span>B.Sc. Computer Science</span></li>
             <li><span>At</span><span>Bilkent University</span></li>
             <li><span>Graduating</span><span>Expected 2029</span></li>
             <li><span>Based in</span><span>Ankara, Türkiye</span></li>
           </ul>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <section id="crescendo" aria-labelledby="crescendo-h">
-        <h2 id="crescendo-h"><span class="pos">A2</span>Crescendo</h2>
-        <div class="project-head">
-          <div>
+    <!-- 3 · A2 the needle drop: the peak. The label opens into the app. -->
+    <section id="crescendo" data-sc-act="pin" data-sc-span="3.4" data-sc-drift="#070A20" aria-labelledby="crescendo-h">
+      <div data-sc-stage class="drop-stage">
+        <div class="deckbig">
+          <div class="platter" aria-hidden="true"></div>
+          <div class="disc" aria-hidden="true">
+            <div class="disc__spin"><div class="disc__label"><svg viewBox="186 218 708 644"><use href="#mk-m" width="1080" height="1080" /><use href="#mk-k" width="1080" height="1080" /></svg></div></div>
+            <div class="disc__sheen"></div>
+          </div>
+          <figure class="app-window">
+            <img src="crescendo-home.jpg" width="1440" height="900"
+              alt="Crescendo main page: the headline Every song gets a score, album search, and a bin of album covers wearing orange score stickers">
+          </figure>
+          <svg class="arm" viewBox="0 0 200 200" aria-hidden="true"><circle cx="164" cy="24" r="18" fill="#1A2A86" /><circle cx="164" cy="24" r="7" fill="#AEBBFF" /><path d="M164 24 L118 150 L84 182" fill="none" stroke="#C9D1FF" stroke-width="6" stroke-linecap="round" /><rect x="66" y="172" width="34" height="22" rx="3" fill="#ECEEFA" transform="rotate(-40 83 183)" /></svg>
+        </div>
+
+        <div class="drop-copy">
+          <div data-sc-cue="0 1 0 0.04">
+            <h2 id="crescendo-h" class="signage"><span class="pos">A2</span>Crescendo</h2>
             <p class="tag">Python server and Flutter app, in progress</p>
             <p>A music rating app where every song gets its own score. Search any album, rate it track by track in
               half-stars, and Crescendo builds a "Taste DNA" profile from your ratings and shows how closely your
               taste matches other listeners.</p>
-            <p class="muted">The web version is a single Python server on the standard library with SQLite and
-              MusicBrainz data. The Android app is written in Flutter against the same JSON API.</p>
           </div>
-          <ul class="repo-links">
-            <li><a href="https://github.com/metehankaraden1z/crescendo-web" target="_blank" rel="noopener">
-                <span><b>Web version</b><br><span>Source on GitHub</span></span>
-                <svg class="icon" aria-hidden="true"><use href="#i-out" /></svg></a></li>
-            <li><a href="https://github.com/metehankaraden1z/crescendo-android" target="_blank" rel="noopener">
-                <span><b>Android app</b><br><span>Source on GitHub</span></span>
-                <svg class="icon" aria-hidden="true"><use href="#i-out" /></svg></a></li>
-          </ul>
+          <div class="more" data-sc-cue="0.5 1 0.2 0.04">
+            <p>The web version is a single Python server on the standard library with SQLite and MusicBrainz data.
+              The Android app is written in Flutter against the same JSON API.</p>
+          </div>
         </div>
+      </div>
+    </section>
 
-        <div class="shots">
-          <figure>
-            <a href="crescendo-home.jpg" target="_blank" rel="noopener">
-              <img src="crescendo-home.jpg" width="1440" height="900" loading="lazy"
-                alt="Crescendo main page: the headline Every song gets a score, album search, and a bin of album covers wearing orange score stickers"></a>
-            <figcaption>Main page</figcaption>
-          </figure>
-          <figure>
+    <!-- 4 · the app, screen by screen, travelling sideways -->
+    <section data-sc-act="pan" data-sc-span="2.6" data-sc-drift="#0A0E2A" aria-label="Crescendo screens and source">
+      <div data-sc-stage class="screens-stage">
+        <div class="rail" data-sc-pan="0.04">
+          <div class="rail__lead">
+            <p class="tag">Crescendo, as it runs today</p>
+            <p>The album page rates every track on its own line. Reviews sit under the tracklist.</p>
+          </div>
+          <figure class="shot" style="--i:1">
             <a href="crescendo-eminem-show.jpg" target="_blank" rel="noopener">
               <img src="crescendo-eminem-show.jpg" width="1440" height="900" loading="lazy"
                 alt="Crescendo album page for The Eminem Show: community average, the user's album rating and per-track star ratings"></a>
             <figcaption>Album page, The Eminem Show</figcaption>
           </figure>
-          <figure>
+          <figure class="shot" style="--i:2">
             <a href="crescendo-graduation-reviews.jpg" target="_blank" rel="noopener">
               <img src="crescendo-graduation-reviews.jpg" width="1440" height="900" loading="lazy"
                 alt="Crescendo reviews for Graduation: listeners' written reviews with star ratings, and a box to write your own"></a>
             <figcaption>Reviews, Graduation</figcaption>
           </figure>
-        </div>
-      </section>
-
-      <section id="credits" aria-labelledby="credits-h">
-        <h2 id="credits-h"><span class="pos">B1</span>Credits</h2>
-        <dl class="credits">
-          <div>
-            <dt>Languages</dt>
-            <dd>Python, Java <small>and C++, learning</small></dd>
+          <div class="rail__end" style="--i:3">
+            <ul class="repo-links">
+              <li><a href="https://github.com/metehankaraden1z/crescendo-web" target="_blank" rel="noopener">
+                  <span><b>Web version</b><small>Source on GitHub</small></span>
+                  <svg class="icon" aria-hidden="true"><use href="#i-out" /></svg></a></li>
+              <li><a href="https://github.com/metehankaraden1z/crescendo-android" target="_blank" rel="noopener">
+                  <span><b>Android app</b><small>Source on GitHub</small></span>
+                  <svg class="icon" aria-hidden="true"><use href="#i-out" /></svg></a></li>
+            </ul>
           </div>
-          <div>
-            <dt>Web</dt>
-            <dd>HTML, CSS, JavaScript</dd>
-          </div>
-          <div>
-            <dt>Mobile</dt>
-            <dd>Flutter, Dart</dd>
-          </div>
-          <div>
-            <dt>Data</dt>
-            <dd>SQLite, REST and JSON APIs</dd>
-          </div>
-          <div>
-            <dt>Tools</dt>
-            <dd>Git, GitHub</dd>
-          </div>
-          <div>
-            <dt>Speaks</dt>
-            <dd>Turkish <small>native</small>, English <small>fluent</small></dd>
-          </div>
-          <div>
-            <dt>Studies</dt>
-            <dd>Bilkent University <small>B.Sc. Computer Science, expected 2029</small></dd>
-          </div>
-          <div>
-            <dt>Club</dt>
-            <dd>Management and Economics Community <small>MCT committee, StepForward team</small></dd>
-          </div>
-        </dl>
-      </section>
-
-    </div>
-
-    <section class="contact" id="contact" aria-labelledby="contact-h">
-      <div class="wrap">
-        <h2 id="contact-h"><span class="pos">B2</span>Contact</h2>
-        <p>Email is the quickest way to reach me, for internships, projects or anything else.</p>
-        <a class="email" href="mailto:karadenizmetehan25@gmail.com">karadenizmetehan25@<wbr>gmail.com</a>
-        <div class="actions">
-          <a class="act" href="https://www.linkedin.com/in/metehan-karadeniz-0649ba381/" target="_blank"
-            rel="noopener">LinkedIn <svg class="icon" aria-hidden="true"><use href="#i-out" /></svg></a>
-          <a class="act" href="https://github.com/metehankaraden1z" target="_blank" rel="noopener">GitHub <svg
-              class="icon" aria-hidden="true"><use href="#i-out" /></svg></a>
-          <a class="act" href="Metehan_Karadeniz_CV_EN.pdf" download><svg class="icon" aria-hidden="true"><use href="#i-down" /></svg>CV, English</a>
-          <a class="act" href="Metehan_Karadeniz_CV_TR.pdf" download lang="tr" hreflang="tr"><svg class="icon"
-              aria-hidden="true"><use href="#i-down" /></svg>CV, Türkçe</a>
         </div>
       </div>
     </section>
+
+    <!-- 5 · B1 Credits: set like the credits on a sleeve -->
+    <section id="credits" class="chapter" data-sc-act="flow" data-sc-drift="#0C1036" aria-labelledby="credits-h">
+      <div class="sc-wrap">
+        <h2 id="credits-h" class="signage chapter-h" data-sc-in><span class="pos">B1</span>Credits</h2>
+        <dl class="credits" data-sc-in data-sc-stagger="40">
+          <div><dt>Languages</dt><dd>Python, Java <small>and C++, learning</small></dd></div>
+          <div><dt>Web</dt><dd>HTML, CSS, JavaScript</dd></div>
+          <div><dt>Mobile</dt><dd>Flutter, Dart</dd></div>
+          <div><dt>Data</dt><dd>SQLite, REST and JSON APIs</dd></div>
+          <div><dt>Tools</dt><dd>Git, GitHub</dd></div>
+          <div><dt>Speaks</dt><dd>Turkish <small>native</small>, English <small>fluent</small></dd></div>
+          <div><dt>Studies</dt><dd>Bilkent University <small>B.Sc. Computer Science, expected 2029</small></dd></div>
+          <div><dt>Club</dt><dd>Management and Economics Community <small>MCT committee, StepForward team</small></dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- 6 · B2 the run-out groove: the back cover holds the one action -->
+    <section id="contact" data-sc-act="pin" data-sc-span="1.2" aria-labelledby="contact-h">
+      <div data-sc-stage class="back">
+        <div class="back__inner sc-wrap">
+          <div data-sc-cue="0 1 0 0">
+            <h2 id="contact-h" class="signage chapter-h"><span class="pos">B2</span>Contact</h2>
+            <p>Email is the quickest way to reach me, for internships, projects or anything else.</p>
+            <a class="email" href="mailto:karadenizmetehan25@gmail.com">karadenizmetehan25@<wbr>gmail.com</a>
+            <div class="actions">
+              <a class="act" href="https://www.linkedin.com/in/metehan-karadeniz-0649ba381/" target="_blank"
+                rel="noopener">LinkedIn <svg class="icon" aria-hidden="true"><use href="#i-out" /></svg></a>
+              <a class="act" href="https://github.com/metehankaraden1z" target="_blank" rel="noopener">GitHub <svg
+                  class="icon" aria-hidden="true"><use href="#i-out" /></svg></a>
+              <a class="act" href="Metehan_Karadeniz_CV_EN.pdf" download><svg class="icon" aria-hidden="true"><use href="#i-down" /></svg>CV, English</a>
+              <a class="act" href="Metehan_Karadeniz_CV_TR.pdf" download lang="tr" hreflang="tr"><svg class="icon"
+                  aria-hidden="true"><use href="#i-down" /></svg>CV, Türkçe</a>
+            </div>
+          </div>
+        </div>
+        <footer class="foot sc-wrap">
+          <span>&copy; <span id="year">2026</span> Metehan Karadeniz</span>
+          <span>Written and built in Ankara</span>
+        </footer>
+      </div>
+    </section>
+
   </main>
 
-  <footer>
-    <div class="wrap">
-      <span>&copy; <span id="year">2026</span> Metehan Karadeniz</span>
-      <span>Written and built in Ankara</span>
-    </div>
-  </footer>
-
+  <script src="scrollcraft.js"></script>
   <script>
-    // ink (default) / paper toggle; the choice is remembered in this browser
+    ScrollCraft.mount(document.body);
     const root = document.documentElement;
-    const themeBtn = document.querySelector('.theme-toggle');
-    themeBtn.addEventListener('click', () => {
-      const dark = root.dataset.theme !== 'dark';
-      if (dark) root.dataset.theme = 'dark'; else delete root.dataset.theme;
-      try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) { }
-    });
     document.getElementById('year').textContent = new Date().getFullYear();
 
-    // the intro removes itself once it has faded; a click or a key skips it
+    // ---- the intro removes itself once it has faded; a click or a key skips it (unchanged) ----
     const intro = document.querySelector('.intro');
     const endIntro = () => root.classList.remove('intro-on');
     if (root.classList.contains('intro-on')) {
       intro.addEventListener('animationend', (e) => { if (e.animationName === 'intro-out') endIntro(); });
       intro.addEventListener('click', endIntro);
       addEventListener('keydown', endIntro, { once: true });
-      setTimeout(endIntro, 2600); // never stay over the page, whatever happens to the animation
-
-      // The M arrives whole. As the K's top-left corner pushes in, the notch is cut out of the M right in
-      // front of it (keeping the drawing's 20-unit gap), so the notch exists only once the K reaches it.
+      setTimeout(endIntro, 2600);
       const mark = intro.querySelector('.intro-mark');
       const kEl = intro.querySelector('.intro-k');
       const notch = intro.querySelector('.intro-notch');
@@ -1074,8 +668,64 @@
       };
       requestAnimationFrame(carve);
     }
-  </script>
 
+    // ---- the deck: the disc turns only while you scroll (backwards on the way up) and coasts to a stop;
+    //      the arm crosses one groove band per track, so its angle is where you are on the page ----
+    (() => {
+      const deck = document.querySelector('.deck');
+      const spin = deck.querySelector('.disc__spin');
+      const arm = deck.querySelector('.deck__arm');
+      const links = [...deck.querySelectorAll('[data-track]')];
+      const tracks = ['about', 'crescendo', 'credits', 'contact'].map((id) => document.getElementById(id));
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const REST = -40, OUTER = -26, INNER = -3, RUNOUT = 2;
+      let starts = [], end = 1, lastY = scrollY, angle = 0, w = 0, current = -1;
+
+      const measure = () => {
+        starts = tracks.map((el) => el.getBoundingClientRect().top + scrollY - innerHeight * 0.5);
+        end = document.documentElement.scrollHeight - innerHeight;
+      };
+      const armAngle = (y) => {
+        if (y >= end - 2) return RUNOUT;
+        if (y < starts[0]) return REST + (OUTER - REST) * Math.max(0, Math.min(1, (y - starts[0] + innerHeight * 0.6) / (innerHeight * 0.6)));
+        const band = (INNER - OUTER) / tracks.length;
+        for (let i = tracks.length - 1; i >= 0; i--) {
+          if (y >= starts[i]) {
+            const next = i + 1 < tracks.length ? starts[i + 1] : end;
+            const f = Math.max(0, Math.min(1, (y - starts[i]) / Math.max(1, next - starts[i])));
+            return OUTER + band * (i + f * 0.86);
+          }
+        }
+        return REST;
+      };
+      const frame = () => {
+        const y = scrollY;
+        const dy = y - lastY; lastY = y;
+        const ended = y >= end - 2;
+        if (!still) {
+          w = ended ? w * 0.8 : w * 0.9 + Math.max(-60, Math.min(60, dy)) * 0.06;
+          if (Math.abs(w) < 0.01) w = 0;
+          angle += w;
+          spin.style.transform = `rotate(${angle.toFixed(2)}deg)`;
+        }
+        arm.style.transform = `rotate(${armAngle(y).toFixed(2)}deg)`;
+        deck.classList.toggle('on', y > innerHeight * 0.35);
+        deck.classList.toggle('ended', ended);
+        document.body.classList.toggle('back-on', y >= starts[3]);
+        let idx = -1;
+        for (let i = 0; i < tracks.length; i++) if (y >= starts[i]) idx = i;
+        if (idx !== current) {
+          current = idx;
+          links.forEach((a, i) => a.setAttribute('aria-current', i === idx ? 'true' : 'false'));
+        }
+        requestAnimationFrame(frame);
+      };
+      measure();
+      addEventListener('resize', measure);
+      addEventListener('load', measure);
+      requestAnimationFrame(frame);
+    })();
+  </script>
 </body>
 
 </html>
