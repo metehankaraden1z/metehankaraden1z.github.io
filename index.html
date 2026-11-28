@@ -201,8 +201,8 @@
       justify-content: space-between;
       align-items: center;
       gap: 16px;
-      padding-top: 14px;
-      padding-bottom: 14px;
+      padding-top: 16px;
+      padding-bottom: 16px;
       font-size: 15px;
       border-bottom: 1px solid rgba(246, 247, 255, 0.28);
     }
@@ -211,7 +211,7 @@
       display: inline-flex;
       align-items: center;
       min-height: 44px;
-      font-weight: 700;
+      font-weight: 600;
       letter-spacing: 0.02em;
       text-decoration: none;
     }
@@ -288,8 +288,9 @@
       align-items: center;
       gap: 8px;
       min-height: 44px;
-      padding: 0 14px;
+      padding: 0 16px;
       font: inherit;
+      white-space: nowrap;
       font-size: 15px;
       color: var(--on-cobalt);
       background: transparent;
@@ -336,7 +337,7 @@
     }
 
     .descriptor {
-      margin: 22px 0 0;
+      margin: 24px 0 0;
       max-width: 34ch;
       font-size: clamp(18px, 2vw, 21px);
       line-height: 1.45;
@@ -346,21 +347,38 @@
     .actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 26px;
+      gap: 12px;
+      margin-top: 24px;
     }
 
     .act {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      min-height: 46px;
-      padding: 0 18px;
+      min-height: 48px;
+      padding: 0 20px;
       font-size: 16px;
-      font-weight: 700;
+      font-weight: 600;
       text-decoration: none;
       border: 1.5px solid var(--on-cobalt);
       transition: background-color .15s ease-out, color .15s ease-out;
+    }
+
+    .cv-alt {
+      display: inline-flex;
+      align-items: center;
+      min-height: 48px;
+      padding: 0;
+      font-size: 16px;
+      color: var(--on-cobalt-2);
+    }
+
+    .front .cv-alt {
+      color: var(--on-cobalt-2);
+    }
+
+    .front .cv-alt:hover {
+      color: var(--on-cobalt);
     }
 
     .act.primary {
@@ -403,7 +421,7 @@
       position: absolute;
       left: 0;
       bottom: 0;
-      padding: 6px 10px;
+      padding: 4px 8px;
       font-size: 13px;
       background: var(--cobalt);
       color: var(--on-cobalt-2);
@@ -422,8 +440,8 @@
       display: grid;
       grid-template-columns: 3.2em auto minmax(24px, 1fr) auto;
       align-items: baseline;
-      gap: 14px;
-      padding: 11px 0;
+      gap: 16px;
+      padding: 12px 0;
       text-decoration: none;
       border-bottom: 1px solid rgba(246, 247, 255, 0.28);
       font-size: clamp(18px, 2.2vw, 24px);
@@ -437,7 +455,7 @@
     }
 
     .tracklist .title {
-      font-weight: 700;
+      font-weight: 600;
       font-variation-settings: "wdth" 80;
     }
 
@@ -483,7 +501,7 @@
       align-items: baseline;
       gap: 16px;
       margin: 0 0 28px;
-      padding-bottom: 14px;
+      padding-bottom: 16px;
       border-bottom: 2px solid var(--text);
       font-size: clamp(34px, 5vw, 56px);
       line-height: 1;
@@ -508,7 +526,7 @@
     h3 {
       margin: 0 0 8px;
       font-size: 20px;
-      font-weight: 700;
+      font-weight: 600;
     }
 
     p {
@@ -544,7 +562,7 @@
       display: flex;
       justify-content: space-between;
       gap: 16px;
-      padding: 10px 0;
+      padding: 12px 0;
       border-bottom: 1px solid var(--rule);
     }
 
@@ -568,7 +586,7 @@
     .project-head .tag {
       font-size: 15px;
       color: var(--text-2);
-      margin: 0 0 10px;
+      margin: 0 0 12px;
     }
 
     .repo-links {
@@ -584,7 +602,7 @@
       align-items: center;
       gap: 12px;
       min-height: 56px;
-      padding: 10px 0;
+      padding: 12px 0;
       text-decoration: none;
       color: var(--text);
       border-bottom: 1px solid var(--rule);
@@ -592,6 +610,7 @@
 
     .repo-links a b {
       font-size: 18px;
+      font-weight: 600;
     }
 
     .repo-links a span {
@@ -612,7 +631,7 @@
     .shots {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 18px;
+      gap: 16px;
       margin: 0;
     }
 
@@ -657,7 +676,7 @@
       display: grid;
       grid-template-columns: 9.5em minmax(0, 1fr);
       gap: 16px;
-      padding: 14px 0;
+      padding: 16px 0;
       border-bottom: 1px solid var(--rule);
     }
 
@@ -708,9 +727,9 @@
 
     .email {
       display: inline-block;
-      margin: 8px 0 30px;
+      margin: 8px 0 32px;
       font-size: clamp(24px, 4.4vw, 48px);
-      font-weight: 800;
+      font-weight: 600;
       font-variation-settings: "wdth" 75;
       line-height: 1.1;
       overflow-wrap: anywhere;
@@ -725,7 +744,7 @@
 
     /* fine print at the foot of the sleeve */
     footer {
-      padding: 28px 0 40px;
+      padding: 32px 0 40px;
       font-size: 14px;
       color: var(--text-2);
     }
@@ -782,6 +801,10 @@
         align-items: start;
       }
 
+      .theme-toggle .v {
+        display: none;
+      }
+
       .portrait {
         order: -1;
         width: min(220px, 58vw);
@@ -789,7 +812,7 @@
 
       .tracklist a {
         grid-template-columns: 2.6em auto minmax(16px, 1fr) auto;
-        gap: 10px;
+        gap: 12px;
       }
 
       .shots {
@@ -849,7 +872,7 @@
       <div class="bar">
         <a class="site" href="#top"><svg class="mk" viewBox="186 218 708 644" aria-hidden="true"><use href="#mk-m" width="1080" height="1080" /><use href="#mk-k" width="1080" height="1080" /></svg>metehankaradeniz.com</a>
         <button class="theme-toggle" type="button">
-          <span class="when-light">Ink version</span><span class="when-dark">Paper version</span>
+          <span class="when-light">Ink<span class="v"> version</span></span><span class="when-dark">Paper<span class="v"> version</span></span>
         </button>
       </div>
 
@@ -862,9 +885,8 @@
             <a class="act primary" href="mailto:karadenizmetehan25@gmail.com">
               <svg class="icon" aria-hidden="true"><use href="#i-mail" /></svg>Email me</a>
             <a class="act" href="Metehan_Karadeniz_CV_EN.pdf" download>
-              <svg class="icon" aria-hidden="true"><use href="#i-down" /></svg>CV, English</a>
-            <a class="act" href="Metehan_Karadeniz_CV_TR.pdf" download lang="tr" hreflang="tr">
-              <svg class="icon" aria-hidden="true"><use href="#i-down" /></svg>CV, Türkçe</a>
+              <svg class="icon" aria-hidden="true"><use href="#i-down" /></svg>Download CV</a>
+            <a class="cv-alt" href="Metehan_Karadeniz_CV_TR.pdf" download lang="tr" hreflang="tr">Türkçe</a>
           </div>
         </div>
         <figure class="portrait">
@@ -897,8 +919,8 @@
             <p class="lede">I'm a second-year Computer Science student at Bilkent University. Most of my code is in
               Java and Python, and I'm learning C++ this year.</p>
             <p class="muted">Right now I'm building Crescendo on my own: a web app and an Android app for rating
-              albums song by song. I'm also on the MCT committee of Bilkent's Management and Economics Community,
-              where I help organize the StepForward career conference.</p>
+              albums song by song. I'm also on the MCT committee of Bilkent's Management and Economics Community.
+              I also help organize the StepForward career conference.</p>
           </div>
           <ul class="facts-list" aria-label="At a glance">
             <li><span>Studying</span><span>B.Sc. Computer Science</span></li>
@@ -1013,7 +1035,7 @@
   <footer>
     <div class="wrap">
       <span>&copy; <span id="year">2026</span> Metehan Karadeniz</span>
-      <span>Written and built in Ankara.</span>
+      <span>Written and built in Ankara</span>
     </div>
   </footer>
 
