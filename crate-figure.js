@@ -746,11 +746,11 @@ window.hairline = (figure) => {
  */
 const {
   Cam, clamp, facing, fillet, fit, hull, open, poly, proj, rad, ringAt, rrect, run, seg,
-  tdone, tset, tval, tween, disposer, mk, pointer, register,
+  tdone, tset, tval, tween, disposer, mk, pointer, register, unproj,
 } = HL;
 
 const N = 7, W = 58, G = 12, TK = 1.6, R = 26.5, LBL = 9.5, HOLE = 1.2, WIN = 10.5;
-const BACK = -24, FWD = 22, LIFT = 12, HIT = -10;
+const BACK = -24, FWD = 22, LIFT = 12, PAD = 7;
 // rest: the back records lean back, record 3 stands nearly up with its disc showing, the front ones are tipped forward
 const REST_A = [-20, -18, -15, -5, 12, 14, 16], REST_OUT = [0, 0, 0, 9, 0, 0, 0], REST_MARK = 3;
 const X0 = -6, X1 = W + 6, Y0 = -10, Y1 = (N - 1) * G + 10, WH = 24, WR = 5, WT = 2.6;
@@ -829,18 +829,30 @@ function mount({ stage, svg, read }, value) {
 
   for (const [d, cls] of paths.near) mk("path", cls ? { d, class: cls } : { d }, g);
 
-  // hit bands: oblique strips along a fixed nominal top edge. They never move, and nothing draws them.
-  const top = (i) => P(W / 2, i * G + W * Math.sin(rad(HIT)), W * Math.cos(rad(HIT)));
-  const c0 = top(0), c1 = top(1), d = [c1[0] - c0[0], c1[1] - c0[1]];
-  const px0 = P(0, 0, 0), px1 = P(1, 0, 0), ex = [px1[0] - px0[0], px1[1] - px0[1]];
-  const HALF = W / 2 + 6, det = d[0] * ex[1] - d[1] * ex[0];
+  // Hit areas: each record's whole sleeve, in its REST plane (or, for the record already chosen, its target
+  // plane), padded; never the pose on screen. The frontmost sleeve under the pointer wins, as the eye sees it.
+  // Anywhere else over the crate picks the record standing nearest that point along the crate.
+  const o = P(0, 0, 0), sub = (a) => [a[0] - o[0], a[1] - o[1]];
+  const ex = sub(P(1, 0, 0)), ey = sub(P(0, 1, 0)), ez = sub(P(0, 0, 1));
+  /** [u, v] of a screen point on record i's plane, leaning th and lifted by lift: u across the sleeve, v up it. */
+  function onPlane([x, y], i, th, lift) {
+    const s = Math.sin(rad(th)), c = Math.cos(rad(th));
+    const b = P(0, i * G, lift), ev = [ey[0] * s + ez[0] * c, ey[1] * s + ez[1] * c];
+    const qx = x - b[0], qy = y - b[1], det = ex[0] * ev[1] - ex[1] * ev[0];
+    return [(qx * ev[1] - qy * ev[0]) / det, (ex[0] * qy - ex[1] * qx) / det];
+  }
+  const inside = ([u, v], top) => u >= -PAD && u <= W + PAD && v >= -PAD && v <= top + PAD;
 
-  /** The record whose band holds the point; -1 outside. */
-  function hit([x, y]) {
-    const qx = x - c0[0], qy = y - c0[1];
-    const s = (qx * ex[1] - qy * ex[0]) / det, r = (d[0] * qy - d[1] * qx) / det;
-    if (Math.abs(r) > HALF || s < -0.6 || s > N - 0.4) return -1;
-    return clamp(Math.round(s), 0, N - 1);
+  /** The record under the point; -1 outside the crate and every sleeve. */
+  function hit(p) {
+    if (act >= 0 && inside(onPlane(p, act, 0, LIFT), W + reach + R - W / 2)) return act;
+    for (let i = N - 1; i >= 0; i--) {
+      const top = W + (REST_OUT[i] ? REST_OUT[i] + R - W / 2 : 0);
+      if (inside(onPlane(p, i, REST_A[i], 0), top)) return i;
+    }
+    const [wx, wy] = unproj(C, p[0], p[1], WH);
+    if (wx < X0 - PAD || wx > X1 + PAD || wy < Y0 - PAD || wy > Y1 + PAD) return -1;
+    return clamp(Math.round(wy / G), 0, N - 1);
   }
 
   function draw(i, th, lift, out) {

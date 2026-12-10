@@ -95,7 +95,7 @@
 
 /* --------------------------------------------------------------- reset -- */
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 body {
@@ -155,10 +155,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .sc-body { max-width: var(--sc-measure); color: var(--sc-ink-soft); text-wrap: pretty; margin: 0; }
 .sc-label {
-  font-family: var(--sc-font-mono);
+  font-family: var(--sc-font-text);
   font-size: var(--sc-t-xs);
-  letter-spacing: var(--sc-track-wide);
-  text-transform: uppercase;
   color: var(--sc-ink-soft);
 }
 
@@ -265,7 +263,7 @@ video[data-sc-scrub] { opacity: 0; transition: opacity 380ms var(--sc-ease-out);
 
 /* cue defaults: the engine writes opacity/transform inline, these are the
    pre-paint state so nothing flashes before the first read() */
-[data-sc-cue] { opacity: 0; will-change: opacity, transform; }
+.js [data-sc-cue] { opacity: 0; will-change: opacity, transform; }
 .sc-ready [data-sc-cue] { transition: none; }
 
 /* kinetic split */
@@ -284,7 +282,7 @@ video[data-sc-scrub] { opacity: 0; transition: opacity 380ms var(--sc-ease-out);
 [data-sc-parallax] { will-change: transform; }
 
 /* flow reveal (fires once) */
-[data-sc-in], [data-sc-stagger] > * {
+.js [data-sc-in], .js [data-sc-stagger] > * {
   opacity: 0;
   transform: translate3d(0, 14px, 0);
   transition: opacity 620ms var(--sc-ease-out), transform 620ms var(--sc-ease-out);

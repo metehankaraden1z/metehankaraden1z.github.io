@@ -281,6 +281,8 @@
 
   // =========================================================================
   function mount(root, opts) {
+    // hidden-until-revealed states apply only once the engine is running, so the page reads without it
+    document.documentElement.classList.add('js');
     root = typeof root === 'string' ? document.querySelector(root) : (root || document);
     opts = opts || {};
 
