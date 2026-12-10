@@ -90,6 +90,8 @@
       --rule: #2A3160;
       --vinyl: #16182A;
       --vinyl-2: #222539;
+
+      --crate-mid: #4A5390;
     }
 
     body {
@@ -308,6 +310,18 @@
     .rail__lead { width: min(24rem, 80vw); }
     .rail__lead p { margin: 0 0 16px; line-height: 1.6; }
     .rail__lead .tag { color: var(--sc-ink-soft); font-size: 15px; }
+    /* the record crate (a Hairline figure): plates take the live ground, the chosen record takes the link blue */
+    .crate {
+      margin: 0 0 24px;
+      --hairline-plate: var(--sc-canvas);
+      --hairline-hi: var(--sc-accent);
+      --hairline-edge: var(--sc-ink-soft);
+      --hairline-mid: var(--crate-mid);
+      --hairline-lo: var(--rule);
+      --hairline-stroke: 1;
+    }
+    .crate__fig { width: 100%; aspect-ratio: 5 / 4; }
+    .crate figcaption { font-size: 14px; color: var(--sc-ink-soft); font-variant-numeric: tabular-nums; }
     .shot { margin: 0; width: min(64vw, 960px); }
     .shot a { display: block; border: 1px solid var(--rule); background: #14110d; box-shadow: var(--sc-e2); }
     .shot img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; }
@@ -563,10 +577,14 @@
     </section>
 
     <!-- 4 · the app, screen by screen, travelling sideways -->
-    <section data-sc-act="pan" data-sc-span="2.6" data-sc-drift="#0A0E2A" aria-label="Crescendo screens and source">
+    <section data-sc-act="pan" data-sc-span="4.2" data-sc-drift="#0A0E2A" aria-label="Crescendo screens and source">
       <div data-sc-stage class="screens-stage">
-        <div class="rail" data-sc-pan="0.04">
+        <div class="rail" data-sc-pan="0.04" data-sc-pan-hold="0.28">
           <div class="rail__lead">
+            <figure class="crate">
+              <div id="crate" class="crate__fig"></div>
+              <figcaption id="crate-read">Dig through the crate</figcaption>
+            </figure>
             <p class="tag">Crescendo, as it runs today</p>
             <p>The album page rates every track on its own line. Reviews sit under the tracklist.</p>
           </div>
@@ -641,7 +659,8 @@
 
   </main>
 
-  <script src="scrollcraft.js"></script>
+  <script src="scrollcraft.js?v=2"></script>
+  <script src="crate-figure.js" defer></script>
   <script>
     ScrollCraft.mount(document.body);
     const root = document.documentElement;

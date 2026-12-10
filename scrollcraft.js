@@ -372,6 +372,7 @@
       // horizontal rail
       act.rail = el.querySelector('[data-sc-pan]');
       if (act.rail) act.railExtra = parseFloat(act.rail.getAttribute('data-sc-pan')) || 0;
+      if (act.rail) act.railHold = Math.max(0, Math.min(0.9, parseFloat(act.rail.getAttribute('data-sc-pan-hold')) || 0));
 
       // cues
       Array.prototype.forEach.call(el.querySelectorAll('[data-sc-cue]'), function (c) {
@@ -902,7 +903,9 @@
           var over = a.rail.scrollWidth - vw;
           if (over > 0) {
             var extra = over * (a.railExtra || 0);
-            a.rail.style.transform = 'translate3d(' + (-(over + extra) * a.p).toFixed(2) + 'px,0,0)';
+            // data-sc-pan-hold: the first part of the act holds the rail still before it travels
+            var hp = a.railHold ? Math.max(0, Math.min(1, (a.p - a.railHold) / (1 - a.railHold))) : a.p;
+            a.rail.style.transform = 'translate3d(' + (-(over + extra) * hp).toFixed(2) + 'px,0,0)';
           }
         }
 
