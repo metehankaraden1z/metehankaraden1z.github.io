@@ -365,7 +365,7 @@
     .rail__lead { width: min(24rem, 80vw); }
     .rail__lead p { margin: 0 0 16px; line-height: 1.6; }
     .rail__lead .tag { color: var(--sc-ink-soft); font-size: 15px; }
-    /* the record crate (a Hairline figure): plates take the live ground, the chosen record takes the link blue */
+    /* the record crate and the cartridge rack (Hairline figures): plates take the live ground, the chosen part takes the link blue */
     .crate {
       margin: 0 0 24px;
       --hairline-plate: var(--sc-canvas);
@@ -405,10 +405,9 @@
 .gamelist li { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
 .gamelist b { font-weight: 600; }
 .gamelist span { color: var(--sc-ink-soft); }
-.games-shot { display: block; align-self: start; max-width: 320px; border: 1px solid var(--rule); transition: border-color var(--dur-fast) var(--ease-standard), transform var(--dur-fast) var(--ease-standard); }
-.games-shot img { display: block; width: 100%; height: auto; }
-.games-shot:hover { border-color: var(--sc-accent); transform: translateY(-2px); }
-.games-shot:focus-visible { outline: 2px solid var(--sc-accent); outline-offset: 3px; }
+.liner:has(.rack) { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+.rack { margin: 0; align-self: center; }
+.rack .crate__fig { margin-inline: -6%; width: 112%; }
 .credits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(24px, 4vw, 64px); margin: 0; }
     .credits div { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--rule); }
     .credits dt { color: var(--sc-ink-soft); font-size: 15px; padding-top: 2px; }
@@ -469,7 +468,8 @@
 
     /* ---------- smaller screens: re-composed, not shrunk ---------- */
     @media (max-width: 900px) {
-      .liner, .credits { grid-template-columns: minmax(0, 1fr); }
+      .liner, .liner:has(.rack), .credits { grid-template-columns: minmax(0, 1fr); }
+      .rack { max-width: 420px; }
       .deck__tracks { display: none; }
       .deck__player { width: 64px; height: 64px; }
       .deck__player .disc { inset: 7px; }
@@ -503,8 +503,7 @@
       .rig .lift { transform: none; }
       .drop-stage { --t: 1; --arm: 1; }
       .deckbig .disc__spin, .rig .pull .disc__spin { transform: none; }
-      .deck, .act, .repo-links a, .repo-links .icon, .games-shot { transition: none; }
-      .games-shot:hover { transform: none; }
+      .deck, .act, .repo-links a, .repo-links .icon { transition: none; }
     }
 
     @media print {
@@ -702,9 +701,10 @@
               <a class="act" href="games/MKGames.apk" download><svg class="icon" aria-hidden="true"><use href="#i-down" /></svg>Android app, APK</a>
             </div>
           </div>
-          <a class="games-shot" href="games/mk-games.html" aria-label="Open MK Games">
-            <img src="games-launcher.jpg" width="750" height="1010" loading="lazy"
-              alt="MK Games on a phone: game cards for Prism Drop and Prism Blocks, each with a moving preview and a short how-to"></a>
+          <figure class="crate rack">
+            <div id="rack" class="crate__fig"></div>
+            <figcaption id="rack-read">Pick a game from the rack</figcaption>
+          </figure>
         </div>
       </div>
     </section>
@@ -756,6 +756,7 @@
 
   <script src="scrollcraft.js?v=3"></script>
   <script src="crate-figure.js?v=2" defer></script>
+  <script src="rack-figure.js?v=2" defer></script>
   <script>
     ScrollCraft.mount(document.body);
     const root = document.documentElement;
