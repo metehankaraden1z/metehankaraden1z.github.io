@@ -1,0 +1,23 @@
+/* MK Games shared controls: the sound mixer in every pause menu and in Settings, and Prism Drop's pause button. */
+.mix{display:flex;flex-direction:column;gap:8px;width:min(100%,300px)}
+.mix-row{display:grid;grid-template-columns:108px minmax(0,1fr);gap:12px;align-items:center}
+.mix .tog{margin:0;width:100%;justify-content:flex-start}
+.mix .mix-vib{width:108px}
+.mix input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;margin:0;background:transparent;cursor:pointer;touch-action:pan-y}
+.mix input[type=range]::-webkit-slider-runnable-track{height:4px;background:linear-gradient(to right,var(--ink,#f4f4f6) var(--v,80%),rgba(255,255,255,.16) var(--v,80%))}
+.mix input[type=range]::-moz-range-track{height:4px;background:linear-gradient(to right,var(--ink,#f4f4f6) var(--v,80%),rgba(255,255,255,.16) var(--v,80%))}
+.mix input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7px;background:var(--ink,#f4f4f6);border:0}
+.mix input[type=range]::-moz-range-thumb{width:18px;height:18px;background:var(--ink,#f4f4f6);border:0;border-radius:0}
+.mix input[type=range]:focus-visible{outline:2px solid var(--ink,#f4f4f6);outline-offset:3px}
+.mix-row:has(.tog[aria-pressed="false"]) input{opacity:.35}
+html[data-skin="arcade"] .mix input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(to right,#22e3e8 var(--v,80%),rgba(34,227,232,.18) var(--v,80%))}
+html[data-skin="arcade"] .mix input[type=range]::-moz-range-track{background:linear-gradient(to right,#22e3e8 var(--v,80%),rgba(34,227,232,.18) var(--v,80%))}
+html[data-skin="arcade"] .mix input[type=range]::-webkit-slider-thumb{background:#22e3e8;box-shadow:0 0 10px #22e3e8}
+html[data-skin="arcade"] .mix input[type=range]::-moz-range-thumb{background:#22e3e8;box-shadow:0 0 10px #22e3e8}
+
+/* Prism Drop: pause button in the corner of the score card */
+.statc{position:relative}
+.pause-btn{position:absolute;top:8px;right:8px;width:36px;height:36px;z-index:2}
+.pause-btn svg{width:18px;height:18px}
+/* the "MK Games" back link sits above the logo instead of on top of it on phones */
+@media (max-width:760px){ .screen:has(> .home-btn){padding-top:calc(56px + env(safe-area-inset-top,0px))} }

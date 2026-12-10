@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>MK Games</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,600..900&family=Unbounded:wght@600;900&family=Manrope:wght@500;600;800&family=JetBrains+Mono:wght@600;700&display=swap">
+<style>
+/* MK GAMES launcher. Brand: cobalt #2338A8, card white #F6F7FF, ink #0E1230, Archivo Black at 62% width for the wordmark.
+   The games keep their own neon world; the launcher frames them in the MK brand. */
+:root{
+  --cobalt:#2338A8; --cobalt-deep:#1A2A86; --card:#F6F7FF; --ink-brand:#0E1230;
+  --base:#11142a; --ink:#f4f4f6; --muted:#9a9db3; --line:#2a2d45; --panel:rgba(6,8,22,.5);
+  --c-i:#1fd4f2; --c-j:#3b6cff; --c-l:#ff8a1f; --c-o:#ffd21f; --c-s:#2ee07a; --c-t:#d946ef; --c-z:#ff3b5c;
+  --f-brand:"Archivo",system-ui,sans-serif; --f-display:"Unbounded",system-ui,sans-serif; --f-body:"Manrope",system-ui,sans-serif; --f-num:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--base);color:var(--ink);font-family:var(--f-body);overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button{font-family:inherit}
+.splash{position:fixed;inset:0;pointer-events:none}
+#bgCv,#splashBack{z-index:0} #splashFront{z-index:30}
+
+/* ---------- intro (the site's own MK animation) ---------- */
+#intro{position:fixed;inset:0;z-index:50;background:var(--cobalt);color:var(--card);display:grid;place-items:center;cursor:pointer}
+#intro .stack{display:flex;flex-direction:column;align-items:center;gap:min(4vh,28px)}
+.mark{position:relative;width:min(56vw,46vh,360px);aspect-ratio:1}
+.mark svg{position:absolute;inset:0;width:100%;height:100%}
+.notch{fill:var(--cobalt)}
+.play .m{animation:from-left 900ms cubic-bezier(0.22,1,0.36,1) 120ms backwards}
+.play .k{animation:from-right 900ms cubic-bezier(0.22,1,0.36,1) 200ms backwards}
+@keyframes from-left{from{transform:translateX(-100vw)}}
+@keyframes from-right{from{transform:translateX(100vw)}}
+.games-word{font:900 clamp(34px,11vw,72px)/1 var(--f-brand);font-variation-settings:'wdth' 62;letter-spacing:.22em;text-transform:uppercase;margin-right:-.22em;
+  clip-path:inset(0 100% 0 0)}
+.play .games-word{animation:reveal 560ms cubic-bezier(0.22,1,0.36,1) 1050ms forwards}
+@keyframes reveal{to{clip-path:inset(0 0 0 0)}}
+#intro.out{animation:out 380ms ease-in forwards}
+@keyframes out{to{opacity:0;visibility:hidden}}
+
+/* ---------- launcher ---------- */
+.app{position:relative;z-index:1;height:100%;overflow:auto;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:18px;
+  padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.top{width:min(100%,720px);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand .tile{width:42px;height:42px;background:var(--cobalt);display:grid;place-items:center}
+.brand .tile svg{width:30px;height:30px;color:var(--card)}
+.brand h1{margin:0;font:900 26px/1 var(--f-brand);font-variation-settings:'wdth' 62;letter-spacing:.06em;text-transform:uppercase}
+.icon-btn{width:44px;height:44px;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line);color:var(--ink);cursor:pointer}
+.icon-btn:hover{border-color:var(--ink)}
+.icon-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.2}
+.lead{width:min(100%,720px);margin:0;font:600 14px/1.4 var(--f-body);color:var(--muted)}
+.lead b{color:var(--ink)}
+.grid{width:min(100%,720px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.game{--c:var(--c-i);position:relative;display:flex;flex-direction:column;text-align:left;color:var(--ink);background:var(--panel);border:1px solid var(--line);padding:0;cursor:pointer;overflow:hidden;
+  transition:transform .25s cubic-bezier(.16,1,.3,1),border-color .2s;touch-action:pan-y}
+.game canvas{display:block;width:100%;aspect-ratio:1/1;background:#06071a}
+.game .meta{padding:12px 12px 14px;display:flex;flex-direction:column;gap:6px}
+.game .kind{font:700 11px/1 var(--f-num);color:var(--c)}
+.game .name{font:900 17px/1.05 var(--f-display);color:var(--ink);letter-spacing:-.01em}
+.game .tag{font-size:13px;line-height:1.4;color:#c9cbdb}
+.game .ctl{font:600 12px/1.3 var(--f-body);color:var(--muted)}
+.game .stat{font:700 11.5px/1 var(--f-num);color:var(--muted);margin-top:2px}
+.game .stat b{color:var(--ink)}
+.game:hover{border-color:var(--c);transform:translateY(-2px)}
+.game:active{transform:translateY(0) scale(.99)}
+/* phones: one game per row, the preview beside the text */
+@media (max-width:560px){
+  .grid{grid-template-columns:minmax(0,1fr);gap:10px}
+  .game{display:grid;grid-template-columns:42% minmax(0,1fr);align-items:stretch}
+  .game canvas{height:100%;aspect-ratio:auto;min-height:170px}
+  .game .meta{padding:12px 12px 12px 14px;gap:5px}
+  .game .tag{font-size:12.5px}
+}
+/* the Android app row */
+.apk{text-decoration:none}
+.wide.apk:hover{border-color:var(--c-s)}
+.wide.apk .name{color:var(--c-s)}
+.apk-ico{width:96px;height:56px;display:grid;place-items:center;background:#06071a}
+.wide .apk-ico svg{width:26px;height:26px;stroke:var(--c-s);stroke-width:2.4}
+@media (max-width:560px){ .wide canvas{width:72px;height:54px} .apk-ico{width:72px;height:54px} }
+/* look switch in the corner, like a light / dark switch */
+.app{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.skin{position:fixed;z-index:12;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;padding:4px;gap:4px;
+  background:rgba(13,16,40,.86);border:1px solid var(--line);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.skin button{display:flex;align-items:center;gap:6px;height:40px;padding:0 12px;border:0;background:transparent;color:var(--muted);font:700 13px/1 var(--f-body);cursor:pointer;transition:background-color .175s,color .175s}
+.skin button:hover{color:var(--ink);background:rgba(255,255,255,.06)}
+.skin button[aria-checked="true"]{background:var(--ink);color:#06071a}
+.skin svg{width:16px;height:16px;fill:currentColor;stroke:none}
+.skin button:focus-visible{outline:2px solid var(--c-i);outline-offset:2px}
+html[data-skin="arcade"] .skin{border-color:var(--line);box-shadow:0 0 16px rgba(34,227,232,.2)}
+html[data-skin="arcade"] .skin button{font-family:"Silkscreen",monospace;font-size:11px}
+html[data-skin="arcade"] .skin button[aria-checked="true"]{background:#22e3e8;color:#03070b;box-shadow:0 0 12px rgba(34,227,232,.6)}
+html[data-skin="arcade"] .game .kind,html[data-skin="arcade"] .game .ctl{font-family:"VT323",monospace;font-size:16px}
+html[data-skin="arcade"] .game .name{color:var(--c)}
+@media (prefers-reduced-motion:reduce){ .game,.skin button{transition:none} .game:hover,.game:active{transform:none} }
+.game:focus-visible,.icon-btn:focus-visible,.wide:focus-visible,.tog:focus-visible,.btn:focus-visible{outline:2px solid var(--c-i);outline-offset:3px}
+.wide{width:min(100%,720px);display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;text-align:left;color:var(--ink);background:var(--panel);border:1px solid var(--line);padding:12px 14px;cursor:pointer;box-sizing:border-box}
+.wide:hover{border-color:var(--c-o)}
+.wide canvas{display:block;width:96px;height:72px;background:#06071a}
+.wide .name{font:900 17px/1 var(--f-display);color:var(--c-o)}
+.wide .tag{font-size:12.5px;color:#c9cbdb;margin-top:6px}
+.wide svg{width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:2.4}
+.credit{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:4px}
+.credit-by{font:600 12px/1.2 var(--f-body);color:var(--muted)}
+.site-link{display:inline-flex;align-items:center;gap:8px;font:700 13px/1 var(--f-body);color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-color:#3a3e5a;padding:8px 6px}
+.site-link .mk{width:22px;height:20px;fill:currentColor}
+.site-link:hover{color:var(--c-i)}
+
+/* ---------- sheets ---------- */
+.sheet{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:rgba(5,6,14,.8);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.sheet .box{width:min(100%,380px);background:#0d1028;border:1px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center}
+.h2{margin:0;font:900 26px/1.05 var(--f-display);letter-spacing:-.02em}
+.hint{font-size:12.5px;color:var(--muted);line-height:1.45}
+.toggles{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.tog{font:600 12px var(--f-body);color:var(--ink);background:var(--panel);border:1px solid var(--line);padding:10px 12px;cursor:pointer;display:flex;align-items:center;gap:6px;min-width:96px;justify-content:center}
+.tog[aria-pressed="false"]{color:var(--muted)}
+.tog[aria-pressed="false"] .dot{background:#2a2a33}
+.dot{width:7px;height:7px;background:var(--c-s)}
+.btn{font:600 14px/1 var(--f-display);color:#000;background:var(--ink);border:0;padding:14px 26px;cursor:pointer}
+.btn:hover{background:var(--c-o)}
+
+/* ---------- collection ---------- */
+#gallery{position:fixed;inset:0;z-index:15;background:var(--base);overflow:auto;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:14px;
+  padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.g-head{width:min(100%,720px);display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}
+.g-grid{width:min(100%,720px);display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pic{background:var(--panel);border:1px solid var(--line);padding:0;cursor:pointer;text-align:left;color:var(--ink)}
+.pic canvas{display:block;width:100%;aspect-ratio:4/3}
+.pic .cap{padding:8px 10px;display:flex;flex-direction:column;gap:4px}
+.pic .cap b{font:800 12.5px/1.2 var(--f-body)}
+.pic .cap span{font:700 11px/1 var(--f-num);color:var(--muted)}
+.pic.done .cap span{color:var(--c-s)}
+#bigPic{width:100%;max-width:560px;image-rendering:pixelated;display:block}
+@media (prefers-reduced-motion:reduce){ .play .m,.play .k{animation-duration:1ms} .play .games-word{animation-duration:1ms;animation-delay:0ms} }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=VT323&display=swap">
+<link rel="stylesheet" href="shared/mk-mix.css">
+<link rel="stylesheet" href="shared/arcade.css">
+<script src="shared/mk-settings.js"></script>
+</head>
+<body>
+<canvas class="splash" id="bgCv" aria-hidden="true"></canvas>
+<canvas class="splash" id="splashBack" aria-hidden="true"></canvas>
+
+<div id="intro" aria-label="MK Games">
+  <div class="stack">
+    <div class="mark">
+      <svg class="m" viewBox="0 0 1080 1080" aria-hidden="true"><path fill="currentColor" d="M186.375 562 L186.375 218 L340.375 218 L371.875 339 C373.208 343.333 375.125 350.5 377.625 360.5 C380.125 370.5 382.792 381.333 385.625 393 C388.458 404.667 391.042 415.5 393.375 425.5 L397.375 425.5 C399.042 418.167 401.125 409.417 403.625 399.25 C406.125 389.083 408.708 378.667 411.375 368 C414.042 357.333 416.375 347.667 418.375 339 L449.875 218 L598.375 218 L598.375 562 L492.875 562 L492.875 438 C492.875 424.667 492.958 410.917 493.125 396.75 C493.292 382.583 493.458 369.167 493.625 356.5 C493.792 343.833 493.875 333.333 493.875 325 L489.875 325 C488.875 331.667 487.458 339.5 485.625 348.5 C483.792 357.5 481.875 366.417 479.875 375.25 C477.875 384.083 475.875 391.833 473.875 398.5 L429.375 562 L346.875 562 L301.875 398.5 C300.208 391.833 298.292 384.083 296.125 375.25 C293.958 366.417 292.042 357.5 290.375 348.5 C288.708 339.5 287.208 331.833 285.875 325.5 L281.875 325.5 C282.208 333.833 282.542 344.333 282.875 357 C283.208 369.667 283.458 383 283.625 397 C283.792 411 283.875 424.667 283.875 438 L283.875 562 Z"/><rect class="notch" x="598.375" y="498" width="0" height="64.5"/></svg>
+      <svg class="k" viewBox="0 0 1080 1080" aria-hidden="true"><polygon fill="currentColor" points="521.125,862 521.125,518 631.625,518 631.625,665 754.125,518 891.125,518 767.625,659.5 893.625,862 763.125,862 690.125,733.5 631.625,790 631.625,862"/></svg>
+    </div>
+    <div class="games-word">Games</div>
+  </div>
+</div>
+
+<main class="app" id="app">
+  <header class="top">
+    <div class="brand">
+      <div class="tile"><svg viewBox="186 218 708 644" aria-hidden="true"><path fill="currentColor" id="markPathSmall"/><polygon fill="currentColor" points="521.125,862 521.125,518 631.625,518 631.625,665 754.125,518 891.125,518 767.625,659.5 893.625,862 763.125,862 690.125,733.5 631.625,790 631.625,862"/></svg></div>
+      <h1>MK Games</h1>
+    </div>
+    <button class="icon-btn" id="settingsBtn" type="button" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><rect x="14" y="5" width="4" height="4"/><rect x="8" y="15" width="4" height="4"/></svg></button>
+  </header>
+  <p class="lead">Four games, one save. Pick one to play.</p>
+
+  <div class="grid" id="grid">
+    <button class="game" data-href="prism-drop.html" data-preview="drop" style="--c:var(--c-t)" type="button">
+      <canvas aria-hidden="true"></canvas>
+      <div class="meta"><span class="kind">Falling blocks</span><span class="name">Prism Drop</span>
+        <span class="tag">Move and turn the falling pieces. Fill a whole row to clear it. Each Adventure stage fills in part of a picture.</span>
+        <span class="ctl">Arrow keys and Space, or swipe and tap</span><span class="stat" data-stat="drop"></span></div>
+    </button>
+    <button class="game" data-href="prism-blocks.html" data-preview="blocks" style="--c:var(--c-s)" type="button">
+      <canvas aria-hidden="true"></canvas>
+      <div class="meta"><span class="kind">Block puzzle</span><span class="name">Prism Blocks</span>
+        <span class="tag">Drag pieces onto the 8×8 board. Fill a row or a column to clear it. Nothing falls and there is no timer.</span>
+        <span class="ctl">Drag with the mouse or a finger</span><span class="stat" data-stat="blocks"></span></div>
+    </button>
+    <button class="game" data-href="prism-merge.html" data-preview="merge" style="--c:var(--c-o)" type="button">
+      <canvas aria-hidden="true"></canvas>
+      <div class="meta"><span class="kind">Number puzzle</span><span class="name">Prism Merge</span>
+        <span class="tag">Every swipe slides all the tiles. Two equal numbers join into one, double the size. Reach 2048.</span>
+        <span class="ctl">Arrow keys or swipe</span><span class="stat" data-stat="merge"></span></div>
+    </button>
+    <button class="game" data-href="prism-trail.html" data-preview="trail" style="--c:var(--c-i)" type="button">
+      <canvas aria-hidden="true"></canvas>
+      <div class="meta"><span class="kind">Snake</span><span class="name">Prism Trail</span>
+        <span class="tag">Steer the snake to the coloured squares to grow longer. Don’t hit the wall or your own tail.</span>
+        <span class="ctl">Arrow keys or swipe</span><span class="stat" data-stat="trail"></span></div>
+    </button>
+  </div>
+
+  <button class="wide" id="galleryBtn" type="button">
+    <canvas id="galleryThumb"></canvas>
+    <div><div class="name">Collection</div><div class="tag" id="galleryTag">Pictures you have filled in across the Adventure modes</div></div>
+    <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+  </button>
+
+  <a class="wide apk" id="apkLink" href="MKGames.apk" download="MKGames.apk">
+    <span class="apk-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span>
+    <div><div class="name">Android app</div><div class="tag">All four games on your phone, offline. Both looks, the same saves. APK, 0.5 MB.</div></div>
+    <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+  </a>
+
+  <footer class="credit">
+    <span class="credit-by">Created by metehankaraden1z</span>
+    <a class="site-link" href="https://metehankaradeniz.com/" target="_blank" rel="noopener"><svg class="mk" viewBox="186 218 708 644" aria-hidden="true"><path id="markPathLink"/><polygon points="521.125,862 521.125,518 631.625,518 631.625,665 754.125,518 891.125,518 767.625,659.5 893.625,862 763.125,862 690.125,733.5 631.625,790 631.625,862"/></svg>metehankaradeniz.com</a>
+  </footer>
+</main>
+
+<div class="skin" role="radiogroup" aria-label="Look">
+  <button type="button" role="radio" data-skin="classic" aria-checked="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg><span>Classic</span></button>
+  <button type="button" role="radio" data-skin="arcade" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="leds"><circle cx="6" cy="6" r="1.6"/><circle cx="12" cy="6" r="1.6"/><circle cx="18" cy="6" r="1.6"/><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/><circle cx="6" cy="18" r="1.6"/><circle cx="12" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></g></svg><span>Arcade</span></button>
+</div>
+
+<div class="sheet" id="settings" hidden>
+  <div class="box">
+    <h2 class="h2">Settings</h2>
+    <div class="mix" role="group" aria-label="Sound">
+      <div class="mix-row"><button class="tog" data-tog="music" type="button" aria-pressed="true"><span class="dot"></span>Music</button><input type="range" min="0" max="100" step="5" value="80" data-vol="music" aria-label="Music volume"></div>
+      <div class="mix-row"><button class="tog" data-tog="sfx" type="button" aria-pressed="true"><span class="dot"></span>Sound</button><input type="range" min="0" max="100" step="5" value="80" data-vol="sfx" aria-label="Sound volume"></div>
+      <button class="tog mix-vib" data-tog="vib" type="button" aria-pressed="true"><span class="dot"></span>Vibrate</button>
+    </div>
+    <span class="hint">These apply to every game. You can also change them from each game’s pause menu.</span>
+    <button class="btn" id="settingsClose" type="button">Done</button>
+  </div>
+</div>
+
+<section id="gallery" hidden aria-label="Collection">
+  <header class="g-head">
+    <button class="icon-btn" id="galleryBack" type="button" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div><h2 class="h2">Collection</h2><span class="hint" id="galleryCount"></span></div>
+  </header>
+  <div class="g-grid" id="gGrid"></div>
+</section>
+
+<div class="sheet" id="picView" hidden>
+  <div class="box" style="width:min(100%,600px)">
+    <h2 class="h2" id="picName"></h2>
+    <canvas id="bigPic"></canvas>
+    <span class="hint" id="picInfo"></span>
+    <button class="btn" id="picClose" type="button">Close</button>
+  </div>
+</div>
+
+<canvas class="splash" id="splashFront" aria-hidden="true"></canvas>
+<script src="shared/mk-core.js"></script>
+<script src="shared/arcade.js"></script>
+<script>
+(() => {
+const M_PATH = document.querySelector('#intro .m path').getAttribute('d');
+$('markPathSmall').setAttribute('d', M_PATH); $('markPathLink').setAttribute('d', M_PATH);
+const COL = ['#1fd4f2','#3b6cff','#ff8a1f','#ffd21f','#2ee07a','#d946ef','#ff3b5c'];
+
+/* ---------- intro: once per app session; tap to skip ---------- */
+const intro=$('intro'), mark=intro.querySelector('.mark'), kEl=intro.querySelector('.k'), notch=intro.querySelector('.notch');
+let introDone=false;
+function carve(){ // the notch is cut right in front of the K's corner, so it only exists once the K reaches it
+  const shift=new DOMMatrix(getComputedStyle(kEl).transform).m41*1080/mark.clientWidth;
+  const left=Math.min(598.375,Math.max(501.125,521.125+shift-20)); notch.setAttribute('x',left); notch.setAttribute('width',598.375-left);
+}
+function finishIntro(){ if(introDone) return; introDone=true; notch.setAttribute('x',501.125); notch.setAttribute('width',97.25); intro.classList.add('out'); setTimeout(()=>intro.hidden=true,400); try{ sessionStorage.setItem('mk-intro','1'); }catch(e){} }
+if((()=>{ try{ return sessionStorage.getItem('mk-intro'); }catch(e){ return null; } })()){ intro.hidden=true; introDone=true; }
+else {
+  intro.classList.add('play');
+  const loop=()=>{ if(introDone) return; carve(); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+  const finalNotch=()=>{ notch.setAttribute('x',501.125); notch.setAttribute('width',97.25); };   // the K has arrived: the notch is fully cut
+  setTimeout(finalNotch, reduce?0:1120);
+  setTimeout(finishIntro, reduce?600:2500);
+  intro.addEventListener('pointerdown',finishIntro);
+}
+
+/* ---------- previews: a short loop of each game, showing what you do in it ---------- */
+// drawing helpers follow the skin: flat squares in Classic, LED cells in Arcade
+function cell(g,x,y,s,col,a=1,sc=1){ if(a<=0) return; if(MK.arcade) return arcadeCell(g,col,x,y,s,a,sc);
+  const gap=Math.max(1,s*.08), w=(s-gap)*sc, o=(s-w)/2; g.globalAlpha=a; g.fillStyle=col; g.fillRect(x+o,y+o,w,w); g.globalAlpha=1; }
+function hole(g,x,y,s){ if(MK.arcade) return arcadeEmpty(g,x,y,s); g.fillStyle='rgba(255,255,255,.05)'; g.fillRect(x+1,y+1,s-2,s-2); }
+function box(g,x,y,w,h){ if(MK.arcade) return arcadeFrame(g,x,y,w,h); g.strokeStyle='rgba(255,255,255,.18)'; g.lineWidth=1; g.strokeRect(x+.5,y+.5,w-1,h-1); }
+const FACE=()=>MK.arcade?'Silkscreen, monospace':'Unbounded, system-ui, sans-serif';
+function words(g,text,x,y,size,col,a=1){ g.globalAlpha=Math.max(0,a); g.font=`900 ${size}px ${FACE()}`; g.textAlign='center'; g.textBaseline='middle';
+  g.lineWidth=size*.22; g.strokeStyle='#06071a'; g.strokeText(text,x,y); g.fillStyle=col; g.fillText(text,x,y); g.globalAlpha=1; }
+function flashRow(g,x,y,w,h,a){ if(a<=0) return; g.globalAlpha=a*.9; g.fillStyle='#fff'; g.fillRect(x,y,w,h); g.globalAlpha=1; }
+function finger(g,x,y,r,down){   // a fingertip: a soft disc, with a ring while pressing
+  g.globalAlpha=.9; g.fillStyle='rgba(255,255,255,.85)'; g.beginPath(); g.arc(x,y,r,0,Math.PI*2); g.fill();
+  if(down){ g.strokeStyle='rgba(255,255,255,.55)'; g.lineWidth=2; g.beginPath(); g.arc(x,y,r*1.7,0,Math.PI*2); g.stroke(); } g.globalAlpha=1; }
+function swipe(g,x1,y1,x2,y2,k,s){   // a finger running along an arrow
+  const a=Math.min(1,k*3)*(1-Math.max(0,(k-.75)*4)); if(a<=0) return;
+  const hx=x1+(x2-x1)*Math.min(1,k*1.25), hy=y1+(y2-y1)*Math.min(1,k*1.25), ang=Math.atan2(y2-y1,x2-x1);
+  g.globalAlpha=a*.9; g.strokeStyle='#fff'; g.lineWidth=Math.max(2,s*.09); g.lineCap='round'; g.beginPath(); g.moveTo(x1,y1); g.lineTo(hx,hy); g.stroke();
+  g.beginPath(); g.moveTo(hx,hy); g.lineTo(hx-Math.cos(ang-.6)*s*.35,hy-Math.sin(ang-.6)*s*.35); g.moveTo(hx,hy); g.lineTo(hx-Math.cos(ang+.6)*s*.35,hy-Math.sin(ang+.6)*s*.35); g.stroke();
+  g.lineCap='butt'; g.globalAlpha=1; finger(g,hx,hy,s*.22,true); }
+const ease=t=>1-Math.pow(1-Math.min(1,Math.max(0,t)),3);
+const span=(t,a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+const bump=(t,a,b)=>t>a&&t<b?Math.sin((t-a)/(b-a)*Math.PI):0;
+
+const PREVIEWS = {
+  // a long piece falls, slides left into the gap, the bottom row lights up and clears
+  drop:{ loop:3400, still:1650, draw(g,W,H,t){
+    const C=8, R=12, s=Math.min(W/C,H/R)*.92, ox=(W-C*s)/2, oy=(H-R*s)/2;
+    box(g,ox-3,oy-3,C*s+6,R*s+6);
+    const rows={9:[1,0,0,0,0,0,0,0],10:[1,1,0,0,0,0,0,1],11:[1,1,0,0,0,0,1,1]};
+    const cols={9:['#3b6cff'],10:['#ff8a1f','#ffd21f','','','','','','#2ee07a'],11:['#d946ef','#ff3b5c','','','','','#1fd4f2','#3b6cff']};
+    const cleared=t>1900, drop=ease(span(t,1900,2150));
+    for(const r of [9,10,11]){ if(cleared&&r===11) continue; const y=r+(cleared?drop:0);
+      rows[r].forEach((v,x)=>{ if(v) cell(g,ox+x*s,oy+y*s,s,cols[r][x]||cols[r][0]); }); }
+    const px=t<700?4:t<950?3:2, fall=Math.max(0,Math.min(11,Math.floor(span(t,250,1550)*12)));
+    if(!cleared) for(let i=0;i<4;i++) cell(g,ox+(px+i)*s,oy+fall*s,s,'#1fd4f2');
+    if(t>500&&t<1100&&px<4){ words(g,'←',ox+(px-.8)*s,oy+(fall+.5)*s,s*.9,'#fff',1-span(t,900,1100)); }
+    flashRow(g,ox,oy+11*s+s*.15,C*s,s*.7,bump(t,1550,1900));
+    if(t>1900) words(g,'+100',W/2,oy+(8.5-span(t,1900,2900)*2)*s,s*1.1,'#ffd21f',1-span(t,2500,3000));
+  }},
+  // a finger picks a piece from the tray, drops it in the gap, the row clears
+  blocks:{ loop:3400, still:1300, draw(g,W,H,t){
+    const N=8, s=Math.min(W/N,H/(N+3.2))*.92, ox=(W-N*s)/2, oy=(H-(N+3.2)*s)/2;
+    for(let y=0;y<N;y++) for(let x=0;x<N;x++) hole(g,ox+x*s,oy+y*s,s);
+    const filled=[[0,4,'#ff3b5c'],[1,4,'#ff8a1f'],[5,4,'#3b6cff'],[6,4,'#d946ef'],[7,4,'#ffd21f'],[1,5,'#1fd4f2'],[2,5,'#1fd4f2'],[6,5,'#ff8a1f'],
+      [0,6,'#d946ef'],[3,6,'#2ee07a'],[4,6,'#2ee07a'],[7,6,'#3b6cff'],[5,2,'#ffd21f'],[6,2,'#ffd21f'],[2,1,'#ff3b5c']];
+    const placed=t>1500, cleared=t>1850;
+    filled.forEach(([x,y,c])=>{ if(!(cleared&&y===4)) cell(g,ox+x*s,oy+y*s,s,c); });
+    const tray=oy+(N+.9)*s, ts=s*.6, slots=[ox+N*s*.17,ox+N*s*.5,ox+N*s*.83];
+    [[0,0],[0,1],[1,1]].forEach(([x,y])=>cell(g,slots[0]-ts+x*ts,tray+y*ts,ts,'#ffd21f'));
+    [[0,0],[0,1]].forEach(([x,y])=>cell(g,slots[2]-ts/2+x*ts,tray+y*ts,ts,'#3b6cff'));
+    const k=ease(span(t,500,1400)), sc=t<350?.6:t<500?.6+.4*span(t,350,500):1;
+    const sx=slots[1]-1.5*ts, sy=tray+ts*.5, tx=ox+2*s, ty=oy+4*s;
+    const px=sx+(tx-sx)*k, py=sy+(ty-sy)*k-(t<1400?Math.sin(k*Math.PI)*s*.8:0), u=s*sc;
+    if(!placed||t>3000) { const a=t>3000?span(t,3000,3300):1; for(let i=0;i<3;i++) cell(g,(t>3000?sx:px)+i*(t>3000?ts:u),t>3000?sy:py,t>3000?ts:u,'#2ee07a',a); }
+    else if(!cleared) for(let i=0;i<3;i++) cell(g,ox+(2+i)*s,oy+4*s,s,'#2ee07a');
+    flashRow(g,ox,oy+4*s+s*.15,N*s,s*.7,bump(t,1500,1850));
+    if(t>250&&t<1650) finger(g,(t<500?sx:px)+1.5*u,(t<500?sy:py)+u*1.15,s*.32,t>350&&t<1450);
+    if(cleared) words(g,'+80',W/2,oy+(3.5-span(t,1850,2800)*1.5)*s,s*.95,'#2ee07a',1-span(t,2400,2900));
+  }},
+  // three swipes: tiles slide together, equal numbers join and double
+  merge:{ loop:3900, still:500, draw(g,W,H,t){
+    const N=4, gp=Math.min(W,H)*.025, s=(Math.min(W,H)*.86-gp*(N+1))/N, B=s*N+gp*(N+1), ox=(W-B)/2, oy=(H-B)/2;
+    const TC={2:'#2b3150',4:'#3a4270',8:'#1fd4f2',16:'#3b6cff',32:'#2ee07a',64:'#ffd21f'};
+    box(g,ox,oy,B,B);
+    for(let y=0;y<N;y++) for(let x=0;x<N;x++) hole(g,ox+gp+x*(s+gp),oy+gp+y*(s+gp),s);
+    // each swipe: [direction, tiles as [value, from x, from y, to x, to y, after (number = becomes, 0 = absorbed)], new tile]
+    const SW=[
+      ['r',[[2,0,3,2,3,0],[2,2,3,2,3,4],[4,3,3,3,3],[8,3,1,3,1]],[2,0,0]],
+      ['r',[[4,2,3,3,3,0],[4,3,3,3,3,8],[8,3,1,3,1],[2,0,0,3,0]],[2,1,2]],
+      ['d',[[2,3,0,3,2],[8,3,1,3,3,0],[8,3,3,3,3,16],[2,1,2,1,3]],null]];
+    const i=Math.min(2,Math.floor(t/1100)), T=t-i*1100, [dir,tiles,spawn]=SW[i];
+    const slide=ease(span(T,250,450)), popK=T>450?1+.2*Math.exp(-(T-450)/90)*Math.cos((T-450)/40):1;
+    const at=(x,y)=>[ox+gp+x*(s+gp),oy+gp+y*(s+gp)];
+    const tile=(v,x,y,sc=1,a=1)=>{ const [px,py]=at(x,y);
+      if(MK.arcade){ cell(g,px,py,s,TC[v]||'#f6f7ff',.62*a,sc); words(g,String(v),px+s/2,py+s/2+s*.03,s*(v>=10?.34:.42)*sc,'#fff',a); }
+      else { const w=s*sc; g.globalAlpha=a; g.fillStyle=TC[v]||'#f6f7ff'; g.fillRect(px+(s-w)/2,py+(s-w)/2,w,w); g.globalAlpha=1;
+        g.font=`900 ${s*(v>=10?.34:.42)*sc}px ${FACE()}`; g.textAlign='center'; g.textBaseline='middle'; g.globalAlpha=a; g.fillStyle=v>=8&&v!==16?'#06121a':'#f4f4f6'; g.fillText(String(v),px+s/2,py+s/2+s*.03); g.globalAlpha=1; } };
+    for(const [v,fx,fy,tx,ty,after] of tiles){ if(after===0&&slide>=1) continue;
+      const x=fx+(tx-fx)*slide, y=fy+(ty-fy)*slide; tile(after&&slide>=1?after:v,x,y,after&&slide>=1?popK:1); }
+    if(spawn&&T>650){ const k=span(T,650,850); tile(spawn[0],spawn[1],spawn[2],.4+.6*k,k); }
+    const c=B/2;
+    if(dir==='r') swipe(g,ox+c-s,oy+c,ox+c+s,oy+c,span(T,0,420),s); else swipe(g,ox+c,oy+c-s,ox+c,oy+c+s,span(T,0,420),s);
+  }},
+  // the snake glides around, eats the coloured squares and grows a band of each colour
+  trail:{ loop:4800, still:2300, draw(g,W,H,t){
+    const C=11, R=11, s=Math.min(W/C,H/R)*.92, ox=(W-C*s)/2, oy=(H-R*s)/2;
+    box(g,ox-3,oy-3,C*s+6,R*s+6);
+    if(MK.arcade) arcadeField(g,ox,oy,C*s,R*s,s); else { g.fillStyle='rgba(255,255,255,.07)'; for(let y=0;y<R;y++) for(let x=0;x<C;x++) g.fillRect(ox+(x+.5)*s-1,oy+(y+.5)*s-1,2,2); }
+    const path=[]; for(let x=2;x<9;x++) path.push([x,2]); for(let y=3;y<9;y++) path.push([8,y]); for(let x=7;x>=2;x--) path.push([x,8]); for(let y=7;y>2;y--) path.push([2,y]);
+    const L=path.length, pos=(t/4800)*L, head=Math.floor(pos), frac=pos-head;
+    const eatAt=[5,12,19], bands=['#ff3b5c','#ffd21f','#1fd4f2'], eaten=eatAt.filter(e=>head>=e).length;
+    const len=3+eaten*2, cols=[]; for(let i=0;i<eaten;i++) cols.push(bands[eaten-1-i],bands[eaten-1-i]); while(cols.length<len) cols.push('#2ee07a');
+    eatAt.forEach((e,i)=>{ if(head<e){ const [fx,fy]=path[e], p=1+.12*Math.sin(t/140);
+      if(MK.arcade) arcadeFood(g,ox+(fx+.5)*s,oy+(fy+.5)*s,s*p,bands[i]); else { const w=s*.6*p; g.fillStyle=bands[i]; g.fillRect(ox+(fx+.5)*s-w/2,oy+(fy+.5)*s-w/2,w,w); } } });
+    for(let i=len-1;i>=0;i--){ const a=path[(head-i+L*2)%L], b=path[(head-i+1+L*2)%L], x=a[0]+(b[0]-a[0])*frac, y=a[1]+(b[1]-a[1])*frac, w=s*(i===0?.92:.8);
+      cell(g,ox+(x+.5)*s-w/2,oy+(y+.5)*s-w/2,w,cols[i]); }
+    eatAt.forEach((e,i)=>{ const d=pos-e; if(d>0&&d<3) words(g,'+'+(10*(i+1)),ox+(path[e][0]+.5)*s,oy+(path[e][1]-.2-d*.3)*s,s*.7,bands[i],1-d/3); });
+  }}
+};
+const cards=[...document.querySelectorAll('.game')].map(el=>({el, cv:el.querySelector('canvas'), kind:el.dataset.preview, seen:false, t0:performance.now()+Math.random()*900}));
+function drawCard(c,now){
+  const r=c.cv.getBoundingClientRect(), w=Math.max(10,r.width), h=Math.max(10,r.height);
+  if(c.cv.width!==Math.round(w*dpr)||c.cv.height!==Math.round(h*dpr)){ c.cv.width=Math.round(w*dpr); c.cv.height=Math.round(h*dpr); }
+  const g=c.cv.getContext('2d'), P=PREVIEWS[c.kind]; g.setTransform(dpr,0,0,dpr,0,0); g.fillStyle='#06071a'; g.fillRect(0,0,w,h);
+  P.draw(g,w,h,reduce?P.still:((now-c.t0)%P.loop+P.loop)%P.loop);
+}
+// only the cards on screen are animated
+const seen=new IntersectionObserver(es=>es.forEach(e=>{ const c=cards.find(c=>c.el===e.target); if(c) c.seen=e.isIntersecting; }));
+cards.forEach(c=>{
+  seen.observe(c.el);
+  c.el.addEventListener('pointerenter',e=>{ if(e.pointerType==='mouse') tone(660,.05,'sine',.03); });
+  c.el.addEventListener('click',()=>{ audio(); openGame(c); });
+});
+function openGame(c){
+  tone(880,.06,'triangle',.05); tone(1320,.08,'sine',.04,.05);
+  const r=c.el.getBoundingClientRect(); burst(r.left+r.width/2,r.top+r.height/2,COL,reduce?4:40,1.4,{size:8,stain:0});
+  document.body.style.transition='opacity .22s'; document.body.style.opacity='0';
+  setTimeout(()=>{ location.href=c.el.dataset.href; },200);
+}
+addEventListener('pageshow',()=>{ document.body.style.opacity='1'; refreshStats(); });
+
+/* ---------- look: Classic or Arcade, switched from the corner like a light / dark switch ---------- */
+const skinBtns=[...document.querySelectorAll('.skin button')];
+function syncSkin(){ skinBtns.forEach(b=>b.setAttribute('aria-checked', String(b.dataset.skin===MK.skin))); }
+skinBtns.forEach(b=>b.onclick=()=>{ if(b.dataset.skin===MK.skin) return; audio(); MK.setSkin(b.dataset.skin); syncSkin(); MK.on(w=>{ if(w==='skin') syncSkin(); });
+  tone(b.dataset.skin==='arcade'?520:780,.07,'square',.03); tone(b.dataset.skin==='arcade'?780:520,.09,'square',.03,.07);
+  cards.forEach(c=>drawCard(c,performance.now())); drawPicture($('galleryThumb'),bestChapter(),96,72); });
+syncSkin(); MK.on(w=>{ if(w==='skin') syncSkin(); });
+
+/* ---------- Android app: offered on the web, hidden inside the app itself ---------- */
+if(MK.inApp) $('apkLink').hidden=true;
+$('apkLink').addEventListener('click',()=>{ audio(); tone(660,.06,'sine',.04); });
+
+/* ---------- stats on the cards ---------- */
+function num(k){ return +store.get(k,0)||0; }
+function refreshStats(){
+  const set=(k,html)=>{ document.querySelector(`[data-stat="${k}"]`).innerHTML=html; };
+  set('drop',`Best <b>${num('prism-best').toLocaleString()}</b> · stage <b>${num('prism-adv')+1}</b>`);
+  set('blocks',`Best <b>${num('blocks-best').toLocaleString()}</b> · stage <b>${num('blocks-adv')+1}</b>`);
+  set('merge',`Best <b>${num('merge-best').toLocaleString()}</b> · tile <b>${num('merge-tile')||'–'}</b>`);
+  set('trail',`Best <b>${num('trail-best').toLocaleString()}</b> · length <b>${num('trail-len')||'–'}</b>`);
+  const {done,started}=collectionStats(); $('galleryTag').textContent=`${done} of ${CHAPTERS.length} pictures complete`+(started?` · ${started} in progress`:'');
+  drawPicture($('galleryThumb'),bestChapter(),96,72);
+}
+
+/* ---------- collection: pictures from both Adventure modes ---------- */
+function filledIn(c,key){ const ch=CHAPTERS[c]; return Math.max(0,Math.min(ch.cells.length, num(key)-ch.start)); }
+function chapterState(c){ const d=filledIn(c,'prism-adv'), b=filledIn(c,'blocks-adv'), n=CHAPTERS[c].cells.length; return { drop:d, blocks:b, best:Math.max(d,b), n, done:d>=n||b>=n }; }
+function collectionStats(){ let done=0, started=0; CHAPTERS.forEach((_,c)=>{ const s=chapterState(c); if(s.done) done++; else if(s.best>0) started++; }); return {done,started}; }
+function bestChapter(){ let pick=0; CHAPTERS.forEach((_,c)=>{ const s=chapterState(c); if(s.best>0) pick=c; }); return pick; }
+function drawPicture(cv,c,w,h){
+  cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); if(w) { cv.style.width=w+'px'; cv.style.height=h+'px'; }
+  const g=cv.getContext('2d'), ch=CHAPTERS[c], st=chapterState(c), W=cv.width, H=cv.height, cw=W/GW, chh=H/GH, sw=ART_W/GW, sh=ART_H/GH;
+  g.imageSmoothingEnabled=false; g.fillStyle='#06071a'; g.fillRect(0,0,W,H);
+  if(st.done){ g.drawImage(ch.art,0,0,W,H); return; }
+  ch.cells.forEach(([x,y],j)=>{ if(j<st.best) g.drawImage(ch.art,x*sw,y*sh,sw,sh,x*cw,y*chh,cw,chh); else { g.fillStyle='#12152c'; g.fillRect(x*cw+.5,y*chh+.5,cw-1,chh-1); } });
+}
+function openGallery(){
+  const grid=$('gGrid'); grid.innerHTML=''; const {done}=collectionStats();
+  $('galleryCount').textContent=`${done} of ${CHAPTERS.length} complete. Finish a picture in Prism Drop or Prism Blocks to add it here.`;
+  CHAPTERS.forEach((ch,c)=>{ const st=chapterState(c), b=document.createElement('button'); b.type='button'; b.className='pic'+(st.done?' done':'');
+    b.innerHTML=`<canvas></canvas><div class="cap"><b></b><span></span></div>`; b.querySelector('b').textContent=st.best||st.done?ch.name:'Locked picture';
+    b.querySelector('span').textContent=st.done?'Complete':`${st.best} / ${st.n} squares`;
+    grid.appendChild(b); requestAnimationFrame(()=>drawPicture(b.querySelector('canvas'),c,b.clientWidth,b.clientWidth*.75));
+    b.onclick=()=>openPic(c); });
+  $('gallery').hidden=false;
+}
+function openPic(c){
+  const st=chapterState(c), ch=CHAPTERS[c], w=Math.min(innerWidth-80,520);
+  $('picName').textContent=st.best||st.done?ch.name:'Locked picture'; drawPicture($('bigPic'),c,w,w*.75);
+  $('picInfo').textContent=`Prism Drop: ${st.drop} / ${st.n} · Prism Blocks: ${st.blocks} / ${st.n}`+(st.done?'':'. Fill every square in either game to complete it.');
+  $('picView').hidden=false;
+}
+$('galleryBtn').onclick=()=>{ audio(); openGallery(); };
+$('galleryBack').onclick=()=>{ $('gallery').hidden=true; };
+$('picClose').onclick=()=>{ $('picView').hidden=true; };
+$('settingsBtn').onclick=()=>{ audio(); $('settings').hidden=false; };
+$('settingsClose').onclick=()=>{ $('settings').hidden=true; };
+wireToggles();
+
+/* ---------- Android hooks: Back closes sheets first, then the app ---------- */
+window.__pdBack=()=>{ for(const id of ['picView','settings','gallery']) if(!$(id).hidden){ $(id).hidden=true; return true; } return false; };
+window.__pdPause=()=>{ if(ac) ac.suspend(); };
+window.__pdResume=()=>{ if(ac) ac.resume(); };
+
+/* ---------- loop ---------- */
+let last=performance.now();
+function frame(now){ const dt=Math.min(50,now-last); last=now; updateSplash(dt); updateBg(dt); renderSplash();
+  if(!reduce) cards.forEach(c=>{ if(c.seen) drawCard(c,now); }); requestAnimationFrame(frame); }
+function layout(){ sizeFxCanvases(); cards.forEach(c=>drawCard(c,performance.now())); }
+addEventListener('resize',layout);
+layout(); refreshStats(); requestAnimationFrame(frame);
+document.fonts&&document.fonts.ready.then(()=>cards.forEach(c=>drawCard(c,performance.now())));
+})();
+</script>
+</body>
+</html>

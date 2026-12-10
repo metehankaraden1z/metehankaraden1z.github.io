@@ -1,0 +1,57 @@
+/* MK GAMES arcade skin: LED cabinet look. Loaded after each page's own styles, so it only overrides how things look. */
+html[data-skin="arcade"]{
+  --arc:#22e3e8;
+  --f-display:"Silkscreen",ui-monospace,monospace;
+  --f-num:"Silkscreen",ui-monospace,monospace;
+  --f-body:"VT323",ui-monospace,monospace;
+  --line:rgba(34,227,232,.28);
+  --panel:rgba(2,12,18,.62);
+}
+html[data-skin="arcade"] body{font-size:19px}
+
+/* LED mask turns the dissolving colour background into lit dots; the vignette is baked into the same layer (one layer is cheaper than two) */
+html[data-skin="arcade"] .ledmask{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(circle,transparent 0 1.25px,rgba(0,0,0,.74) 1.85px) 0 0/5px 5px,radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.5) 100%)}
+
+/* full-screen menus: solid base with a faint dot field */
+html[data-skin="arcade"] .screen,html[data-skin="arcade"] #gallery{background:radial-gradient(circle,rgba(34,227,232,.09) 0 1px,transparent 1.4px) 0 0/5px 5px,var(--base)}
+
+/* type: pixel display face with a phosphor glow, terminal face for reading */
+html[data-skin="arcade"] .logo{letter-spacing:.02em;line-height:1}
+html[data-skin="arcade"] .logo b,html[data-skin="arcade"] .h2,html[data-skin="arcade"] .mode-name,html[data-skin="arcade"] .name,html[data-skin="arcade"] .sc b,html[data-skin="arcade"] .score .num,html[data-skin="arcade"] .num,html[data-skin="arcade"] .goal-title,html[data-skin="arcade"] .combo .x,html[data-skin="arcade"] .pz-goal strong,html[data-skin="arcade"] .lvl .n,html[data-skin="arcade"] .howto b,html[data-skin="arcade"] .powers b,html[data-skin="arcade"] .brand h1{text-shadow:0 0 10px currentColor,0 0 2px currentColor}
+html[data-skin="arcade"] .pop strong{text-shadow:0 0 14px var(--c),0 3px 0 #000}
+html[data-skin="arcade"] .lbl,html[data-skin="arcade"] .card h3,html[data-skin="arcade"] .hint,html[data-skin="arcade"] .tag,html[data-skin="arcade"] .credit-by,html[data-skin="arcade"] .home-btn{font-size:16px}
+html[data-skin="arcade"] .mode-meta,html[data-skin="arcade"] .stat,html[data-skin="arcade"] .meter-txt,html[data-skin="arcade"] .chip,html[data-skin="arcade"] .undo b,html[data-skin="arcade"] .lvl .b,html[data-skin="arcade"] .final b{font-size:11px;line-height:1.3}
+html[data-skin="arcade"] .mode-desc,html[data-skin="arcade"] .tag,html[data-skin="arcade"] .howto div,html[data-skin="arcade"] .powers div,html[data-skin="arcade"] .keys ul,html[data-skin="arcade"] .lead,html[data-skin="arcade"] .pic .cap b{font-size:17px;line-height:1.25}
+html[data-skin="arcade"] .tog{font-size:16px}
+html[data-skin="arcade"] .sc b,html[data-skin="arcade"] .score .num{font-size:28px}
+html[data-skin="arcade"] kbd{font-family:"Silkscreen",monospace;font-size:10px}
+
+/* panels: dark glass with a thin cyan edge */
+html[data-skin="arcade"] .card,html[data-skin="arcade"] .mode,html[data-skin="arcade"] .tog,html[data-skin="arcade"] .icon-btn,html[data-skin="arcade"] .final div,html[data-skin="arcade"] .goal,html[data-skin="arcade"] .wide,html[data-skin="arcade"] .game,html[data-skin="arcade"] .pic,html[data-skin="arcade"] .lvl,html[data-skin="arcade"] .undo,html[data-skin="arcade"] .howto div,html[data-skin="arcade"] .powers div,html[data-skin="arcade"] .sheet .box,html[data-skin="arcade"] .mode-art{border-color:var(--line)}
+html[data-skin="arcade"] .mode:hover,html[data-skin="arcade"] .game.live,html[data-skin="arcade"] .wide:hover,html[data-skin="arcade"] .lvl:hover{box-shadow:0 0 18px rgba(34,227,232,.25)}
+
+/* buttons: lit cabinet buttons */
+html[data-skin="arcade"] .btn{background:rgba(34,227,232,.12);color:var(--arc);border:2px solid var(--arc);box-shadow:0 0 14px rgba(34,227,232,.35),inset 0 0 10px rgba(34,227,232,.18);text-shadow:0 0 8px var(--arc);font-family:var(--f-display)}
+html[data-skin="arcade"] .btn:hover{background:rgba(34,227,232,.26);color:#eaffff;transform:translateY(-2px)}
+html[data-skin="arcade"] .btn.alt{border-color:rgba(34,227,232,.45);color:#bff6f8;background:rgba(34,227,232,.05);box-shadow:none}
+html[data-skin="arcade"] .newbest,html[data-skin="arcade"] .badge,html[data-skin="arcade"] .live-tag{font-family:var(--f-display);box-shadow:0 0 12px currentColor}
+
+/* Prism Drop's well: cyan glow instead of the rainbow ring (the danger pulse still turns it red) */
+html[data-skin="arcade"] .wrap::before{background:var(--arc);animation:none}
+html[data-skin="arcade"] .wrap::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:0 0 18px rgba(34,227,232,.55),inset 0 0 14px rgba(34,227,232,.25)}
+html[data-skin="arcade"] .bar i.on,html[data-skin="arcade"] .meter b,html[data-skin="arcade"] .combo .bar b{box-shadow:0 0 8px var(--c,var(--arc))}
+
+/* MK GAMES intro and logo in the cabinet style: LED MK on a dark dotted screen, pixel GAMES */
+html[data-skin="arcade"] #intro{background:radial-gradient(circle,rgba(34,227,232,.10) 0 1px,transparent 1.5px) 0 0/6px 6px,#03070b;color:var(--arc)}
+html[data-skin="arcade"] #intro .notch{fill:#03070b}
+html[data-skin="arcade"] #intro .mark svg,html[data-skin="arcade"] .brand .tile svg,html[data-skin="arcade"] .site-link .mk{
+  -webkit-mask:radial-gradient(circle,#000 0 52%,transparent 60%) 0 0/5px 5px;mask:radial-gradient(circle,#000 0 52%,transparent 60%) 0 0/5px 5px;
+  filter:drop-shadow(0 0 2px var(--arc))}
+html[data-skin="arcade"] .brand .tile svg,html[data-skin="arcade"] .site-link .mk{-webkit-mask-size:3px 3px;mask-size:3px 3px;filter:drop-shadow(0 0 3px var(--arc))}
+html[data-skin="arcade"] .games-word{font-family:"Silkscreen",monospace;font-weight:700;font-variation-settings:normal;letter-spacing:.28em;margin-right:-.28em;color:var(--arc);
+  text-shadow:0 0 12px var(--arc),0 0 3px var(--arc)}
+html[data-skin="arcade"] .brand .tile{background:rgba(34,227,232,.08);border:1px solid var(--line);box-shadow:0 0 12px rgba(34,227,232,.3)}
+html[data-skin="arcade"] .brand .tile svg{color:var(--arc)}
+html[data-skin="arcade"] .brand h1{font-family:"Silkscreen",monospace;font-variation-settings:normal;letter-spacing:.06em;color:var(--arc)}
+html[data-skin="arcade"] .site-link .mk{fill:var(--arc)}
