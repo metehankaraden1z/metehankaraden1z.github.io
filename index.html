@@ -357,6 +357,14 @@
     .drop-copy p { margin: 0 0 16px; line-height: 1.6; text-wrap: pretty; }
     .drop-copy .more { position: absolute; left: 0; right: 0; top: 100%; }
     .drop-copy .more p { color: var(--sc-ink-soft); }
+    .drop-copy .actions { margin-top: 8px; }
+    /* the Crescendo record mark, in the site's navy and cobalt */
+    .cr-logo { width: 24px; height: 24px; flex: none; }
+    .cr-disc { fill: var(--press); }
+    .cr-groove { fill: none; stroke: var(--sc-ink-soft); stroke-opacity: .35; }
+    .cr-label { fill: var(--cobalt); }
+    .cr-hole { fill: var(--sc-ink); }
+    @media (min-width: 901px) and (max-height: 760px) { .drop-copy { top: 45%; } }
 
     /* ======================= 4 · the app, screen by screen ======================= */
     .screens-stage { display: flex; align-items: center; }
@@ -482,7 +490,7 @@
       .rig { --s: min(50vw, 30vh); top: calc(64px + 2vh); left: var(--sc-gutter); translate: 0 0; }
       .rig .pull { transform: translateX(calc(8% + var(--sc-p, 0) * 56%)); }
 
-      .deckbig { --d: min(78vw, 40vh); left: 50%; top: calc(64px + 2vh); translate: -50% 0; }
+      .deckbig { --d: min(74vw, 37vh); left: 50%; top: calc(64px + 2vh); translate: -50% 0; }
       .app-window { width: 112%; }
       .drop-copy { left: var(--sc-gutter); right: var(--sc-gutter); width: auto; top: auto; bottom: clamp(24px, 5vh, 48px); translate: none; }
       .drop-copy h2 { font-size: clamp(40px, 12vw, 64px); margin-bottom: 12px; }
@@ -635,6 +643,9 @@
             <p>A music rating app where every song gets its own score. Search any album, rate it track by track in
               half-stars, and Crescendo builds a “Taste DNA” profile from your ratings and shows how closely your
               taste matches other listeners.</p>
+            <div class="actions">
+              <a class="act primary" href="crescendo/"><svg class="cr-logo" viewBox="0 0 26 26" aria-hidden="true"><circle class="cr-disc" cx="13" cy="13" r="12" /><circle class="cr-groove" cx="13" cy="13" r="8.5" /><circle class="cr-label" cx="13" cy="13" r="4.6" /><circle class="cr-hole" cx="13" cy="13" r="1.3" /></svg>Try the demo</a>
+            </div>
           </div>
           <div class="more" data-sc-cue="0.5 1 0.2 0.04">
             <p>The web version is a single Python server on the standard library with SQLite and MusicBrainz data.
@@ -670,6 +681,9 @@
           </figure>
           <div class="rail__end" style="--i:3">
             <ul class="repo-links">
+              <li><a href="crescendo/">
+                  <span><b>Web demo</b><small>Try it in your browser</small></span>
+                  <svg class="icon" aria-hidden="true"><use href="#i-out" /></svg></a></li>
               <li><a href="https://github.com/metehankaraden1z/crescendo-web" target="_blank" rel="noopener">
                   <span><b>Web version</b><small>Source on GitHub</small></span>
                   <svg class="icon" aria-hidden="true"><use href="#i-out" /></svg></a></li>

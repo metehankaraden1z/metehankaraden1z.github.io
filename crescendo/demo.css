@@ -1,0 +1,14 @@
+/* Crescendo web demo: the demo strip and the demo notice, in the app's own colours. */
+.demo-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 16px;
+  min-height: 40px; padding: 8px 16px;
+  background: var(--surface); border-bottom: 1px solid var(--line);
+  color: var(--text-2); font-size: .8125rem; line-height: 1.4; text-align: center;
+}
+.demo-bar b { color: var(--sticker); font-weight: 600; }
+.demo-bar a { color: var(--text); font-weight: 600; text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 4px; }
+.demo-bar a:hover { text-decoration-color: var(--text-2); }
+.demo-note { margin: 0 0 24px; color: var(--muted); font-size: .9375rem; line-height: 1.5; }
+.demo-home { display: block; margin-top: 16px; text-align: center; color: var(--text-2); font-size: .875rem; text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 4px; }
+.demo-home:hover { color: var(--text); }
+.demo-note a { color: var(--text); font-weight: 600; text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 4px; }
