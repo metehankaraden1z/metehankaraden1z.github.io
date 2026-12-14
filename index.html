@@ -339,14 +339,17 @@
       opacity: calc(1 - var(--t));
       z-index: 3;
     }
-    .app-window {
-      position: absolute; z-index: 2; margin: 0;
-      left: 50%; top: 50%; width: 130%; aspect-ratio: 16 / 10; translate: -50% -50%;
-      clip-path: circle(calc(var(--t) * 72%) at 50% 50%);
+    /* the label grows out over the record into the Crescendo mark, in the page's light and cobalt */
+    .cr-reveal {
+      position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; max-width: none; overflow: visible;
+      clip-path: circle(calc(19% + var(--t) * 31.5%) at 50% 50%);
       opacity: calc(var(--t) * 30);
-      box-shadow: var(--sc-e3);
+      transform: rotate(calc(var(--sc-p, 0) * 620deg));
     }
-    .app-window img { width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: top left; }
+    .cr-reveal .d { fill: var(--on-cobalt); }
+    .cr-reveal .g { fill: none; stroke: var(--press); stroke-opacity: .16; stroke-width: .35; }
+    .cr-reveal .l { fill: var(--cobalt); }
+    .cr-reveal .h { fill: var(--press); }
     .drop-copy {
       position: absolute; z-index: 20; right: var(--sc-gutter); top: 50%; translate: 0 -50%;
       width: min(30rem, 34cqw);
@@ -491,7 +494,6 @@
       .rig .pull { transform: translateX(calc(8% + var(--sc-p, 0) * 56%)); }
 
       .deckbig { --d: min(74vw, 37vh); left: 50%; top: calc(64px + 2vh); translate: -50% 0; }
-      .app-window { width: 112%; }
       .drop-copy { left: var(--sc-gutter); right: var(--sc-gutter); width: auto; top: auto; bottom: clamp(24px, 5vh, 48px); translate: none; }
       .drop-copy h2 { font-size: clamp(40px, 12vw, 64px); margin-bottom: 12px; }
       .drop-copy .more { position: static; }
@@ -510,7 +512,7 @@
       .rig .pull { transform: translateX(40%); }
       .rig .lift { transform: none; }
       .drop-stage { --t: 1; --arm: 1; }
-      .deckbig .disc__spin, .rig .pull .disc__spin { transform: none; }
+      .deckbig .disc__spin, .rig .pull .disc__spin, .cr-reveal { transform: none; }
       .deck, .act, .repo-links a, .repo-links .icon { transition: none; }
     }
 
@@ -629,10 +631,7 @@
             <div class="disc__spin"><div class="disc__label"><svg viewBox="186 218 708 644"><use href="#mk-m" width="1080" height="1080" /><use href="#mk-k" width="1080" height="1080" /></svg></div></div>
             <div class="disc__sheen"></div>
           </div>
-          <figure class="app-window">
-            <img src="crescendo-home.jpg" width="1440" height="900"
-              alt="Crescendo main page: the headline Every song gets a score, album search, and a bin of album covers wearing orange score stickers">
-          </figure>
+          <svg class="cr-reveal" viewBox="0 0 26 26" aria-hidden="true"><circle class="d" cx="13" cy="13" r="13" /><circle class="g" cx="13" cy="13" r="11" /><circle class="g" cx="13" cy="13" r="9.2" /><circle class="g" cx="13" cy="13" r="7.4" /><circle class="l" cx="13" cy="13" r="4.9" /><circle class="h" cx="13" cy="13" r="1.3" /></svg>
           <svg class="arm" viewBox="0 0 200 200" aria-hidden="true"><circle cx="164" cy="24" r="18" fill="#1A2A86" /><circle cx="164" cy="24" r="7" fill="#AEBBFF" /><path d="M164 24 L118 150 L84 182" fill="none" stroke="#C9D1FF" stroke-width="6" stroke-linecap="round" /><rect x="66" y="172" width="34" height="22" rx="3" fill="#ECEEFA" transform="rotate(-40 83 183)" /></svg>
         </div>
 
@@ -656,7 +655,7 @@
     </section>
 
     <!-- 4 · the app, screen by screen, travelling sideways -->
-    <section data-sc-act="pan" data-sc-span="4.2" data-sc-drift="#0A0E2A" aria-label="Crescendo screens and source">
+    <section data-sc-act="pan" data-sc-span="5.4" data-sc-drift="#0A0E2A" aria-label="Crescendo screens and source">
       <div data-sc-stage class="screens-stage">
         <div class="rail" data-sc-pan="0.04" data-sc-pan-hold="0.28">
           <div class="rail__lead">
@@ -665,21 +664,27 @@
               <figcaption id="crate-read">Dig through the crate</figcaption>
             </figure>
             <p class="tag">Crescendo, as it runs today</p>
-            <p>The album page rates every track on its own line. Reviews sit under the tracklist.</p>
+            <p>The main page puts search first. The album page rates every track on its own line, and reviews sit under the tracklist.</p>
           </div>
           <figure class="shot" style="--i:1">
+            <a href="crescendo-home.jpg" target="_blank" rel="noopener">
+              <img src="crescendo-home.jpg" width="1440" height="900" loading="lazy"
+                alt="Crescendo main page: the headline Every song gets a score, album search, and a bin of album covers wearing orange score stickers"></a>
+            <figcaption>Main page</figcaption>
+          </figure>
+          <figure class="shot" style="--i:2">
             <a href="crescendo-eminem-show.jpg" target="_blank" rel="noopener">
               <img src="crescendo-eminem-show.jpg" width="1440" height="900" loading="lazy"
                 alt="Crescendo album page for The Eminem Show: community average, the user's album rating and per-track star ratings"></a>
             <figcaption>Album page, The Eminem Show</figcaption>
           </figure>
-          <figure class="shot" style="--i:2">
+          <figure class="shot" style="--i:3">
             <a href="crescendo-graduation-reviews.jpg" target="_blank" rel="noopener">
               <img src="crescendo-graduation-reviews.jpg" width="1440" height="900" loading="lazy"
                 alt="Crescendo reviews for Graduation: listeners' written reviews with star ratings, and a box to write your own"></a>
             <figcaption>Reviews, Graduation</figcaption>
           </figure>
-          <div class="rail__end" style="--i:3">
+          <div class="rail__end" style="--i:4">
             <ul class="repo-links">
               <li><a href="crescendo/">
                   <span><b>Web demo</b><small>Try it in your browser</small></span>
