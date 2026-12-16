@@ -490,11 +490,19 @@
       .hero-copy h1 { font-size: clamp(44px, 13vw, 72px); }
       .descriptor { margin-top: 16px; font-size: 16px; }
       .actions { margin-top: 20px; }
-      .rig { --s: min(50vw, 30vh); top: calc(64px + 2vh); left: var(--sc-gutter); translate: 0 0; }
+      .rig { --s: min(50vw, 30svh); top: calc(64px + 2vh); left: var(--sc-gutter); translate: 0 0; }
       .rig .pull { transform: translateX(calc(8% + var(--sc-p, 0) * 56%)); }
 
-      .deckbig { --d: min(74vw, 37vh); left: 50%; top: calc(64px + 2vh); translate: -50% 0; }
-      .drop-copy { left: var(--sc-gutter); right: var(--sc-gutter); width: auto; top: auto; bottom: clamp(24px, 5vh, 48px); translate: none; }
+      /* one grid: the record takes only the height the copy leaves, so the two can never overlap */
+      .drop-stage {
+        display: grid; grid-template-rows: minmax(0, 1fr) auto; row-gap: 28px;
+        padding: 80px var(--sc-gutter) clamp(24px, 5svh, 48px);
+      }
+      .deckbig {
+        position: relative; inset: auto; translate: none; place-self: center;
+        width: auto; height: 100%; max-height: min(74vw, 46svh); aspect-ratio: 1;
+      }
+      .drop-copy { position: static; width: auto; translate: none; }
       .drop-copy h2 { font-size: clamp(40px, 12vw, 64px); margin-bottom: 12px; }
       .drop-copy .more { position: static; }
       .drop-copy p { font-size: 16px; margin-bottom: 8px; }
@@ -505,6 +513,39 @@
     }
     @media (max-width: 900px) and (max-height: 700px) {
       .drop-copy .more { display: none; }
+    }
+    @media (max-width: 600px) {
+      /* its track list is already hidden here: the player alone only covered the text */
+      .deck { display: none; }
+      .foot { padding-right: var(--sc-gutter); }
+      .crate figcaption { text-align: center; }
+      /* paired buttons share the row in equal halves */
+      .actions:has(> .act + .act) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .actions > .act { justify-content: center; padding-inline: 12px; }
+      .drop-copy .actions > .act { padding-inline: 20px; }
+      .drop-copy .actions { margin-top: 16px; }
+      .liner .actions > .act { font-size: 15px; padding-inline: 8px; }
+      .actions > .cv-alt { justify-self: start; }
+    }
+    @media (max-width: 360px) {
+      .actions > .act { font-size: 15px; padding-inline: 8px; }
+      .liner .actions:has(> .primary) { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 600px) and (max-height: 600px) {
+      .rig { --s: 22svh; }
+      .drop-copy .tag { display: none; }
+      .drop-copy p { font-size: 15px; line-height: 1.5; }
+    }
+    /* a phone on its side: picture and copy next to each other */
+    @media (max-width: 900px) and (max-height: 500px) and (orientation: landscape) {
+      .drop-stage { grid-template: minmax(0, 1fr) / 34vw minmax(0, 1fr); column-gap: 6vw; align-items: center; padding-block: 64px 20px; }
+      .deckbig { max-height: 34vw; }
+      .drop-copy h2 { font-size: 36px; margin-bottom: 8px; }
+      .drop-copy .tag { display: none; }
+      .drop-copy p { font-size: 15px; line-height: 1.5; }
+      .rig { --s: min(24vw, 60svh); top: 72px; }
+      .hero-copy { left: calc(var(--sc-gutter) + 48vw); bottom: 20px; }
+      .hero-copy h1 { font-size: 40px; }
     }
 
     /* reduced motion: the static composition keeps the record half out and the app open */
