@@ -59,9 +59,6 @@
       </li>`).join('') + '</ul>';
     $('shop').append(sec);
   });
-  $('lineup').innerHTML = LINEUP.map((id) => byId.get(id)).map((it) => `
-    <li><a href="#item-${it.id}"><span class="plate"><img src="${src(it)}" alt=""${it.scene ? ' class="scene"' : it.dark ? ' class="dark"' : ''}></span>
-      <span class="lineup-name">${it.name}</span><span class="lineup-price num">${usd(it.price)}</span></a></li>`).join('');
 
   const cells = [...document.querySelectorAll('.item')].map((el) => ({
     el, it: byId.get(el.dataset.id), input: el.querySelector('input'),

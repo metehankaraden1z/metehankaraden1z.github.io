@@ -2,9 +2,6 @@
    dark: true brightens a black product and gives it a thin light edge, so it shows on the green plate. */
 const NET_WORTH = 974838804000; // Forbes real-time list, 24 December 2026
 
-/* the five things shown in the opening, cheapest first */
-const LINEUP = ['water', 'sneakers', 'rolex', 'bugatti', 'twitter'];
-
 /* prices with a public source: Celtics = 2025 sale;
    Twitter = Musk's 2022 purchase. The Last Supper has never been priced, so its $1 billion is made up */
 const SHELVES = [
@@ -32,7 +29,7 @@ const SHELVES = [
     title: 'Under $10,000',
     items: [
       { id: 'skateboard', name: 'Skateboard', price: 120, img: 'skateboard-wheels.png', dark: true },
-      { id: 'keyboard', name: 'Mechanical keyboard', price: 150, img: 'keyboard-rgb.jpg', scene: true },
+      { id: 'keyboard', name: 'Mechanical keyboard', price: 150, img: 'keyboard-white.png' },
       { id: 'sunglasses', name: 'Ray-Ban Wayfarer', price: 170, img: 'sunglasses.png', dark: true },
       { id: 'airpods', name: 'AirPods', price: 179, img: 'airpods.png' },
       { id: 'guitar', name: 'Acoustic guitar', price: 400, img: 'guitar.png' },
