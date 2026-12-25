@@ -309,8 +309,6 @@
     .liner { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 64px); }
     .lede { font-size: clamp(20px, 2.1vw, 26px); line-height: 1.5; margin: 0 0 16px; max-width: 34ch; text-wrap: pretty; }
     .liner p.muted { color: var(--sc-ink-soft); margin: 0; max-width: 58ch; line-height: 1.65; }
-    .liner p.sidegame { margin-top: 24px; font-size: 16px; }
-    .sidegame a { color: var(--sc-ink); text-underline-offset: 3px; }
     .facts { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); font-size: 16px; }
     .facts li { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
     .facts span:first-child { color: var(--sc-ink-soft); }
@@ -419,6 +417,9 @@
 .gamelist b { font-weight: 600; }
 .gamelist span { color: var(--sc-ink-soft); }
 .liner:has(.rack) { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+.sidegame { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) auto; align-items: center; gap: 16px clamp(24px, 4vw, 64px); margin-top: clamp(40px, 5vw, 64px); padding-block: 28px; border-block: 1px solid var(--rule); }
+.sidegame h3 { font-size: clamp(30px, 3.6vw, 44px); line-height: 1; text-wrap: balance; }
+.sidegame p { margin: 0; color: var(--sc-ink-soft); line-height: 1.6; text-wrap: pretty; }
 .rack { margin: 0; align-self: center; }
 .rack .crate__fig { margin-inline: -6%; width: 112%; }
 .credits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(24px, 4vw, 64px); margin: 0; }
@@ -482,6 +483,7 @@
     /* ---------- smaller screens: re-composed, not shrunk ---------- */
     @media (max-width: 900px) {
       .liner, .liner:has(.rack), .credits { grid-template-columns: minmax(0, 1fr); }
+      .sidegame { grid-template-columns: minmax(0, 1fr); justify-items: start; }
       .rack { max-width: 420px; }
       .deck__tracks { display: none; }
       .deck__player { width: 64px; height: 64px; }
@@ -762,13 +764,16 @@
               <a class="act primary" href="games/mk-games.html">Play in the browser</a>
               <a class="act" href="games/MKGames.apk" download><svg class="icon" aria-hidden="true"><use href="#i-down" /></svg>Android app, APK</a>
             </div>
-            <p class="muted sidegame">There’s also a minigame, <a href="spend-elon/">Spend Elon Musk’s Money</a>: buy anything from a
-              $1 bottle of water to Twitter, then get a receipt.</p>
           </div>
           <figure class="crate rack">
             <div id="rack" class="crate__fig"></div>
             <figcaption id="rack-read">Pick a game from the rack</figcaption>
           </figure>
+        </div>
+        <div class="sidegame" data-sc-in>
+          <h3 class="signage">Spend Elon Musk’s Money</h3>
+          <p>A minigame. Start with a $1 bottle of water, work up to Twitter, and get a receipt at the end.</p>
+          <a class="act" href="spend-elon/">Play the minigame</a>
         </div>
       </div>
     </section>
