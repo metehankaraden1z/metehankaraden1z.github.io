@@ -1,6 +1,6 @@
 /* Hallmark · genre: editorial · theme: the owner's own DESIGN.md (metehankaradeniz.com) · surface: banknote green · signature: the shelf grows with the price, five columns down to one · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V4 · weakest: E, 46 cut-outs of mixed quality; each one checked by eye on its plate */
-/* Hallmark · waive 83 · every one of the 48 things for sale has a photograph · the owner asked for a photo of each single item in the shop */
+/* Hallmark · waive 83 · every one of the 68 things for sale has a photograph · the owner asked for a photo of each single item in the shop */
 :root {
   --ground: #E3EFE5;
   --ink: #0B2A1F;
@@ -83,7 +83,7 @@ button { cursor: pointer; touch-action: manipulation; }
 .hero h1 { padding-top: var(--space-6); font-size: clamp(46px, 10.6vw, 156px); line-height: 1; text-wrap: nowrap; }
 .hero-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-5) var(--space-7); margin-top: var(--space-5); }
 .hero-row p { margin: 0; max-width: 46ch; font-size: clamp(18px, 1.6vw, 21px); line-height: 1.5; }
-/* five plates, same size, prices climbing from $1 to $10 billion */
+/* five plates, same size, prices climbing from $1 to $309 billion */
 .lineup { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--shelf-gap); margin-block: var(--lineup-top) 0; padding-block: 0 var(--space-7); list-style: none; }
 .lineup a { display: block; color: var(--ink); text-decoration: none; }
 .lineup .plate { display: block; }
@@ -113,7 +113,10 @@ button { cursor: pointer; touch-action: manipulation; }
 .plate img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 9%; }
 .plate img.scene { object-fit: cover; padding: 0; }
 .plate img.dark { filter: brightness(1.45) drop-shadow(0 0 0.75px var(--rim)) drop-shadow(0 0 0.75px var(--rim)); }
-#item-lakers .scene { object-position: 50% 62%; }
+#item-celtics .scene { object-position: 50% 62%; }
+#item-twitter .scene { object-position: 50% 60%; }
+#item-apollo .scene { object-position: 50% 31%; }
+#item-monalisa .plate img { padding-block: var(--space-5); }
 .s3 .plate, .s4 .plate { aspect-ratio: 4 / 3; }
 .s5 .plate { aspect-ratio: 21 / 9; }
 .item h3 { margin: var(--space-4) 0 0; font-size: 17px; font-weight: 600; line-height: 1.3; }
