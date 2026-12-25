@@ -1,6 +1,6 @@
 /* Hallmark · genre: editorial · theme: the owner's own DESIGN.md (metehankaradeniz.com) · surface: banknote green · signature: the shelf grows with the price, five columns down to one · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V4 · weakest: E, 46 cut-outs of mixed quality; each one checked by eye on its plate */
-/* Hallmark · waive 83 · every one of the 63 things for sale has a photograph · the owner asked for a photo of each single item in the shop */
+/* Hallmark · waive 83 · every one of the 64 things for sale has a photograph · the owner asked for a photo of each single item in the shop */
 :root {
   --ground: #E3EFE5;
   --ink: #0B2A1F;
@@ -114,6 +114,7 @@ button { cursor: pointer; touch-action: manipulation; }
 .plate img.scene { object-fit: cover; padding: 0; }
 .plate img.dark { filter: brightness(1.45) drop-shadow(0 0 0.75px var(--rim)) drop-shadow(0 0 0.75px var(--rim)); }
 #item-celtics .scene { object-position: 50% 62%; }
+#item-icon .scene { object-position: 50% 56%; }
 #item-sphere .scene { object-position: 50% 82%; }
 #item-twitter .scene { object-position: 50% 85%; }
 #item-monalisa .plate img { padding-block: var(--space-5); }

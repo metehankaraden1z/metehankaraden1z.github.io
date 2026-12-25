@@ -81,6 +81,7 @@ const SHELVES = [
       { id: 'falcon9', name: 'Falcon 9 rocket launch', price: 74_000_000, img: 'falcon9.jpg', scene: true },
       { id: 'f35', name: 'F-35 fighter jet', price: 83_000_000, img: 'f35.png' },
       { id: 'a380', name: 'Airbus A380', price: 445_000_000, img: 'a380.png' },
+      { id: 'somnio', name: 'Somnio, a 222 m superyacht', price: 600_000_000, img: 'somnio.jpg', scene: true },
     ],
   },
   {
@@ -89,7 +90,7 @@ const SHELVES = [
       { id: 'monalisa', name: 'Mona Lisa', price: 1_000_000_000, img: 'monalisa.jpg' },
       { id: 'burj', name: 'Burj Khalifa', price: 1_500_000_000, img: 'burj.jpg', scene: true },
       { id: 'shuttle', name: 'Space Shuttle', price: 1_700_000_000, img: 'shuttle.jpg', scene: true },
-      { id: 'icon', name: 'Icon of the Seas cruise ship', price: 2_000_000_000, img: 'icon.jpg', scene: true },
+      { id: 'icon', name: 'Icon of the Seas cruise ship', price: 2_000_000_000, img: 'icon-sea.jpg', scene: true },
       { id: 'sphere', name: 'The Sphere, Las Vegas', price: 2_300_000_000, img: 'sphere-face.jpg', scene: true },
       { id: 'celtics', name: 'Boston Celtics', price: 6_100_000_000, img: 'celtics.jpg', scene: true },
       { id: 'carrier', name: 'USS Gerald R. Ford aircraft carrier', price: 13_000_000_000, img: 'carrier.jpg', scene: true },
