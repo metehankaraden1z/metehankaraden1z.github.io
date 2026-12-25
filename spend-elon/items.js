@@ -3,10 +3,10 @@
 const NET_WORTH = 974838804000; // Forbes real-time list, 24 December 2026
 
 /* the five things shown in the opening, cheapest first */
-const LINEUP = ['water', 'sneakers', 'rolex', 'bugatti', 'apollo'];
+const LINEUP = ['water', 'sneakers', 'rolex', 'bugatti', 'twitter'];
 
 /* prices with a public source: Mona Lisa = its 1962 valuation ($100 million) in today's money; Celtics = 2025 sale;
-   Twitter = Musk's 2022 purchase; ISS = Wikipedia's programme cost; Apollo = Planetary Society, in 2025 dollars */
+   Twitter = Musk's 2022 purchase */
 const SHELVES = [
   {
     title: 'Under $100',
@@ -97,8 +97,6 @@ const SHELVES = [
       { id: 'celtics', name: 'Boston Celtics', price: 6_100_000_000, img: 'celtics.jpg', scene: true },
       { id: 'carrier', name: 'USS Gerald R. Ford aircraft carrier', price: 13_000_000_000, img: 'carrier.jpg', scene: true },
       { id: 'twitter', name: 'Twitter', price: 44_000_000_000, img: 'twitter.jpg', scene: true },
-      { id: 'iss', name: 'International Space Station', price: 150_000_000_000, img: 'iss.jpg', scene: true },
-      { id: 'apollo', name: 'The Apollo Moon programme', price: 309_000_000_000, img: 'apollo.jpg', scene: true },
     ],
   },
 ];
