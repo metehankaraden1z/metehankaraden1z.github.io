@@ -17,7 +17,7 @@ const SHELVES = [
       { id: 'icecream', name: 'Ice cream cone', price: 4, img: 'icecream.png' },
       { id: 'coffee', name: 'Cappuccino', price: 5, img: 'coffee.png' },
       { id: 'bigmac', name: 'Big Mac', price: 6, img: 'bigmac.png' },
-      { id: 'doner', name: 'Döner kebab', price: 10, img: 'doner.png' },
+      { id: 'doner', name: 'Döner', price: 10, img: 'doner.png' },
       { id: 'book', name: 'Paperback book', price: 12, img: 'book.png' },
       { id: 'rubik', name: 'Rubik’s Cube', price: 15, img: 'rubik.png' },
       { id: 'pizza', name: 'Pizza Margherita', price: 18, img: 'pizza.png' },
@@ -31,7 +31,7 @@ const SHELVES = [
   {
     title: 'Under $10,000',
     items: [
-      { id: 'skateboard', name: 'Skateboard', price: 120, img: 'skateboard.png', dark: true },
+      { id: 'skateboard', name: 'Skateboard', price: 120, img: 'skateboard-wheels.png', dark: true },
       { id: 'keyboard', name: 'Mechanical keyboard', price: 150, img: 'keyboard-rgb.jpg', scene: true },
       { id: 'sunglasses', name: 'Ray-Ban Wayfarer', price: 170, img: 'sunglasses.png', dark: true },
       { id: 'airpods', name: 'AirPods', price: 179, img: 'airpods.png' },
