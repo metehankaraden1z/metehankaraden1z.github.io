@@ -114,6 +114,7 @@ button { cursor: pointer; touch-action: manipulation; }
 .plate img.scene { object-fit: cover; padding: 0; }
 .plate img.dark { filter: brightness(1.45) drop-shadow(0 0 0.75px var(--rim)) drop-shadow(0 0 0.75px var(--rim)); }
 #item-celtics .scene { object-position: 50% 62%; }
+#item-shuttle .scene { object-position: 50% 22%; }
 #item-icon .scene { object-position: 50% 56%; }
 #item-sphere .scene { object-position: 50% 82%; }
 #item-twitter .scene { object-position: 50% 85%; }
