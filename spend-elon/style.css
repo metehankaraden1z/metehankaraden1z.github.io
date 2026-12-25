@@ -114,7 +114,8 @@ button { cursor: pointer; touch-action: manipulation; }
 .plate img.scene { object-fit: cover; padding: 0; }
 .plate img.dark { filter: brightness(1.45) drop-shadow(0 0 0.75px var(--rim)) drop-shadow(0 0 0.75px var(--rim)); }
 #item-celtics .scene { object-position: 50% 62%; }
-#item-monalisa .plate img, #item-twitter .plate img { padding-block: var(--space-5); }
+#item-twitter .scene { object-position: 50% 85%; }
+#item-monalisa .plate img { padding-block: var(--space-5); }
 .s3 .plate, .s4 .plate { aspect-ratio: 4 / 3; }
 .s5 .plate { aspect-ratio: 21 / 9; }
 .item h3 { margin: var(--space-4) 0 0; font-size: 17px; font-weight: 600; line-height: 1.3; }
