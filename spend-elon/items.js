@@ -78,12 +78,9 @@ const SHELVES = [
       { id: 'f1', name: 'Ferrari Formula 1 car', price: 15_000_000, img: 'f1.png' },
       { id: 'island', name: 'Private island', price: 20_000_000, img: 'island.jpg', scene: true },
       { id: 'trex', name: 'Stan the T. rex', price: 31_800_000, img: 'trex.jpg', scene: true },
-      { id: 'gulfstream', name: 'Gulfstream G650 jet', price: 70_000_000, img: 'gulfstream.png' },
       { id: 'falcon9', name: 'Falcon 9 rocket launch', price: 74_000_000, img: 'falcon9.jpg', scene: true },
       { id: 'f35', name: 'F-35 fighter jet', price: 83_000_000, img: 'f35.png' },
-      { id: 'b747', name: 'Boeing 747-8', price: 418_000_000, img: 'b747.png' },
       { id: 'a380', name: 'Airbus A380', price: 445_000_000, img: 'a380.png' },
-      { id: 'yacht', name: 'Azzam, a 180 m superyacht', price: 600_000_000, img: 'yacht.jpg', scene: true },
     ],
   },
   {
@@ -96,7 +93,7 @@ const SHELVES = [
       { id: 'sphere', name: 'The Sphere, Las Vegas', price: 2_300_000_000, img: 'sphere.jpg', scene: true },
       { id: 'celtics', name: 'Boston Celtics', price: 6_100_000_000, img: 'celtics.jpg', scene: true },
       { id: 'carrier', name: 'USS Gerald R. Ford aircraft carrier', price: 13_000_000_000, img: 'carrier.jpg', scene: true },
-      { id: 'twitter', name: 'Twitter', price: 44_000_000_000, img: 'twitter.jpg', scene: true },
+      { id: 'twitter', name: 'Twitter', price: 44_000_000_000, img: 'twitter.png' },
     ],
   },
 ];
