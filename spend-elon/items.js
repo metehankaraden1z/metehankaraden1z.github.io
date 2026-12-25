@@ -5,8 +5,8 @@ const NET_WORTH = 974838804000; // Forbes real-time list, 24 December 2026
 /* the five things shown in the opening, cheapest first */
 const LINEUP = ['water', 'sneakers', 'rolex', 'bugatti', 'twitter'];
 
-/* prices with a public source: Mona Lisa = its 1962 valuation ($100 million) in today's money; Celtics = 2025 sale;
-   Twitter = Musk's 2022 purchase */
+/* prices with a public source: Celtics = 2025 sale;
+   Twitter = Musk's 2022 purchase. The Last Supper has never been priced, so its $1 billion is made up */
 const SHELVES = [
   {
     title: 'Under $100',
@@ -87,7 +87,7 @@ const SHELVES = [
   {
     title: '$1 billion and up',
     items: [
-      { id: 'monalisa', name: 'Mona Lisa', price: 1_000_000_000, img: 'monalisa.jpg' },
+      { id: 'lastsupper', name: 'The Last Supper', price: 1_000_000_000, img: 'lastsupper.jpg', scene: true },
       { id: 'burj', name: 'Burj Khalifa', price: 1_500_000_000, img: 'burj.jpg', scene: true },
       { id: 'shuttle', name: 'Space Shuttle', price: 1_700_000_000, img: 'shuttle-launch.jpg', scene: true },
       { id: 'icon', name: 'Icon of the Seas cruise ship', price: 2_000_000_000, img: 'icon-sea.jpg', scene: true },
