@@ -90,7 +90,7 @@ const SHELVES = [
       { id: 'burj', name: 'Burj Khalifa', price: 1_500_000_000, img: 'burj.jpg', scene: true },
       { id: 'shuttle', name: 'Space Shuttle', price: 1_700_000_000, img: 'shuttle.jpg', scene: true },
       { id: 'icon', name: 'Icon of the Seas cruise ship', price: 2_000_000_000, img: 'icon.jpg', scene: true },
-      { id: 'sphere', name: 'The Sphere, Las Vegas', price: 2_300_000_000, img: 'sphere.jpg', scene: true },
+      { id: 'sphere', name: 'The Sphere, Las Vegas', price: 2_300_000_000, img: 'sphere-face.jpg', scene: true },
       { id: 'celtics', name: 'Boston Celtics', price: 6_100_000_000, img: 'celtics.jpg', scene: true },
       { id: 'carrier', name: 'USS Gerald R. Ford aircraft carrier', price: 13_000_000_000, img: 'carrier.jpg', scene: true },
       { id: 'twitter', name: 'Twitter', price: 44_000_000_000, img: 'twitter-nyse.jpg', scene: true },
