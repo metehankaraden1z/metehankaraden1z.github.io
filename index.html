@@ -309,6 +309,8 @@
     .liner { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 64px); }
     .lede { font-size: clamp(20px, 2.1vw, 26px); line-height: 1.5; margin: 0 0 16px; max-width: 34ch; text-wrap: pretty; }
     .liner p.muted { color: var(--sc-ink-soft); margin: 0; max-width: 58ch; line-height: 1.65; }
+    .liner p.sidegame { margin-top: 24px; font-size: 16px; }
+    .sidegame a { color: var(--sc-ink); text-underline-offset: 3px; }
     .facts { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); font-size: 16px; }
     .facts li { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
     .facts span:first-child { color: var(--sc-ink-soft); }
@@ -760,6 +762,8 @@
               <a class="act primary" href="games/mk-games.html">Play in the browser</a>
               <a class="act" href="games/MKGames.apk" download><svg class="icon" aria-hidden="true"><use href="#i-down" /></svg>Android app, APK</a>
             </div>
+            <p class="muted sidegame">There’s also a minigame, <a href="spend-elon/">Spend Elon Musk’s Money</a>: buy anything from a
+              $1 bottle of water to Twitter, then get a receipt.</p>
           </div>
           <figure class="crate rack">
             <div id="rack" class="crate__fig"></div>
