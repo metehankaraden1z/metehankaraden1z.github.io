@@ -118,6 +118,7 @@ button { cursor: pointer; touch-action: manipulation; }
 #item-icon .scene { object-position: 50% 56%; }
 #item-sphere .scene { object-position: 50% 82%; }
 #item-twitter .scene { object-position: 50% 85%; }
+#item-keyboard .scene { object-position: 18% 50%; }
 #item-lastsupper .scene { object-position: 50% 60%; }
 .s3 .plate, .s4 .plate { aspect-ratio: 4 / 3; }
 .s5 .plate { aspect-ratio: 21 / 9; }

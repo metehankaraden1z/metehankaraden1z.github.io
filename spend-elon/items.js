@@ -32,7 +32,7 @@ const SHELVES = [
     title: 'Under $10,000',
     items: [
       { id: 'skateboard', name: 'Skateboard', price: 120, img: 'skateboard.png', dark: true },
-      { id: 'keyboard', name: 'Mechanical keyboard', price: 150, img: 'keyboard.png' },
+      { id: 'keyboard', name: 'Mechanical keyboard', price: 150, img: 'keyboard-rgb.jpg', scene: true },
       { id: 'sunglasses', name: 'Ray-Ban Wayfarer', price: 170, img: 'sunglasses.png', dark: true },
       { id: 'airpods', name: 'AirPods', price: 179, img: 'airpods.png' },
       { id: 'guitar', name: 'Acoustic guitar', price: 400, img: 'guitar.png' },
