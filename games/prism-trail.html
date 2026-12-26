@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Prism Trail</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;900&family=Manrope:wght@500;600;800&family=JetBrains+Mono:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700;800;900&display=swap">
 <style>
 /* Layout: one column. Score bar with the combo timer, then a tall arena where the trail runs.
    Same world as the other Prism games: dark tinted ground, flat neon squares, Unbounded display type. */
@@ -85,7 +85,9 @@ button{font-family:inherit}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=VT323&display=swap">
 <link rel="stylesheet" href="shared/mk-mix.css">
 <link rel="stylesheet" href="shared/arcade.css">
+<link rel="stylesheet" href="shared/melt.css" id="meltCss">
 <script src="shared/mk-settings.js"></script>
+<script src="shared/melt.js"></script>
 </head>
 <body>
 <canvas class="splash" id="bgCv" aria-hidden="true"></canvas>
@@ -154,9 +156,9 @@ button{font-family:inherit}
 (() => {
 const ARENAS=[[9,13,0],[11,16,14],[13,19,26],[15,22,40]];      // [columns, rows, snake length that unlocks it]; the last one is the max
 let COLS=9, ROWS=13, arena=0, zoom=null;
-const COMBO_MS=3000, comboWindow=c=>Math.min(6500,COMBO_MS+(c-1)*500);
-const PALETTE=['#1fd4f2','#3b6cff','#ff8a1f','#ffd21f','#2ee07a','#d946ef','#ff3b5c'];
-const POWERS={ magnet:{name:'Magnet',col:'#ffd21f',ms:6000}, ghost:{name:'Ghost',col:'#1fd4f2',ms:7000}, slow:{name:'Slow',col:'#d946ef',ms:5000} };
+const WARN_MS=2500, COMBO_MS=3000, comboWindow=c=>Math.min(6500,COMBO_MS+(c-1)*500);
+const PALETTE=[LOOK.colors.I,LOOK.colors.J,LOOK.colors.L,LOOK.colors.O,LOOK.colors.S,LOOK.colors.T,LOOK.colors.Z];
+const POWERS={ magnet:{name:'Magnet',col:LOOK.colors.O,ms:6000}, ghost:{name:'Ghost',col:LOOK.colors.I,ms:7000}, slow:{name:'Slow',col:LOOK.colors.T,ms:5000} };
 const cv=$('play'), ctx=cv.getContext('2d'), fx=$('fx');
 const sfx = {
   eat:c=>{ tone(520+c*60,.07,'triangle',.08); tone(1040+c*120,.06,'sine',.04,.04); },
@@ -197,17 +199,20 @@ function step(){
   const body = grow ? snake : snake.slice(0,-1);
   if(!ghost && body.some(s=>s.x===nx&&s.y===ny)) return crash();
   snake.unshift({x:nx,y:ny});
-  if(grow){ eat(); maybeGrowArena(); } else snake.pop();
+  if(grow) eat(); else snake.pop();
   if(power&&nx===power.x&&ny===power.y){ takePower(power.k); power=null; }
+  maybeGrowArena();
 }
+// is part of the body still on the other side of a wall?
+function throughWall(){ return snake.some((s,i)=>i&&Math.abs(s.x-snake[i-1].x)+Math.abs(s.y-snake[i-1].y)>1); }
 function maybeGrowArena(){
-  const next=arena+1; if(next>=ARENAS.length||snake.length<ARENAS[next][2]) return;
+  const next=arena+1; if(next>=ARENAS.length||snake.length<ARENAS[next][2]||throughWall()) return;   // growing now would leave the body split in open space, so wait until all of it is through
   // keep everything centred in the bigger arena, then zoom the camera out from the old cell size
   const [nc,nr]=ARENAS[next], dx=(nc-COLS)>>1, dy=(nr-ROWS)>>1, oldCs=cs;
   const shift=o=>{ if(o){ o.x+=dx; o.y+=dy; } };
   snake.forEach(shift); if(prev) prev.forEach(shift); shift(food); shift(power);
   COLS=nc; ROWS=nr; arena=next; zoom={from:oldCs,t:0};
-  popup('Arena grows',COLS+' × '+ROWS,'#1fd4f2'); tone(330,.25,'sine',.06,0,1.8); buzz(1);
+  popup('Arena grows',COLS+' × '+ROWS,LOOK.colors.I); tone(330,.25,'sine',.06,0,1.8); buzz(1);
 }
 function eat(){
   const f=food; eaten++;
@@ -258,12 +263,12 @@ function savedRun(){ const r=store.json('trail-run',null); return r&&r.v===3?r:n
 function start(){
   audio(); clearSave();
   arena=0; [COLS,ROWS]=ARENAS[0]; zoom=null; placeView();
-  const cx=COLS/2|0, cy=ROWS*.65|0; snake=[0,1,2,3].map(i=>({x:cx,y:cy+i})); cols=['#2ee07a','#2ee07a','#2ee07a','#2ee07a']; dir=[0,-1]; turns=[];
+  const cx=COLS/2|0, cy=ROWS*.65|0; snake=[0,1,2,3].map(i=>({x:cx,y:cy+i})); cols=[LOOK.colors.S,LOOK.colors.S,LOOK.colors.S,LOOK.colors.S]; dir=[0,-1]; turns=[];
   score=shown=0; combo=1; comboT=0; maxCombo=1; eaten=0; speed=4; stepT=0; prev=null; wave=[]; power=null; active=null;
   placeFood(); state='play'; ready=900; showScreen(null); showOverlay(null); hud(true); musicStart(); save();
   popup('Ready','Swipe to steer',PALETTE[0]);
 }
-function resume(r){ audio(); arena=r.arena; [COLS,ROWS]=ARENAS[arena]; zoom=null; placeView(); snake=r.snake; cols=r.cols; dir=r.dir; food=r.food; power=r.power&&POWERS[r.power.k]?r.power:null; active=r.active&&POWERS[r.active.k]?r.active:null; score=shown=r.score;
+function resume(r){ audio(); arena=r.arena; [COLS,ROWS]=ARENAS[arena]; zoom=null; placeView(); snake=r.snake; cols=r.cols.map(LOOK.tint); dir=r.dir; food=r.food; if(food) food.c=LOOK.tint(food.c); power=r.power&&POWERS[r.power.k]?r.power:null; active=r.active&&POWERS[r.active.k]?r.active:null; score=shown=r.score;
   combo=r.combo; comboT=r.comboT; maxCombo=r.maxCombo; eaten=r.eaten; speed=r.speed; turns=[]; prev=null; wave=[]; stepT=0;
   state='paused'; $('pauseHint').textContent='Welcome back. Your game is right where you left it.'; showScreen(null); showOverlay('ovPause'); hud(true); musicStart(); }
 function showOverlay(which){ $('overlay').hidden=!which; ['ovPause','ovOver'].forEach(id=>$(id).hidden=id!==which); if(which){ const b=$(which).querySelector('.btn'); b&&b.focus({preventScroll:true}); } }
@@ -287,7 +292,7 @@ function resize(){
   cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); cv.style.width=W+'px'; cv.style.height=H+'px'; drawMenuArt();
 }
 addEventListener('resize',resize);
-function sq(g,x,y,s,col,alpha=1){ if(MK.arcade) return arcadeCell(g,col,x-s/2,y-s/2,s,alpha); g.globalAlpha=alpha; g.fillStyle=col; g.fillRect(x-s/2,y-s/2,s,s); g.globalAlpha=1; }
+function sq(g,x,y,s,col,alpha=1,opt=''){ if(MK.arcade) return arcadeCell(g,col,x-s/2,y-s/2,s,alpha); LOOK.cell(g,col,x-s/2,y-s/2,s,alpha,1,1,opt); }
 function update(dt){
   updateSplash(dt); updateBg(dt); shake*=Math.pow(.86,dt/16); flash=Math.max(0,flash-dt/420); headSq=Math.max(0,headSq-dt/160);
   if(food) food.t+=dt; if(power){ power.t+=dt; if(state==='play'){ power.life-=dt; if(power.life<=0) power=null; } }
@@ -308,29 +313,38 @@ function render(now){
   const sx=(!reduce&&shake>.3)?(Math.random()-.5)*shake:0, sy=(!reduce&&shake>.3)?(Math.random()-.5)*shake:0;
   ctx.save(); ctx.translate(sx,sy);
   const AW=cs*COLS, AH=cs*ROWS, ghost=active&&active.k==='ghost';
-  ctx.fillStyle=boardFill; ctx.fillRect(bx,by,AW,AH);
-  if(MK.arcade){ arcadeFrame(ctx,bx,by,AW,AH,ghost?'#1fd4f2':ARC_TINT,ghost?.55+.45*Math.sin(now/120):1); arcadeField(ctx,bx,by,AW,AH,cs); } else {
-  ctx.strokeStyle=ghost?'rgba(31,212,242,'+(.4+.3*Math.sin(now/120))+')':'rgba(255,255,255,.14)'; ctx.lineWidth=ghost?2:1; ctx.strokeRect(bx+.5,by+.5,AW-1,AH-1);
-  const gp=Math.max(1,cs*.06); for(let y=0;y<ROWS;y++) for(let x=0;x<COLS;x++){ ctx.fillStyle=(x+y)%2?'rgba(255,255,255,.045)':'rgba(255,255,255,.075)'; ctx.fillRect(bx+x*cs+gp/2,by+y*cs+gp/2,cs-gp,cs-gp); } }
+  LOOK.drawBoard(ctx,bx,by,AW,AH,ghost?.6+.4*Math.sin(now/120):0);
+  LOOK.field(ctx,bx,by,COLS,ROWS,cs);
   // food: a pulsing square; power-ups: a framed square with a letter, blinking near the end
-  if(food){ const p=1+.12*Math.sin(food.t/140); if(MK.arcade) arcadeFood(ctx,bx+(food.x+.5)*cs,by+(food.y+.5)*cs,cs*p,food.c); else sq(ctx,bx+(food.x+.5)*cs,by+(food.y+.5)*cs,cs*.62*p,food.c); }
+  if(food){ const p=1+.12*Math.sin(food.t/140); if(MK.arcade) arcadeFood(ctx,bx+(food.x+.5)*cs,by+(food.y+.5)*cs,cs*p,food.c); else sq(ctx,bx+(food.x+.5)*cs,by+(food.y+.5)*cs,cs*.8*p,food.c,1,'gem'); }
   if(power&&(power.life>2500||Math.floor(power.t/120)%2===0)){ const P=POWERS[power.k], px=bx+(power.x+.5)*cs, py=by+(power.y+.5)*cs, s=cs*(.8+.08*Math.sin(power.t/110));
-    ctx.strokeStyle=P.col; ctx.lineWidth=2; ctx.strokeRect(px-s/2,py-s/2,s,s); ctx.fillStyle=P.col; ctx.font=`900 ${cs*.5}px ${MK.arcade?'Silkscreen, monospace':'Unbounded, system-ui, sans-serif'}`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(P.name[0],px,py+cs*.03); }
+    if(MK.arcade){ ctx.strokeStyle=P.col; ctx.lineWidth=2; ctx.strokeRect(px-s/2,py-s/2,s,s); ctx.fillStyle=P.col; ctx.font=`900 ${cs*.5}px Silkscreen, monospace`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(P.name[0],px,py+cs*.03); } else {
+    sq(ctx,px,py,s*1.15,P.col,1,'plain'); ctx.fillStyle='#17151f'; ctx.font=`800 ${cs*.5}px ${LOOK.font}, system-ui, sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(P.name[0],px,py+cs*.03); } }
   // trail: glide between cells; a bulge runs down the body after every bite
   const f = state==='play'&&ready<=0 ? Math.min(1,stepT/stepMs()) : 1;
-  const ms=stepMs(), dimTail=ghost?.55:1;
-  for(let i=snake.length-1;i>=0;i--){ const s=snake[i], p=prev&&prev[i];
-    let x=s.x, y=s.y; if(p&&Math.abs(p.x-s.x)+Math.abs(p.y-s.y)===1){ x=p.x+(s.x-p.x)*f; y=p.y+(s.y-p.y)*f; }
-    let size=cs*(i===0?.92:.8-Math.min(.25,i*.006));
-    let bulge=0; for(const w of wave){ const pos=w/ms; bulge=Math.max(bulge,.28*Math.exp(-Math.pow(i-pos,2)/2)); } size*=1+bulge;   // overlapping bites never stack
-    if(state==='dead') size*=Math.max(0,1-deathT/600)*(1+Math.sin(i*.7+deathT/40)*.1);
-    if(i===0){ // head: squashes after a turn, eyes look ahead
-      const k=reduce?0:headSq*.25; const hx=bx+(x+.5)*cs, hy=by+(y+.5)*cs, horiz=dir[0]!==0;
-      ctx.save(); ctx.translate(hx,hy); ctx.scale(horiz?1+k:1-k*.6, horiz?1-k*.6:1+k); sq(ctx,0,0,size,cols[0]);
-      const ex=dir[0]*size*.18, ey=dir[1]*size*.18, ox=dir[1]!==0?size*.2:0, oy=dir[0]!==0?size*.2:0;
-      ctx.fillStyle='#0b0d18'; ctx.fillRect(ex-ox-size*.08,ey-oy-size*.08,size*.16,size*.16); ctx.fillRect(ex+ox-size*.08,ey+oy-size*.08,size*.16,size*.16);
-      ctx.restore();
-    } else sq(ctx,bx+(x+.5)*cs,by+(y+.5)*cs,size,cols[i]||cols[cols.length-1],dimTail);
+  const ms=stepMs();
+  // one continuous body; bites travel down it as a bulge
+  const bulge=d=>{ let b=0; for(const w of wave) b=Math.max(b,.26*Math.exp(-Math.pow(d-w/ms,2)/1.2)); return b; };
+  // the last 2.5 seconds of a power-up: the body flashes, a little faster toward the end
+  let warn=0; if(active&&active.left<WARN_MS&&state!=='dead'){ const e=(WARN_MS-active.left)/1000; warn=reduce?.35:.75*(.5-.5*Math.cos(2*Math.PI*(1.5*e+.2*e*e))); }
+  if(MK.arcade){ const dimTail=(ghost?.55:1)*(1-warn*.7);
+    for(let i=snake.length-1;i>=0;i--){ const s=snake[i], p=prev&&prev[i];
+      let x=s.x, y=s.y; if(p&&Math.abs(p.x-s.x)+Math.abs(p.y-s.y)===1){ x=p.x+(s.x-p.x)*f; y=p.y+(s.y-p.y)*f; }
+      let size=cs*(i===0?.92:.8-Math.min(.25,i*.006));
+      let bulge=0; for(const w of wave){ const pos=w/ms; bulge=Math.max(bulge,.28*Math.exp(-Math.pow(i-pos,2)/2)); } size*=1+bulge;   // overlapping bites never stack
+      if(state==='dead') size*=Math.max(0,1-deathT/600)*(1+Math.sin(i*.7+deathT/40)*.1);
+      if(i===0){ // head: squashes after a turn, eyes look ahead
+        const k=reduce?0:headSq*.25; const hx=bx+(x+.5)*cs, hy=by+(y+.5)*cs, horiz=dir[0]!==0;
+        ctx.save(); ctx.translate(hx,hy); ctx.scale(horiz?1+k:1-k*.6, horiz?1-k*.6:1+k); sq(ctx,0,0,size,cols[0]);
+        const ex=dir[0]*size*.18, ey=dir[1]*size*.18, ox=dir[1]!==0?size*.2:0, oy=dir[0]!==0?size*.2:0;
+        ctx.fillStyle='#0b0d18'; ctx.fillRect(ex-ox-size*.08,ey-oy-size*.08,size*.16,size*.16); ctx.fillRect(ex+ox-size*.08,ey+oy-size*.08,size*.16,size*.16);
+        ctx.restore();
+      } else sq(ctx,bx+(x+.5)*cs,by+(y+.5)*cs,size,cols[i]||cols[cols.length-1],dimTail);
+    }
+  } else {
+  ctx.save(); if(ghost||throughWall()){ ctx.beginPath(); ctx.rect(bx,by,AW,AH); ctx.clip(); }   // walls cut the body while it passes through them
+  LOOK.snake(ctx,LOOK.snakePath(snake,prev,f),cols,cs,bx,by,{ dir, bulge, squash:reduce?0:headSq*.18, fade:ghost?.45:0, warn, size:state==='dead'?Math.max(0,1-deathT/600):1 });
+  ctx.restore();
   }
   ctx.restore(); ctx.restore();
 }
@@ -340,10 +354,9 @@ function hud(force){ shown+=(score-shown)*.25; if(Math.abs(score-shown)<1) shown
   const pw=$('pw'); if(active){ pw.hidden=false; pw.style.setProperty('--c',POWERS[active.k].col); pw.textContent=POWERS[active.k].name+' '+Math.ceil(active.left/1000)+'s'; } else pw.hidden=true; }
 function drawMenuArt(){
   const c=$('menuArt'), w=106, h=96; c.width=w*dpr; c.height=h*dpr; c.style.width=w+'px'; c.style.height=h+'px';
-  const g=c.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.fillStyle='#05060c'; g.fillRect(0,0,w,h);
-  const path=[[2,7],[3,7],[4,7],[5,7],[5,6],[5,5],[5,4],[6,4],[7,4],[8,4],[8,3],[8,2],[9,2]], s=9;
-  path.forEach(([x,y],i)=>sq(g,x*s+8,y*s+8,s*(i===path.length-1?.95:.8),PALETTE[i%7]));
-  sq(g,11*s+8,2*s+8,s*.62,'#ffd21f');
+  const g=c.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.fillStyle=LOOK.board; g.fillRect(0,0,w,h);
+  const art=[[6,1],[5,1],[4,1],[3,1],[2,1],[1,1],[1,2],[1,3],[2,3],[3,3],[4,3],[5,3],[5,4],[5,5],[4,5],[3,5],[2,5],[1,5]], tones=[...PALETTE,...PALETTE,...PALETTE];
+  if(MK.arcade) art.forEach(([x,y],i)=>sq(g,(w-13*8)/2+13*(x+.5),(h-13*7)/2+13*(y+.5),13*(i?.8:.95),tones[i])); else LOOK.snake(g,art,tones,13,(w-13*8)/2,(h-13*7)/2); sq(g,(w-13*8)/2+13*7.6,(h-13*7)/2+13*3.5,12,PALETTE[6]);
 }
 let last=performance.now();
 function frame(now){ const dt=Math.min(50,now-last); last=now; update(dt); render(now); renderSplash(); hud(); requestAnimationFrame(frame); }

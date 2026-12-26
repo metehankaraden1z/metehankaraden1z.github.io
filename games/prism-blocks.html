@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Prism Blocks</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;900&family=Manrope:wght@500;600;800&family=JetBrains+Mono:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700;800;900&display=swap">
 <style>
 /* Layout: one column. A slim score bar, the optional stage goal, the 8x8 board, and a three-piece tray under it.
    Same world as Prism Drop: dark tinted ground that dissolves on every clear, flat square blocks, Unbounded display type. */
@@ -114,7 +114,9 @@ button{font-family:inherit}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=VT323&display=swap">
 <link rel="stylesheet" href="shared/mk-mix.css">
 <link rel="stylesheet" href="shared/arcade.css">
+<link rel="stylesheet" href="shared/melt.css" id="meltCss">
 <script src="shared/mk-settings.js"></script>
+<script src="shared/melt.js"></script>
 </head>
 <body>
 <canvas class="splash" id="bgCv" aria-hidden="true"></canvas>
@@ -212,7 +214,7 @@ button{font-family:inherit}
 (() => {
 const N = 8;                                            // 8 x 8 board
 const PATTERNS_N = 12;                                   // starting-board patterns, see patternAt()
-const COLORS = { I:'#1fd4f2', J:'#3b6cff', L:'#ff8a1f', O:'#ffd21f', S:'#2ee07a', T:'#d946ef', Z:'#ff3b5c' };
+const COLORS = LOOK.colors;
 const TYPES = 'IJLOSTZ', CNAME = { I:'cyan', J:'blue', L:'orange', O:'yellow', S:'green', T:'pink', Z:'red' };
 const U = t => t.toUpperCase(), isGem = t => t && t!==U(t), colOf = t => COLORS[U(t)];
 const cv=$('play'), ctx=cv.getContext('2d',{desynchronized:true})||cv.getContext('2d'), fx=$('fx');   // low-latency canvas where the browser supports it
@@ -349,24 +351,18 @@ function deal(){
 
 /* ---------- drawing ---------- */
 function drawCell(g,t,px,py,size,alpha=1,scale=1){
-  if(MK.arcade){ arcadeCell(g,colOf(t),px,py,size,alpha,scale); if(isGem(t)) arcadeGem(g,px,py,size,alpha*scale); return; }
-  const gap=Math.max(1,Math.round(size*.08)), s=(size-gap)*scale, o=(size-s)/2;
-  g.globalAlpha=alpha; g.fillStyle=colOf(t); g.fillRect(px+o,py+o,s,s);
-  if(isGem(t)){ const cx=px+o+s/2, cy=py+o+s/2, r=s*.3, r2=s*.13;
-    g.fillStyle='#fff'; g.beginPath(); g.moveTo(cx,cy-r); g.lineTo(cx+r,cy); g.lineTo(cx,cy+r); g.lineTo(cx-r,cy); g.closePath(); g.fill();
-    g.fillStyle=colOf(t); g.beginPath(); g.moveTo(cx,cy-r2); g.lineTo(cx+r2,cy); g.lineTo(cx,cy+r2); g.lineTo(cx-r2,cy); g.closePath(); g.fill(); }
-  g.globalAlpha=1;
+  LOOK.cell(g,colOf(t),px,py,size,alpha,scale,scale,isGem(t)?'gem':'');
 }
 const cellOf=(p,k)=> k===p.gem ? p.col.toLowerCase() : p.col;
-function slotCenter(i){ return [W*(i+.5)/3, trayY+trayH/2]; }
-function trayScale(){ return Math.min(.62, (W/3-16)/(5*cs)); }
+function slotCenter(i){ return [bx-6+(bs+12)*(i+.5)/3, trayY+trayH/2+1]; }
+function trayScale(){ return Math.min(.62, ((bs+12)/3-16)/(5*cs)); }
 
 /* ---------- layout ---------- */
 function resize(){
   sizeFxCanvases();
   const st=$('stage').getBoundingClientRect(); W=Math.floor(st.width); H=Math.floor(st.height);
-  bs=Math.floor(Math.min(W-8, (H-20)/1.42, 560)); cs=bs/N;
-  bx=Math.round((W-bs)/2); by=Math.max(0,Math.round((H-bs*1.42-12)/2)); trayY=by+bs+12; trayH=bs*.42;
+  bs=Math.floor(Math.min(W-16, (H-24)/1.42, 560)); cs=bs/N;
+  bx=Math.round((W-bs)/2); by=Math.max(7,Math.round((H-bs*1.42-12)/2)); trayY=by+bs+12; trayH=bs*.42;
   cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); cv.style.width=W+'px'; cv.style.height=H+'px';
   sizePuzzle(); drawMenuArt();
 }
@@ -387,7 +383,7 @@ function localXY(e){ const r=cv.getBoundingClientRect(); return [e.clientX-r.lef
 cv.addEventListener('pointerdown',e=>{
   if(state!=='play'||drag) return;
   const [x,y]=localXY(e); if(y<trayY-10) return;
-  const i=Math.min(2,Math.max(0,Math.floor(x/(W/3)))); if(!tray[i]) return;
+  const i=Math.min(2,Math.max(0,Math.floor((x-bx+6)/((bs+12)/3)))); if(!tray[i]) return;
   const lift = e.pointerType==='mouse' ? 0 : cs*2.5;   // carried well above the finger, so it never hides the piece
   const [sx,sy]=slotCenter(i);
   drag={ i, id:e.pointerId, lift, tx:x, ty:y-lift, x, y:y-lift, vx:0, vy:0, lt:performance.now(), s:trayScale() };
@@ -588,17 +584,17 @@ function sizePuzzle(){ const w=Math.max(240,Math.floor(Math.min(innerWidth-32,(i
 function drawPuzzle(g,c,Wd,Hd,now,anim,thumb){
   const ch=CHAPTERS[c], filled=chapterFilled(c), current=chapterOf(Math.min(advDone,STAGES.length-1))===c&&advDone<STAGES.length;
   const cw=Wd/GW, chh=Hd/GH, sw=ART_W/GW, sh=ART_H/GH;
-  g.imageSmoothingEnabled=false; g.fillStyle='#05060c'; g.fillRect(0,0,Wd,Hd);
+  g.imageSmoothingEnabled=false; g.fillStyle=LOOK.board; g.fillRect(0,0,Wd,Hd);
   if(filled>=ch.cells.length&&!anim){ g.drawImage(ch.art,0,0,Wd,Hd); return; }
   const ak=anim?anim.cell.join():'';
   ch.cells.forEach(([cx,cy],j)=>{ const x=cx*cw, y=cy*chh, key=cx+','+cy;
     if(j<filled&&key!==ak){ g.drawImage(ch.art,cx*sw,cy*sh,sw,sh,x,y,cw,chh); return; }
-    g.fillStyle='#10121c'; g.fillRect(x+1,y+1,cw-2,chh-2);
+    g.fillStyle=LOOK.emptyColor; g.fillRect(x+1,y+1,cw-2,chh-2);
     if(key===ak){ const p=Math.min(1,anim.t/650), e=1-Math.pow(1-p,4), sc=1.6-.6*e; g.save(); g.globalAlpha=Math.min(1,p*1.6); g.translate(x+cw/2,y+chh/2); g.scale(sc,sc); g.drawImage(ch.art,cx*sw,cy*sh,sw,sh,-cw/2,-chh/2,cw,chh); g.restore(); return; }
     if(thumb) return;
     const isNext=current&&j===filled, fs=Math.round(chh*.3);
     if(isNext){ g.globalAlpha=.75+.25*Math.sin(now/240); g.fillStyle=COLORS.S; g.fillRect(x+1,y+1,cw-2,chh-2); g.globalAlpha=1; }
-    g.font=`900 ${fs}px ${MK.arcade?'Silkscreen, monospace':'Unbounded, system-ui, sans-serif'}`; g.textAlign='center'; g.textBaseline='middle'; g.fillStyle=isNext?'#000':'#3a3e52';
+    g.font=`900 ${fs}px ${LOOK.font}, system-ui, sans-serif`; g.textAlign='center'; g.textBaseline='middle'; g.fillStyle=isNext?'#000':LOOK.num;
     g.fillText(String(ch.start+j+1),x+cw/2,y+chh/2+fs*.06); });
 }
 function updatePuzzle(dt){
@@ -623,9 +619,9 @@ function drawMenuArt(){
   const a=$('advArt'), aw=118, ah=88; a.width=aw*dpr; a.height=ah*dpr; a.style.width=aw+'px'; a.style.height=ah+'px';
   drawPuzzle(a.getContext('2d'),chapterOf(Math.min(advDone,STAGES.length-1)),a.width,a.height,0,null,true);
   const c=$('classicArt'); c.width=aw*dpr; c.height=ah*dpr; c.style.width=aw+'px'; c.style.height=ah+'px';
-  const g=c.getContext('2d'), m=Math.floor(c.height/8); g.fillStyle='#05060c'; g.fillRect(0,0,c.width,c.height);
+  const g=c.getContext('2d'), m=Math.floor(c.height/8); g.fillStyle=LOOK.board; g.fillRect(0,0,c.width,c.height);
   const ox=(c.width-m*8)/2, rnd=seeded(9);
-  for(let y=0;y<8;y++) for(let x=0;x<8;x++){ const on=y===4||(rnd()<.35&&y>1); if(on&&!(y===4&&x===6)) drawCell(g,y===4?'S':TYPES[rnd()*7|0],ox+x*m,y*m,m); else { g.fillStyle='rgba(255,255,255,.05)'; g.fillRect(ox+x*m+1,y*m+1,m-2,m-2); } }
+  LOOK.begin(); for(let y=0;y<8;y++) for(let x=0;x<8;x++){ const on=y===4||(rnd()<.35&&y>1); if(on&&!(y===4&&x===6)) drawCell(g,y===4?'S':TYPES[rnd()*7|0],ox+x*m,y*m,m); else { LOOK.empty(g,ox+x*m,y*m,m); } } LOOK.end(g);
 }
 
 /* ---------- loop ---------- */
@@ -655,39 +651,41 @@ function render(now){
   const sx=(!reduce&&shake>.3)?(Math.random()-.5)*shake:0, sy=(!reduce&&shake>.3)?(Math.random()-.5)*shake:0;
   ctx.save(); ctx.translate(sx,sy);
   // board
-  ctx.fillStyle=boardFill; ctx.fillRect(bx-6,by-6,bs+12,bs+12);
-  if(MK.arcade) arcadeFrame(ctx,bx-6,by-6,bs+12,bs+12); else { ctx.strokeStyle='rgba(255,255,255,.12)'; ctx.lineWidth=1; ctx.strokeRect(bx-6.5,by-6.5,bs+13,bs+13); }
+  LOOK.drawBoard(ctx,bx-6,by-6,bs+12,bs+12);
   let preview=null;
   if(drag&&tray[drag.i]){ const sh=SHAPES[tray[drag.i].si], [ox,oy]=snapFor(drag); if(fits(sh,ox,oy)) preview={sh,ox,oy,lines:linesIfPlaced(sh,ox,oy),p:tray[drag.i]}; }
   const hot=new Set(); if(preview){ preview.lines.rows.forEach(y=>{ for(let x=0;x<N;x++) hot.add(x+','+y); }); preview.lines.cols.forEach(x=>{ for(let y=0;y<N;y++) hot.add(x+','+y); }); }
   const landSet=land?new Set(land.cells.map(c=>c.join(','))):null;
+  LOOK.begin();
   for(let y=0;y<N;y++) for(let x=0;x<N;x++){ const t=board[y][x], px=bx+x*cs, py=by+y*cs;
-    if(!t){ if(MK.arcade) arcadeEmpty(ctx,px,py,cs); else { ctx.fillStyle='rgba(255,255,255,.045)'; ctx.fillRect(px+1.5,py+1.5,cs-3,cs-3); } continue; }
+    if(!t){ LOOK.empty(ctx,px,py,cs); continue; }
     if(landSet&&landSet.has(x+','+y)) continue;
     drawCell(ctx,t,px,py,cs);
-    if(hot.has(x+','+y)){ ctx.globalAlpha=.35+.25*Math.sin(now/90); ctx.fillStyle='#fff'; ctx.fillRect(px+2,py+2,cs-4,cs-4); ctx.globalAlpha=1; } }
+    if(hot.has(x+','+y)) LOOK.after(()=>{ ctx.globalAlpha=.35+.25*Math.sin(now/90); ctx.fillStyle='#fff'; ctx.fillRect(px+2,py+2,cs-4,cs-4); ctx.globalAlpha=1; }); }
+  LOOK.end(ctx);
   // the piece that just landed squashes and springs back
   if(land){ const xs=land.cells.map(c=>c[0]), ys=land.cells.map(c=>c[1]); const px=bx+(Math.min(...xs)+Math.max(...xs)+1)/2*cs, py=by+(Math.max(...ys)+1)*cs;
     const q=reduce?0:.2*Math.exp(-land.t/90)*Math.cos(land.t/40); ctx.save(); ctx.translate(px,py); ctx.transform(1+q,0,0,1-q,0,0); ctx.translate(-px,-py);
-    land.cells.forEach(([x,y])=>{ const t=board[y][x]; if(t) drawCell(ctx,t,bx+x*cs,by+y*cs,cs); }); ctx.restore(); }
+    LOOK.begin(); land.cells.forEach(([x,y])=>{ const t=board[y][x]; if(t) drawCell(ctx,t,bx+x*cs,by+y*cs,cs); }); LOOK.end(ctx); ctx.restore(); }
   // preview where the piece will go, and the lines it would clear
-  if(preview){ preview.sh.cells.forEach(([x,y],k)=>{ const X=preview.ox+x, Y=preview.oy+y; drawCell(ctx,cellOf(preview.p,k),bx+X*cs,by+Y*cs,cs,.32);
-      if(hot.has(X+','+Y)){ ctx.globalAlpha=.3; ctx.fillStyle='#fff'; ctx.fillRect(bx+X*cs+2,by+Y*cs+2,cs-4,cs-4); ctx.globalAlpha=1; } }); }
+  if(preview){ LOOK.begin(); preview.sh.cells.forEach(([x,y],k)=>{ const X=preview.ox+x, Y=preview.oy+y; drawCell(ctx,cellOf(preview.p,k),bx+X*cs,by+Y*cs,cs,.32);
+      if(hot.has(X+','+Y)) LOOK.after(()=>{ ctx.globalAlpha=.3; ctx.fillStyle='#fff'; ctx.fillRect(bx+X*cs+2,by+Y*cs+2,cs-4,cs-4); ctx.globalAlpha=1; }); }); LOOK.end(ctx); }
   // cleared cells pop and fade
   for(const c of clears){ const p=c.t/360;
     for(const k of c.cells){ const d=Math.hypot(k.x-3.5,k.y-3.5)/5, q=Math.min(1,Math.max(0,p*1.6-d*.4)); drawCell(ctx,k.t,bx+k.x*cs,by+k.y*cs,cs,1-q,1+q*.35-q*q); }
-    const a=Math.sin(Math.min(1,p)*Math.PI); ctx.fillStyle='rgba(255,255,255,'+(.8*a)+')';
+    const a=Math.sin(Math.min(1,p)*Math.PI); ctx.fillStyle='rgba('+LOOK.clear+','+(.8*a)+')';
     c.rows.forEach(y=>ctx.fillRect(bx,by+y*cs+cs*(.5-.3*a),bs*Math.min(1,p*2.2),cs*.6*a)); c.cols.forEach(x=>ctx.fillRect(bx+x*cs+cs*(.5-.3*a),by,cs*.6*a,bs*Math.min(1,p*2.2))); }
   ctx.restore();
   // tray
+  if(!MK.arcade) LOOK.drawBoard(ctx,bx-6,trayY+2,bs+12,trayH-3);
   const ts=trayScale();
   if(tray) tray.forEach((p,i)=>{ if(!p||(drag&&drag.i===i)||p.delay>0) return; const sh=SHAPES[p.si], [cx,cy]=slotCenter(i), sc=ts*p.as, ok=anyFit(sh);
-    const ox=cx+p.ax-sh.W*cs*sc/2, oy=cy+p.ay-sh.H*cs*sc/2; sh.cells.forEach(([x,y],k)=>drawCell(ctx,cellOf(p,k),ox+x*cs*sc,oy+y*cs*sc,cs*sc,ok?1:.3)); });
+    const ox=cx+p.ax-sh.W*cs*sc/2, oy=cy+p.ay-sh.H*cs*sc/2; LOOK.begin(); sh.cells.forEach(([x,y],k)=>drawCell(ctx,cellOf(p,k),ox+x*cs*sc,oy+y*cs*sc,cs*sc,ok?1:.3)); LOOK.end(ctx); });
   // dragged piece: leans against its motion, slightly stretched along it
   if(drag&&tray[drag.i]){ const p=tray[drag.i], sh=SHAPES[p.si], s=drag.s;
     const shear=reduce?0:Math.max(-.22,Math.min(.22,drag.vx*.00035)), st=reduce?0:Math.min(.08,Math.abs(drag.vy)*.00005);
     ctx.save(); ctx.translate(drag.x,drag.y); ctx.transform(s*(1-st*.5),0,shear,s*(1+st),0,0);
-    sh.cells.forEach(([x,y],k)=>drawCell(ctx,cellOf(p,k),(x-sh.W/2)*cs,(y-sh.H/2)*cs,cs)); ctx.restore(); }
+    LOOK.begin(); sh.cells.forEach(([x,y],k)=>drawCell(ctx,cellOf(p,k),(x-sh.W/2)*cs,(y-sh.H/2)*cs,cs)); LOOK.end(ctx); ctx.restore(); }
 }
 function frame(now){ const dt=Math.min(50,now-last); last=now; update(dt); render(now); renderSplash(); hud();
   if(state==='puzzle') drawPuzzle(pctx,pzChapter,pzCv.width,pzCv.height,now,pzAnim&&pzAnim.t<1000?pzAnim:null,false);

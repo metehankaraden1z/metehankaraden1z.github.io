@@ -4,7 +4,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;900&family=Manrope:wght@500;600;800&family=JetBrains+Mono:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700;800;900&display=swap">
 <style>
 /* Layout: a square-cornered well on pure black; hold + score/goal left, next queue right. Menu, picture map and level picker are full-screen layers over the same black. Colour lives in blocks, the well's edge, the pictures and the splashes. */
 :root{
@@ -218,7 +218,9 @@ kbd{font:700 10.5px/1 var(--f-num);color:var(--ink);background:#111116;border:1p
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=VT323&display=swap">
 <link rel="stylesheet" href="shared/mk-mix.css">
 <link rel="stylesheet" href="shared/arcade.css">
+<link rel="stylesheet" href="shared/melt.css" id="meltCss">
 <script src="shared/mk-settings.js"></script>
+<script src="shared/melt.js"></script>
 
 <canvas class="splash" id="bgCv" aria-hidden="true"></canvas>
 <canvas class="splash" id="splashBack" aria-hidden="true"></canvas>
@@ -383,7 +385,7 @@ kbd{font:700 10.5px/1 var(--f-num);color:var(--ink);background:#111116;border:1p
 <script>
 (() => {
 const COLS = 10, ROWS = 22, HIDDEN = 2, CLEAR_MS = 300, LOCK_MS = 500, DAS = 150, ARR = 38, SOFT_MS = 32;
-const COLORS = { I:'#1fd4f2', J:'#3b6cff', L:'#ff8a1f', O:'#ffd21f', S:'#2ee07a', T:'#d946ef', Z:'#ff3b5c', G:'#2c2c36' };
+const COLORS = LOOK.colors;
 const TYPES = 'IJLOSTZ';
 const CNAME = { I:'cyan', J:'blue', L:'orange', O:'yellow', S:'green', T:'pink', Z:'red' };
 const SHAPES = {
@@ -743,9 +745,9 @@ const sfx = {
 
 
 /* ---------- background: dark tinted colours that dissolve into the next one on every line clear ---------- */
-const BG_COLORS=['#11142a','#1e1131','#0d2229','#2a1222','#10251b','#271a0d','#0f1b35','#24102c'];
+const BG_COLORS=LOOK.bg;
 const bgCv=document.getElementById('bgCv'), bgx=bgCv.getContext('2d');
-let bgIdx=0, bgFrom=BG_COLORS[0], bgTo=BG_COLORS[0], bgT=1, bgNoise=null, bgW=1, bgH=1, bgDirty=true, boardFill='rgb(8,9,19)';
+let bgIdx=0, bgFrom=BG_COLORS[0], bgTo=BG_COLORS[0], bgT=1, bgNoise=null, bgW=1, bgH=1, bgDirty=true, boardFill=LOOK.board;
 const hexRgb=hx=>{ const n=parseInt(hx.slice(1),16); return [n>>16,(n>>8)&255,n&255]; };
 const mixRgb=(a,b,k)=>[a[0]+(b[0]-a[0])*k, a[1]+(b[1]-a[1])*k, a[2]+(b[2]-a[2])*k];
 function perlinField(w,h,seed){                     // smooth 2-octave noise, normalised to 0..1
@@ -770,7 +772,7 @@ function bgChange(){                                  // called on every line cl
 }
 function setBase(rgb){
   const c='rgb('+rgb.map(v=>v|0).join(',')+')'; document.documentElement.style.setProperty('--base',c);
-  boardFill='rgb('+rgb.map(v=>(v*.5)|0).join(',')+')';
+  boardFill='rgb('+rgb.map(v=>(v*LOOK.dark)|0).join(',')+')';
 }
 function updateBg(dt){
   if(bgT<1){ bgT=Math.min(1,bgT+dt/(reduce?250:1300)); drawBg(); }
@@ -780,7 +782,7 @@ function drawBg(){
   bgDirty=false; const A=hexRgb(bgFrom), B=hexRgb(bgTo);
   if(bgT>=1||!bgNoise){ bgx.fillStyle=bgTo; bgx.fillRect(0,0,bgW,bgH); setBase(B); return; }
   const img=bgx.createImageData(bgW,bgH), d=img.data, e=1-Math.pow(1-bgT,2), th=e*1.3-.15, E=.09;
-  const glow=B.map(v=>Math.min(255,v*2.6+34));
+  const glow=LOOK.glow?hexRgb(LOOK.glow):B.map(v=>Math.min(255,v*2.6+34));
   for(let i=0,p=0;i<bgNoise.length;i++,p+=4){ const n=bgNoise[i]; let r,g,b;
     if(n<=th-E){ r=B[0]; g=B[1]; b=B[2]; }
     else if(n>=th){ r=A[0]; g=A[1]; b=A[2]; }
@@ -1003,13 +1005,7 @@ function musicStop(){
 
 /* ---------- drawing ---------- */
 function drawCell(g,t,px,py,size,alpha=1,scale=1){
-  if(MK.arcade){ arcadeCell(g,colOf(t),px,py,size,alpha,scale); if(isGem(t)) arcadeGem(g,px,py,size,alpha*scale); return; }
-  const gap=Math.max(1,Math.round(size*.07)), s=(size-gap)*scale, o=(size-s)/2;
-  g.globalAlpha=alpha; g.fillStyle=colOf(t); g.fillRect(px+o,py+o,s,s);
-  if(isGem(t)){ const cx=px+o+s/2, cy=py+o+s/2, r=s*.3, r2=s*.13;
-    g.fillStyle='#fff'; g.beginPath(); g.moveTo(cx,cy-r); g.lineTo(cx+r,cy); g.lineTo(cx,cy+r); g.lineTo(cx-r,cy); g.closePath(); g.fill();
-    g.fillStyle=colOf(t); g.beginPath(); g.moveTo(cx,cy-r2); g.lineTo(cx+r2,cy); g.lineTo(cx,cy+r2); g.lineTo(cx-r2,cy); g.closePath(); g.fill(); }
-  g.globalAlpha=1;
+  LOOK.cell(g,colOf(t),px,py,size,alpha,scale,scale,isGem(t)?'gem':'');
 }
 
 /* ---------- core ---------- */
@@ -1162,7 +1158,7 @@ function splash(rows,n){
 }
 function stain(p){
   const k=p.s*(1.4+Math.random()*1.6);
-  sbx.globalAlpha=.55; sbx.fillStyle=p.c; sbx.fillRect((p.x-k/2)*dpr,(p.y-k/2)*dpr,k*dpr,k*dpr);
+  sbx.globalAlpha=.55; sbx.fillStyle=p.c; sbx.save(); sbx.translate(p.x*dpr,p.y*dpr); sbx.rotate(p.rot); LOOK.bit(sbx,k*dpr); sbx.restore();
   for(let j=0;j<3;j++){ const d=k*.35; sbx.fillRect((p.x+(Math.random()-.5)*k*2.2-d/2)*dpr,(p.y+(Math.random()-.5)*k*2.2-d/2)*dpr,d*dpr,d*dpr); }
   sbx.globalAlpha=1;
 }
@@ -1184,10 +1180,10 @@ function renderSplash(){
   sfc.save(); sfc.scale(dpr,dpr);
   for(const r of rings){ if(r.t<0) continue; const p=r.t/r.max, e=1-Math.pow(1-p,3), R=r.R*e;
     sfc.globalAlpha=(1-p)*.9; sfc.strokeStyle=r.c; sfc.lineWidth=Math.max(1,10*(1-p));
-    sfc.save(); sfc.translate(r.x,r.y); sfc.rotate(Math.PI/4*e*.5); sfc.strokeRect(-R,-R*.55,R*2,R*1.1); sfc.restore(); }
+    sfc.save(); sfc.translate(r.x,r.y); sfc.rotate(Math.PI/4*e*.5); LOOK.ring(sfc,R); sfc.restore(); }
   for(const p of sparks){ const a=1-p.life/p.max;
-    sfc.globalAlpha=a*.45; sfc.strokeStyle=p.c; sfc.lineWidth=p.s*.5; sfc.beginPath(); sfc.moveTo(p.lx-(p.x-p.lx)*1.5,p.ly-(p.y-p.ly)*1.5); sfc.lineTo(p.x,p.y); sfc.stroke();
-    sfc.globalAlpha=Math.min(1,a*1.4); sfc.fillStyle=p.c; sfc.save(); sfc.translate(p.x,p.y); sfc.rotate(p.rot); const s=p.s*(.55+a*.45); sfc.fillRect(-s/2,-s/2,s,s); sfc.restore(); }
+    if(MK.arcade){ sfc.globalAlpha=a*.45; sfc.strokeStyle=p.c; sfc.lineWidth=p.s*.5; sfc.beginPath(); sfc.moveTo(p.lx-(p.x-p.lx)*1.5,p.ly-(p.y-p.ly)*1.5); sfc.lineTo(p.x,p.y); sfc.stroke(); }
+    sfc.globalAlpha=Math.min(1,a*1.4); sfc.fillStyle=p.c; sfc.save(); sfc.translate(p.x,p.y); sfc.rotate(p.rot); const s=p.s*(.55+a*.45); LOOK.bit(sfc,s); sfc.restore(); }
   sfc.restore(); sfc.globalAlpha=1;
 }
 
@@ -1332,20 +1328,20 @@ function sizePuzzle(){
 function drawPuzzle(g,c,W,H,now,anim,thumb){
   const ch=CHAPTERS[c], filled=chapterFilled(c), current=chapterOf(Math.min(advDone,STAGES.length-1))===c && advDone<STAGES.length;
   const cw=W/GW, chh=H/GH, sw=ART_W/GW, sh=ART_H/GH;
-  g.imageSmoothingEnabled=false; g.fillStyle='#000'; g.fillRect(0,0,W,H);
+  g.imageSmoothingEnabled=false; g.fillStyle=LOOK.board; g.fillRect(0,0,W,H);
   const complete = filled>=ch.cells.length && !anim;
   if(complete){ g.drawImage(ch.art,0,0,W,H); return; }
   const animKey = anim ? anim.cell.join() : '';
   ch.cells.forEach(([cx,cy],j)=>{
     const x=cx*cw, y=cy*chh, key=cx+','+cy;
     if(j<filled && key!==animKey){ g.drawImage(ch.art,cx*sw,cy*sh,sw,sh,x,y,cw,chh); return; }
-    g.fillStyle='#0b0b11'; g.fillRect(x+1,y+1,cw-2,chh-2);
+    g.fillStyle=LOOK.emptyColor; g.fillRect(x+1,y+1,cw-2,chh-2);
     if(key===animKey){ const p=Math.min(1,anim.t/650), e=1-Math.pow(1-p,4), sc=1.6-.6*e;
       g.save(); g.globalAlpha=Math.min(1,p*1.6); g.translate(x+cw/2,y+chh/2); g.scale(sc,sc); g.drawImage(ch.art,cx*sw,cy*sh,sw,sh,-cw/2,-chh/2,cw,chh); g.restore(); return; }
     if(thumb) return;
     const isNext = current && j===filled, fs=Math.round(chh*.3);
-    g.font=`900 ${fs}px ${MK.arcade?'Silkscreen, monospace':'Unbounded, system-ui, sans-serif'}`; g.textAlign='center'; g.textBaseline='middle';
-    g.fillStyle = isNext ? '#000' : '#34343f';
+    g.font=`900 ${fs}px ${LOOK.font}, system-ui, sans-serif`; g.textAlign='center'; g.textBaseline='middle';
+    g.fillStyle = isNext ? '#000' : LOOK.num;
     if(isNext){ const a=.75+.25*Math.sin(now/240); g.globalAlpha=a; g.fillStyle=COLORS.O; g.fillRect(x+1,y+1,cw-2,chh-2); g.globalAlpha=1; g.fillStyle='#000'; }
     g.fillText(String(ch.start+j+1),x+cw/2,y+chh/2+fs*.06);
   });
@@ -1400,12 +1396,12 @@ function drawMenuArt(){
   drawPuzzle(a.getContext('2d'),chapterOf(Math.min(advDone,STAGES.length-1)),a.width,a.height,0,null,true);
   const c=$('classicArt'), cw=200, chh=narrow?66:92; c.width=cw*dpr; c.height=chh*dpr; c.style.width=cw+'px'; c.style.height=chh+'px';
   const g=c.getContext('2d'), m=Math.round(10*dpr), cols=Math.floor(c.width/m), rows=Math.floor(c.height/m);
-  g.fillStyle='#000'; g.fillRect(0,0,c.width,c.height);
+  g.fillStyle=LOOK.board; g.fillRect(0,0,c.width,c.height);
   const rnd=seeded(5), hts=[]; for(let x=0;x<cols;x++) hts.push(1+(rnd()*Math.min(5,rows-2)|0)); hts[cols-3]=0;
-  for(let x=0;x<cols;x++) for(let k=0;k<hts[x];k++) drawCell(g,TYPES[rnd()*7|0],x*m,(rows-1-k)*m,m);
-  for(let k=0;k<4&&k<rows;k++) drawCell(g,'I',(cols-3)*m,k*m,m);
+  LOOK.begin(); for(let x=0;x<cols;x++) for(let k=0;k<hts[x];k++) drawCell(g,TYPES[rnd()*7|0],x*m,(rows-1-k)*m,m);
+  for(let k=0;k<4&&k<rows;k++) drawCell(g,'I',(cols-3)*m,k*m,m); LOOK.end(g);
   const u=$('ultArt'); u.width=cw*dpr; u.height=chh*dpr; u.style.width=cw+'px'; u.style.height=chh+'px';
-  const ug=u.getContext('2d'); ug.fillStyle='#000'; ug.fillRect(0,0,u.width,u.height);
+  const ug=u.getContext('2d'); ug.fillStyle=LOOK.board; ug.fillRect(0,0,u.width,u.height);
   const n=ULT_LEVELS, bw=u.width/n;
   for(let i=0;i<n;i++){ const h=Math.round((i+1)/n*(u.height-6*dpr)); ug.fillStyle=ULT_COLS[i]; ug.fillRect(i*bw+dpr,u.height-h,bw-2*dpr,h); }
 }
@@ -1541,8 +1537,9 @@ function drawPieceJelly(alpha,gk){
     if(vis.rotT<450){ const rp=Math.exp(-vis.rotT/70)*Math.cos(vis.rotT/30)*.14; sx*=1-rp; sy*=1+rp*.6; }   // wobble after a turn
   }
   ctx.save(); ctx.translate(px,py); ctx.transform(sx,0,shear,sy,0,0); ctx.translate(-px,-py);
-  for(const [cx,cy] of cells){ const Y=vis.y+cy-HIDDEN; if(Y<-.6) continue;
+  LOOK.begin(); for(const [cx,cy] of cells){ const Y=vis.y+cy-HIDDEN; if(Y<-.6) continue;
     drawCell(ctx, gk===cx+','+cy ? piece.t.toLowerCase() : piece.t, (vis.x+cx)*C, Y*C, C, alpha); }
+  LOOK.end(ctx);
   ctx.restore();
 }
 function drawLanded(){                                             // the piece that just landed squashes and springs back
@@ -1550,36 +1547,36 @@ function drawLanded(){                                             // the piece 
   const px=(Math.min(...xs)+Math.max(...xs)+1)/2*C, py=(Math.max(...ys)+1-HIDDEN)*C;
   const q=reduce?0:land.power*.24*Math.exp(-land.t/90)*Math.cos(land.t/40);
   ctx.save(); ctx.translate(px,py); ctx.transform(1+q,0,0,1-q,0,0); ctx.translate(-px,-py);
-  for(const [x,y] of cs){ const t=board[y]&&board[y][x]; if(t&&y>=HIDDEN) drawCell(ctx,t,x*C,(y-HIDDEN)*C,C); }
+  LOOK.begin(); for(const [x,y] of cs){ const t=board[y]&&board[y][x]; if(t&&y>=HIDDEN) drawCell(ctx,t,x*C,(y-HIDDEN)*C,C); } LOOK.end(ctx);
   ctx.restore();
 }
 
 function render(){
   const W=cv.width,H=cv.height; ctx.fillStyle=boardFill; ctx.fillRect(0,0,W,H);
-  if(MK.arcade) arcadeField(ctx,0,0,W,H,C); else { ctx.strokeStyle='rgba(255,255,255,.055)'; ctx.lineWidth=Math.max(1,Math.round(dpr*.75)); ctx.beginPath();
-  for(let x=1;x<COLS;x++){ ctx.moveTo(x*C+.5,0); ctx.lineTo(x*C+.5,H); }
-  for(let y=1;y<ROWS-HIDDEN;y++){ ctx.moveTo(0,y*C+.5); ctx.lineTo(W,y*C+.5); } ctx.stroke(); }
+  LOOK.field(ctx,0,0,COLS,ROWS-HIDDEN,C);
   if(piece&&state!=='over'){ const xs=ROT[piece.t][piece.r].map(c=>c[0]+piece.x), mn=Math.min(...xs), mx=Math.max(...xs)+1;
     ctx.globalAlpha=.07; ctx.fillStyle=COLORS[piece.t]; ctx.fillRect(mn*C,0,(mx-mn)*C,H); ctx.globalAlpha=1; }
-  let danger=false;
+  let danger=false; LOOK.begin();
   for(let y=HIDDEN;y<ROWS;y++){
     const cl = clearing && clearing.rows.includes(y);
     const p = cl ? clearing.t/CLEAR_MS : 0;
     for(let x=0;x<COLS;x++){ const t=board[y][x]; if(!t) continue; if(y<HIDDEN+4) danger=true;
-      if(cl){ const d=Math.abs(x-4.5)/5; const q=Math.min(1,Math.max(0,p*1.7-d*.6)); drawCell(ctx,t,x*C,(y-HIDDEN)*C,C,1-q,1-q*.7); }
+      if(cl){ const d=Math.abs(x-4.5)/5; const q=Math.min(1,Math.max(0,p*1.7-d*.6)); drawCell(ctx,t,x*C,(y-HIDDEN)*C,C,1-q,.999-q*.7); }
       else if(!land||!land.cells.has(x+','+y)) drawCell(ctx,t,x*C,(y-HIDDEN)*C,C); }
-    if(cl){ const a=Math.sin(Math.min(1,p)*Math.PI); ctx.fillStyle='rgba(255,255,255,'+(.9*a)+')'; const gy=(y-HIDDEN)*C, hgt=C*(.25+a*.5); ctx.fillRect(0,gy+(C-hgt)/2,W*(Math.min(1,p*2.2)),hgt); }
+    if(cl){ const a=Math.sin(Math.min(1,p)*Math.PI); ctx.fillStyle='rgba('+LOOK.clear+','+(.9*a)+')'; const gy=(y-HIDDEN)*C, hgt=C*(.25+a*.5); ctx.fillRect(0,gy+(C-hgt)/2,W*(Math.min(1,p*2.2)),hgt); }
   }
+  LOOK.end(ctx);
   if(land&&!clearing) drawLanded();
   wrap.classList.toggle('danger',danger&&state==='play');
   for(const s of streaks){ const a=1-s.t/260, top=(s.y0-HIDDEN)*C, bot=(s.y1-HIDDEN+1)*C; const g=ctx.createLinearGradient(0,top,0,bot);
-    g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,s.c); ctx.globalAlpha=a*.5; ctx.fillStyle=g; ctx.fillRect(s.x*C+C*.2,top,C*.6,bot-top); }
+    g.addColorStop(0,s.c+'00'); g.addColorStop(1,s.c); ctx.globalAlpha=a*.5; ctx.fillStyle=g; ctx.fillRect(s.x*C+C*.2,top,C*.6,bot-top); }
   ctx.globalAlpha=1;
   if(piece&&!clearing&&state!=='over'){
     const gy=ghostY(), col=COLORS[piece.t], lw=Math.max(2,Math.round(C*.07)), gk=gemAt(piece);
-    if(gy!==piece.y){ ctx.lineWidth=lw;
+    if(gy!==piece.y){ ctx.lineWidth=lw; LOOK.begin();
       for(const [cx,cy] of ROT[piece.t][piece.r]){ const Y=gy+cy-HIDDEN; if(Y<0) continue; const px=(piece.x+cx)*C, py=Y*C, s=C-Math.max(1,Math.round(C*.07));
-        ctx.globalAlpha=.1; ctx.fillStyle=col; ctx.fillRect(px,py,s,s); ctx.globalAlpha=.6; ctx.strokeStyle=col; ctx.strokeRect(px+lw/2,py+lw/2,s-lw,s-lw); }
+        if(MK.arcade){ ctx.globalAlpha=.1; ctx.fillStyle=col; ctx.fillRect(px,py,s,s); ctx.globalAlpha=.6; ctx.strokeStyle=col; ctx.strokeRect(px+lw/2,py+lw/2,s-lw,s-lw); } else LOOK.cell(ctx,col,px,py,C,.27); }
+      LOOK.end(ctx);
       ctx.globalAlpha=1; }
     const lockFade = grounded()? .7+.3*Math.cos(lockT/LOCK_MS*Math.PI*3) : 1;
     drawPieceJelly(lockFade,gk);
@@ -1590,7 +1587,7 @@ function drawMiniPiece(g,t,cx,cy,m,alpha=1){
   const cells=ROT[t][0], xs=cells.map(c=>c[0]), ys=cells.map(c=>c[1]);
   const w=(Math.max(...xs)-Math.min(...xs)+1)*m, h=(Math.max(...ys)-Math.min(...ys)+1)*m;
   const ox=Math.round(cx-w/2-Math.min(...xs)*m), oy=Math.round(cy-h/2-Math.min(...ys)*m);
-  for(const [x,y] of cells) drawCell(g,t,ox+x*m,oy+y*m,m,alpha);
+  LOOK.begin(); for(const [x,y] of cells) drawCell(g,t,ox+x*m,oy+y*m,m,alpha); LOOK.end(g);
 }
 function drawHold(){ const m=mini*dpr; hctx.clearRect(0,0,holdCv.width,holdCv.height); if(hold) drawMiniPiece(hctx,hold,holdCv.width/2,holdCv.height/2,m,canHold||state!=='play'?1:.3); }
 let lastNext='';

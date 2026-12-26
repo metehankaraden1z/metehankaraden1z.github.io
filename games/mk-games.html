@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>MK Games</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,600..900&family=Unbounded:wght@600;900&family=Manrope:wght@500;600;800&family=JetBrains+Mono:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700;800;900&display=swap">
 <style>
 /* MK GAMES launcher. Brand: cobalt #2338A8, card white #F6F7FF, ink #0E1230, Archivo Black at 62% width for the wordmark.
    The games keep their own neon world; the launcher frames them in the MK brand. */
@@ -138,7 +138,9 @@ html[data-skin="arcade"] .game .name{color:var(--c)}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=VT323&display=swap">
 <link rel="stylesheet" href="shared/mk-mix.css">
 <link rel="stylesheet" href="shared/arcade.css">
+<link rel="stylesheet" href="shared/melt.css" id="meltCss">
 <script src="shared/mk-settings.js"></script>
+<script src="shared/melt.js"></script>
 </head>
 <body>
 <canvas class="splash" id="bgCv" aria-hidden="true"></canvas>
@@ -199,7 +201,7 @@ html[data-skin="arcade"] .game .name{color:var(--c)}
 
   <a class="wide apk" id="apkLink" href="MKGames.apk" download="MKGames.apk">
     <span class="apk-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span>
-    <div><div class="name">Android app</div><div class="tag">All four games on your phone, offline. Both looks, the same saves. APK, 0.5 MB.</div></div>
+    <div><div class="name">Android app</div><div class="tag">All four games on your phone, offline. Both looks, the same saves. APK, 0.2 MB.</div></div>
     <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
   </a>
 
@@ -251,7 +253,7 @@ html[data-skin="arcade"] .game .name{color:var(--c)}
 (() => {
 const M_PATH = document.querySelector('#intro .m path').getAttribute('d');
 $('markPathSmall').setAttribute('d', M_PATH); $('markPathLink').setAttribute('d', M_PATH);
-const COL = ['#1fd4f2','#3b6cff','#ff8a1f','#ffd21f','#2ee07a','#d946ef','#ff3b5c'];
+const COL = LOOK.list;
 
 /* ---------- intro: once per app session; tap to skip ---------- */
 const intro=$('intro'), mark=intro.querySelector('.mark'), kEl=intro.querySelector('.k'), notch=intro.querySelector('.notch');
@@ -272,20 +274,21 @@ else {
 }
 
 /* ---------- previews: a short loop of each game, showing what you do in it ---------- */
-// drawing helpers follow the skin: flat squares in Classic, LED cells in Arcade
+// drawing helpers follow the look: joined flat blocks in Classic, LED cells in Arcade
 function cell(g,x,y,s,col,a=1,sc=1){ if(a<=0) return; if(MK.arcade) return arcadeCell(g,col,x,y,s,a,sc);
-  const gap=Math.max(1,s*.08), w=(s-gap)*sc, o=(s-w)/2; g.globalAlpha=a; g.fillStyle=col; g.fillRect(x+o,y+o,w,w); g.globalAlpha=1; }
-function hole(g,x,y,s){ if(MK.arcade) return arcadeEmpty(g,x,y,s); g.fillStyle='rgba(255,255,255,.05)'; g.fillRect(x+1,y+1,s-2,s-2); }
-function box(g,x,y,w,h){ if(MK.arcade) return arcadeFrame(g,x,y,w,h); g.strokeStyle='rgba(255,255,255,.18)'; g.lineWidth=1; g.strokeRect(x+.5,y+.5,w-1,h-1); }
-const FACE=()=>MK.arcade?'Silkscreen, monospace':'Unbounded, system-ui, sans-serif';
-function words(g,text,x,y,size,col,a=1){ g.globalAlpha=Math.max(0,a); g.font=`900 ${size}px ${FACE()}`; g.textAlign='center'; g.textBaseline='middle';
-  g.lineWidth=size*.22; g.strokeStyle='#06071a'; g.strokeText(text,x,y); g.fillStyle=col; g.fillText(text,x,y); g.globalAlpha=1; }
-function flashRow(g,x,y,w,h,a){ if(a<=0) return; g.globalAlpha=a*.9; g.fillStyle='#fff'; g.fillRect(x,y,w,h); g.globalAlpha=1; }
+  LOOK.cell(g,col,x,y,s,a,sc,sc); }
+function hole(g,x,y,s){ if(MK.arcade) return arcadeEmpty(g,x,y,s); LOOK.empty(g,x,y,s); }
+function box(g,x,y,w,h){ if(MK.arcade) return arcadeFrame(g,x,y,w,h); }
+const FACE=()=>MK.arcade?'Silkscreen, monospace':'Gabarito, system-ui, sans-serif';
+function words(g,text,x,y,size,col,a=1){ LOOK.flush(g); col=LOOK.tint(col); g.globalAlpha=Math.max(0,a); g.font=`900 ${size}px ${FACE()}`; g.textAlign='center'; g.textBaseline='middle';
+  g.lineWidth=size*.22; g.strokeStyle=MK.arcade?'#06071a':LOOK.board; g.strokeText(text,x,y); g.fillStyle=col; g.fillText(text,x,y); g.globalAlpha=1; }
+function flashRow(g,x,y,w,h,a){ if(a<=0) return; LOOK.flush(g); g.globalAlpha=a*.9; g.fillStyle='#fff'; g.fillRect(x,y,w,h); g.globalAlpha=1; }
 function finger(g,x,y,r,down){   // a fingertip: a soft disc, with a ring while pressing
+  LOOK.flush(g);
   g.globalAlpha=.9; g.fillStyle='rgba(255,255,255,.85)'; g.beginPath(); g.arc(x,y,r,0,Math.PI*2); g.fill();
   if(down){ g.strokeStyle='rgba(255,255,255,.55)'; g.lineWidth=2; g.beginPath(); g.arc(x,y,r*1.7,0,Math.PI*2); g.stroke(); } g.globalAlpha=1; }
 function swipe(g,x1,y1,x2,y2,k,s){   // a finger running along an arrow
-  const a=Math.min(1,k*3)*(1-Math.max(0,(k-.75)*4)); if(a<=0) return;
+  const a=Math.min(1,k*3)*(1-Math.max(0,(k-.75)*4)); if(a<=0) return; LOOK.flush(g);
   const hx=x1+(x2-x1)*Math.min(1,k*1.25), hy=y1+(y2-y1)*Math.min(1,k*1.25), ang=Math.atan2(y2-y1,x2-x1);
   g.globalAlpha=a*.9; g.strokeStyle='#fff'; g.lineWidth=Math.max(2,s*.09); g.lineCap='round'; g.beginPath(); g.moveTo(x1,y1); g.lineTo(hx,hy); g.stroke();
   g.beginPath(); g.moveTo(hx,hy); g.lineTo(hx-Math.cos(ang-.6)*s*.35,hy-Math.sin(ang-.6)*s*.35); g.moveTo(hx,hy); g.lineTo(hx-Math.cos(ang+.6)*s*.35,hy-Math.sin(ang+.6)*s*.35); g.stroke();
@@ -299,6 +302,7 @@ const PREVIEWS = {
   drop:{ loop:3400, still:1650, draw(g,W,H,t){
     const C=8, R=12, s=Math.min(W/C,H/R)*.92, ox=(W-C*s)/2, oy=(H-R*s)/2;
     box(g,ox-3,oy-3,C*s+6,R*s+6);
+    if(!MK.arcade) LOOK.field(g,ox,oy,C,R,s);
     const rows={9:[1,0,0,0,0,0,0,0],10:[1,1,0,0,0,0,0,1],11:[1,1,0,0,0,0,1,1]};
     const cols={9:['#3b6cff'],10:['#ff8a1f','#ffd21f','','','','','','#2ee07a'],11:['#d946ef','#ff3b5c','','','','','#1fd4f2','#3b6cff']};
     const cleared=t>1900, drop=ease(span(t,1900,2150));
@@ -335,7 +339,7 @@ const PREVIEWS = {
     const N=4, gp=Math.min(W,H)*.025, s=(Math.min(W,H)*.86-gp*(N+1))/N, B=s*N+gp*(N+1), ox=(W-B)/2, oy=(H-B)/2;
     const TC={2:'#2b3150',4:'#3a4270',8:'#1fd4f2',16:'#3b6cff',32:'#2ee07a',64:'#ffd21f'};
     box(g,ox,oy,B,B);
-    for(let y=0;y<N;y++) for(let x=0;x<N;x++) hole(g,ox+gp+x*(s+gp),oy+gp+y*(s+gp),s);
+    for(let y=0;y<N;y++) for(let x=0;x<N;x++) LOOK.slot(g,ox+gp+x*(s+gp),oy+gp+y*(s+gp),s);
     // each swipe: [direction, tiles as [value, from x, from y, to x, to y, after (number = becomes, 0 = absorbed)], new tile]
     const SW=[
       ['r',[[2,0,3,2,3,0],[2,2,3,2,3,4],[4,3,3,3,3],[8,3,1,3,1]],[2,0,0]],
@@ -346,8 +350,7 @@ const PREVIEWS = {
     const at=(x,y)=>[ox+gp+x*(s+gp),oy+gp+y*(s+gp)];
     const tile=(v,x,y,sc=1,a=1)=>{ const [px,py]=at(x,y);
       if(MK.arcade){ cell(g,px,py,s,TC[v]||'#f6f7ff',.62*a,sc); words(g,String(v),px+s/2,py+s/2+s*.03,s*(v>=10?.34:.42)*sc,'#fff',a); }
-      else { const w=s*sc; g.globalAlpha=a; g.fillStyle=TC[v]||'#f6f7ff'; g.fillRect(px+(s-w)/2,py+(s-w)/2,w,w); g.globalAlpha=1;
-        g.font=`900 ${s*(v>=10?.34:.42)*sc}px ${FACE()}`; g.textAlign='center'; g.textBaseline='middle'; g.globalAlpha=a; g.fillStyle=v>=8&&v!==16?'#06121a':'#f4f4f6'; g.fillText(String(v),px+s/2,py+s/2+s*.03); g.globalAlpha=1; } };
+      else LOOK.tile(g,v,px,py,s,sc,sc,a); };
     for(const [v,fx,fy,tx,ty,after] of tiles){ if(after===0&&slide>=1) continue;
       const x=fx+(tx-fx)*slide, y=fy+(ty-fy)*slide; tile(after&&slide>=1?after:v,x,y,after&&slide>=1?popK:1); }
     if(spawn&&T>650){ const k=span(T,650,850); tile(spawn[0],spawn[1],spawn[2],.4+.6*k,k); }
@@ -358,14 +361,17 @@ const PREVIEWS = {
   trail:{ loop:4800, still:2300, draw(g,W,H,t){
     const C=11, R=11, s=Math.min(W/C,H/R)*.92, ox=(W-C*s)/2, oy=(H-R*s)/2;
     box(g,ox-3,oy-3,C*s+6,R*s+6);
-    if(MK.arcade) arcadeField(g,ox,oy,C*s,R*s,s); else { g.fillStyle='rgba(255,255,255,.07)'; for(let y=0;y<R;y++) for(let x=0;x<C;x++) g.fillRect(ox+(x+.5)*s-1,oy+(y+.5)*s-1,2,2); }
+    if(MK.arcade) arcadeField(g,ox,oy,C*s,R*s,s); else LOOK.field(g,ox,oy,C,R,s);
     const path=[]; for(let x=2;x<9;x++) path.push([x,2]); for(let y=3;y<9;y++) path.push([8,y]); for(let x=7;x>=2;x--) path.push([x,8]); for(let y=7;y>2;y--) path.push([2,y]);
     const L=path.length, pos=(t/4800)*L, head=Math.floor(pos), frac=pos-head;
     const eatAt=[5,12,19], bands=['#ff3b5c','#ffd21f','#1fd4f2'], eaten=eatAt.filter(e=>head>=e).length;
     const len=3+eaten*2, cols=[]; for(let i=0;i<eaten;i++) cols.push(bands[eaten-1-i],bands[eaten-1-i]); while(cols.length<len) cols.push('#2ee07a');
     eatAt.forEach((e,i)=>{ if(head<e){ const [fx,fy]=path[e], p=1+.12*Math.sin(t/140);
-      if(MK.arcade) arcadeFood(g,ox+(fx+.5)*s,oy+(fy+.5)*s,s*p,bands[i]); else { const w=s*.6*p; g.fillStyle=bands[i]; g.fillRect(ox+(fx+.5)*s-w/2,oy+(fy+.5)*s-w/2,w,w); } } });
-    for(let i=len-1;i>=0;i--){ const a=path[(head-i+L*2)%L], b=path[(head-i+1+L*2)%L], x=a[0]+(b[0]-a[0])*frac, y=a[1]+(b[1]-a[1])*frac, w=s*(i===0?.92:.8);
+      if(MK.arcade) arcadeFood(g,ox+(fx+.5)*s,oy+(fy+.5)*s,s*p,bands[i]); else { const w=s*.9*p; LOOK.cell(g,bands[i],ox+(fx+.5)*s-w/2,oy+(fy+.5)*s-w/2,w,1,1,1,'gem'); LOOK.flush(g); } } });
+    if(!MK.arcade){ const S=[]; for(let i=0;i<=len;i++) S.push(path[(head+1-i+L*2)%L].slice()); const h1=S[0], h0=S[1], t1=S[len-1], t0=S[len];   // the head glides out, the tail follows
+      S[0]=[h0[0]+(h1[0]-h0[0])*frac,h0[1]+(h1[1]-h0[1])*frac]; S[len]=[t0[0]+(t1[0]-t0[0])*frac,t0[1]+(t1[1]-t0[1])*frac];
+      LOOK.snake(g,S,cols,s,ox,oy,{dir:[Math.sign(h1[0]-h0[0]),Math.sign(h1[1]-h0[1])]}); }
+    else for(let i=len-1;i>=0;i--){ const a=path[(head-i+L*2)%L], b=path[(head-i+1+L*2)%L], x=a[0]+(b[0]-a[0])*frac, y=a[1]+(b[1]-a[1])*frac, w=s*(i===0?.92:.8);
       cell(g,ox+(x+.5)*s-w/2,oy+(y+.5)*s-w/2,w,cols[i]); }
     eatAt.forEach((e,i)=>{ const d=pos-e; if(d>0&&d<3) words(g,'+'+(10*(i+1)),ox+(path[e][0]+.5)*s,oy+(path[e][1]-.2-d*.3)*s,s*.7,bands[i],1-d/3); });
   }}
@@ -374,8 +380,8 @@ const cards=[...document.querySelectorAll('.game')].map(el=>({el, cv:el.querySel
 function drawCard(c,now){
   const r=c.cv.getBoundingClientRect(), w=Math.max(10,r.width), h=Math.max(10,r.height);
   if(c.cv.width!==Math.round(w*dpr)||c.cv.height!==Math.round(h*dpr)){ c.cv.width=Math.round(w*dpr); c.cv.height=Math.round(h*dpr); }
-  const g=c.cv.getContext('2d'), P=PREVIEWS[c.kind]; g.setTransform(dpr,0,0,dpr,0,0); g.fillStyle='#06071a'; g.fillRect(0,0,w,h);
-  P.draw(g,w,h,reduce?P.still:((now-c.t0)%P.loop+P.loop)%P.loop);
+  const g=c.cv.getContext('2d'), P=PREVIEWS[c.kind]; g.setTransform(dpr,0,0,dpr,0,0); g.fillStyle=MK.arcade?'#06071a':LOOK.board; g.fillRect(0,0,w,h); LOOK.begin();
+  P.draw(g,w,h,reduce?P.still:((now-c.t0)%P.loop+P.loop)%P.loop); LOOK.end(g);
 }
 // only the cards on screen are animated
 const seen=new IntersectionObserver(es=>es.forEach(e=>{ const c=cards.find(c=>c.el===e.target); if(c) c.seen=e.isIntersecting; }));
@@ -395,9 +401,9 @@ addEventListener('pageshow',()=>{ document.body.style.opacity='1'; refreshStats(
 /* ---------- look: Classic or Arcade, switched from the corner like a light / dark switch ---------- */
 const skinBtns=[...document.querySelectorAll('.skin button')];
 function syncSkin(){ skinBtns.forEach(b=>b.setAttribute('aria-checked', String(b.dataset.skin===MK.skin))); }
-skinBtns.forEach(b=>b.onclick=()=>{ if(b.dataset.skin===MK.skin) return; audio(); MK.setSkin(b.dataset.skin); syncSkin(); MK.on(w=>{ if(w==='skin') syncSkin(); });
+skinBtns.forEach(b=>b.onclick=()=>{ if(b.dataset.skin===MK.skin) return; audio(); MK.setSkin(b.dataset.skin); syncSkin();
   tone(b.dataset.skin==='arcade'?520:780,.07,'square',.03); tone(b.dataset.skin==='arcade'?780:520,.09,'square',.03,.07);
-  cards.forEach(c=>drawCard(c,performance.now())); drawPicture($('galleryThumb'),bestChapter(),96,72); });
+  document.body.style.transition='opacity .16s'; document.body.style.opacity='0'; setTimeout(()=>location.reload(),170); });   // colours and drawing are picked once, as the page loads
 syncSkin(); MK.on(w=>{ if(w==='skin') syncSkin(); });
 
 /* ---------- Android app: offered on the web, hidden inside the app itself ---------- */
@@ -424,9 +430,9 @@ function bestChapter(){ let pick=0; CHAPTERS.forEach((_,c)=>{ const s=chapterSta
 function drawPicture(cv,c,w,h){
   cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); if(w) { cv.style.width=w+'px'; cv.style.height=h+'px'; }
   const g=cv.getContext('2d'), ch=CHAPTERS[c], st=chapterState(c), W=cv.width, H=cv.height, cw=W/GW, chh=H/GH, sw=ART_W/GW, sh=ART_H/GH;
-  g.imageSmoothingEnabled=false; g.fillStyle='#06071a'; g.fillRect(0,0,W,H);
+  g.imageSmoothingEnabled=false; g.fillStyle=LOOK.board; g.fillRect(0,0,W,H);
   if(st.done){ g.drawImage(ch.art,0,0,W,H); return; }
-  ch.cells.forEach(([x,y],j)=>{ if(j<st.best) g.drawImage(ch.art,x*sw,y*sh,sw,sh,x*cw,y*chh,cw,chh); else { g.fillStyle='#12152c'; g.fillRect(x*cw+.5,y*chh+.5,cw-1,chh-1); } });
+  ch.cells.forEach(([x,y],j)=>{ if(j<st.best) g.drawImage(ch.art,x*sw,y*sh,sw,sh,x*cw,y*chh,cw,chh); else { g.fillStyle=LOOK.emptyColor; g.fillRect(x*cw+.5,y*chh+.5,cw-1,chh-1); } });
 }
 function openGallery(){
   const grid=$('gGrid'); grid.innerHTML=''; const {done}=collectionStats();

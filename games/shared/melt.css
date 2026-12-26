@@ -1,0 +1,125 @@
+/* MK GAMES, Melt: warm graphite, flat colour, tight corners, one typeface. Loaded after each page's own styles. */
+:root{
+  --ink:#f6f3ee; --muted:#b3afb8; --p:#343338; --p2:#403f45; --track:#47454d; --dark:#1b1a1e; --line:transparent; --panel:var(--p);
+  --f-display:"Gabarito",system-ui,sans-serif; --f-body:"Gabarito",system-ui,sans-serif; --f-num:"Gabarito",system-ui,sans-serif;
+  --r:12px; --act:var(--c-o); color-scheme:dark;
+}
+html[data-game="drop"]{--act:var(--c-t)} html[data-game="blocks"]{--act:var(--c-s)} html[data-game="merge"]{--act:var(--c-o)} html[data-game="trail"]{--act:var(--c-s)}
+body{font-size:16px;font-variant-numeric:tabular-nums}
+.overlay,.sheet{background:var(--base);background:color-mix(in srgb,var(--base) 92%,transparent);backdrop-filter:none;-webkit-backdrop-filter:none}
+
+/* panels */
+.card,.goal,.mode,.lvl,.final div,.howto div,.powers div,.tog,.icon-btn,.undo,.tb,.wide,.pic,.sheet .box{background:var(--p);color:var(--ink);border:2px solid transparent;border-radius:var(--r)}
+.stats .goal{border:0;padding:0;background:none}
+.pic{overflow:hidden}
+
+/* type */
+.logo,.h2,.sc b,.score .num,.mode-name,.goal-title,.lvl .n,.combo .x,.pop strong,.howto b,.powers b,.pz-goal strong,.btn,.name{font-family:var(--f-display);font-weight:900;letter-spacing:-.015em}
+.logo{font-size:clamp(54px,14vw,100px);line-height:.86;letter-spacing:-.02em}
+.logo b.logo b,.logo b{color:var(--ink)!important}
+.logo br~b{color:var(--act)!important}
+.mode-name,.lvl .n,.howto b,.powers b,.combo .x,.lvl.cont .b{color:var(--ink)}
+.mode-name{font-size:26px}
+.lbl,.card h3,.hint,.credit-by{font-size:14px}
+.mode-desc,.tag,.howto div,.powers div,.pz-goal .sws span,.sws span{color:#d8d4dc;font-size:15px;line-height:1.35}
+.mode-meta,.stat,.meter-txt,.chip,.undo b,.lvl .b{font-size:14px;line-height:1.2}
+.tog,.undo,.home-btn{font-size:15px}
+.keys ul{font-size:15px}
+.howto b,.powers b{font-size:18px}
+kbd{background:var(--p2);border:0;border-radius:5px;font:700 13px/1 var(--f-num)}
+
+/* controls */
+.btn{background:var(--act);color:var(--dark);box-shadow:none;border:2px solid transparent;border-radius:var(--r);font-size:18px;letter-spacing:0;padding:14px 28px}
+.btn:hover{background:#fff;color:var(--dark)}
+.btn.alt{background:var(--p);color:var(--ink)}
+.btn.alt:hover{background:var(--p2);color:var(--ink)}
+.btn:active,.tog:active,.undo:active,.icon-btn:active{transform:translateY(1px)}
+.icon-btn:hover,.tog:hover,.undo:hover:not(:disabled){background:var(--p2);border-color:transparent}
+.tb.big{background:var(--act);color:var(--dark);border-color:transparent}
+.tb:active,.tb.on{background:var(--p2)}
+.dot{width:10px;height:10px;border-radius:3px}
+.tog[aria-pressed="false"] .dot{background:transparent;box-shadow:inset 0 0 0 2px var(--muted)}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+:is(.btn,.tog,.icon-btn,.mode,.undo,.lvl,.tb,.game,.wide,.pic,.site-link,.home-btn):focus-visible{outline:3px solid #fff;outline-offset:3px}
+.mode{padding:16px;grid-template-columns:120px minmax(0,1fr)}
+.mode.adv{grid-template-columns:180px minmax(0,1fr)}
+.modes #classicBtn:not(.cls),.modes .ult{display:flex}
+.mode:hover,.lvl:hover{background:var(--p2);border-color:transparent;transform:translateY(-2px)}
+.mode-art{background:#201f23;border:0;border-radius:8px}
+.mode-art canvas{max-width:100%;height:auto!important;border-radius:8px}
+.bar,.meter,.combo .bar{background:var(--track);border-radius:3px}
+.bar{gap:0;overflow:hidden} .bar i{background:transparent} .bar i.on{background:var(--c)}
+.combo .bar{height:8px}
+.diff i{background:var(--track);border-radius:2px} .diff i.on{background:var(--c-z)}
+.chip .sw,.pz-goal .sws i,.sws i{border-radius:3px}
+.chip .sw.gem,.gem-ico{border-radius:3px;transform:none;box-shadow:inset 0 0 0 4px #fff;background:var(--c-t)}
+.newbest,.badge,.combo .pw{color:var(--dark);font:800 14px/1 var(--f-body);border-radius:6px}
+.lvl.cont{border-color:var(--c)}
+.site-link,.site-link:hover{color:var(--ink);font-size:15px;text-decoration-color:var(--muted)}
+#pzCv,#bigPic{border-radius:var(--r)}
+
+/* messages over the board: solid labels in the colour that earned them */
+.pop strong,.pop span{display:table;margin:0 auto;text-shadow:none;border-radius:8px}
+.pop strong{background:var(--c);color:var(--dark);padding:.16em .42em .2em}
+.pop span{background:var(--ink);color:var(--dark);padding:6px 11px;margin-top:6px;font-size:15px;font-weight:700}
+
+.pop span:empty{display:none}
+
+/* Prism Drop's well */
+.wrap{padding:0;background:none}
+.wrap::before{inset:-4px;border-radius:15px;background:var(--p2);animation:none}
+#board{border-radius:var(--r);background:none}
+.fx,.overlay{inset:0}
+.wrap .overlay{border-radius:var(--r);padding:12px}
+
+/* ---------- launcher ---------- */
+.brand .tile{border-radius:10px}
+.brand h1{font-family:var(--f-display);font-weight:900;font-variation-settings:normal;letter-spacing:-.02em;text-transform:none;font-size:34px}
+.games-word{font-family:var(--f-display);font-weight:900;font-variation-settings:normal;letter-spacing:.02em;margin-right:-.02em;text-transform:none}
+.lead{font-size:16px;font-weight:500}
+.grid{gap:14px}
+.grid .game{border:0;border-radius:16px;background:var(--p);transition:background .2s,transform .25s cubic-bezier(.16,1,.3,1)}
+.grid .game canvas{background:none;margin:14px 14px 0;width:calc(100% - 28px)}
+.grid .game .meta{padding:14px 18px 20px}
+.grid .game .name{color:var(--ink);font-size:clamp(22px,4.4vw,32px);line-height:1;letter-spacing:-.02em}
+.grid .game .live-tag{display:none}
+.grid .game.live{background:var(--p2);transform:translateY(-3px)}
+.wide{border:0;border-radius:16px;padding:14px 16px}
+.wide:hover,.pic:hover{background:var(--p2)}
+.wide canvas{background:none;border-radius:8px}
+.wide .name{color:var(--ink);font-size:23px}
+.pic .cap b{font-size:15px}.pic .cap span{font-size:13px}
+
+#menu{padding-top:calc(68px + env(safe-area-inset-top,0px))}
+@media (max-width:760px){
+  .score .num{font-size:22px} .lbl,.card h3{font-size:13px}
+  .mode.adv{grid-template-columns:104px minmax(0,1fr)} .mode.adv .mode-name,.mode-name{font-size:23px}
+  .mode{padding:13px} .mode-desc{font-size:14.5px}
+  .grid{gap:10px} .grid .game canvas{margin:10px 10px 0;width:calc(100% - 20px)} .grid .game .meta{padding:10px 13px 16px} .grid .game .tag{font-size:14px} .grid .game .stat{font-size:13px}
+}
+@media (max-width:480px){ .mode,.mode.adv{grid-template-columns:92px minmax(0,1fr);column-gap:14px} .toggles .tog,.menu-foot .tog{min-width:0;flex:1 1 90px} .toggles,.menu-foot{width:100%} }
+@media (prefers-reduced-motion:reduce){ .grid .game,.mode,.lvl,.btn{transition:none} .grid .game.live,.mode:hover,.lvl:hover{transform:none} }
+
+/* ---------- launcher cards, the look switch, volume sliders ---------- */
+.grid .game .kind{font:700 14px/1 var(--f-body);color:var(--c)}
+.grid .game .tag{font-size:15px;line-height:1.35}
+.grid .game .ctl{font-size:14px;line-height:1.3}
+.grid .game .stat{font-size:14px}
+.grid .game canvas{border-radius:10px}
+.grid .game:hover{background:var(--p2)}
+.wide.apk .name,.wide .name{color:var(--ink)}
+.apk-ico{background:#201f23;border-radius:8px}
+.skin{background:var(--p);border:0;border-radius:14px;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 0 0 4px var(--base)}
+.skin button{border-radius:10px;font-size:15px}
+.skin button[aria-checked="true"]{color:var(--dark)}
+.pause-btn{background:var(--p2)}
+.pause-btn:hover{background:var(--track)}
+.mix input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px}
+.mix input[type=range]::-moz-range-track{height:6px;border-radius:3px}
+.mix input[type=range]::-webkit-slider-thumb{width:20px;height:20px;border-radius:6px}
+.mix input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:6px}
+@media (max-width:560px){
+  .grid .game canvas{height:calc(100% - 20px);margin:10px 0 10px 10px;width:calc(100% - 10px)}
+  .grid .game .meta{padding:13px 13px 13px 14px;gap:6px}
+  .grid .game .tag{font-size:14px} .grid .game .kind,.grid .game .ctl,.grid .game .stat{font-size:13px}
+}

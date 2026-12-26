@@ -260,9 +260,9 @@ function jingle(notes,chord,v){                 // bright arpeggio that lands on
 }
 
 /* ---------- background: dark tinted colours that dissolve into the next one on every line clear ---------- */
-const BG_COLORS=['#11142a','#1e1131','#0d2229','#2a1222','#10251b','#271a0d','#0f1b35','#24102c'];
+const BG_COLORS=LOOK.bg;
 const bgCv=document.getElementById('bgCv'), bgx=bgCv.getContext('2d');
-let bgIdx=0, bgFrom=BG_COLORS[0], bgTo=BG_COLORS[0], bgT=1, bgNoise=null, bgW=1, bgH=1, bgDirty=true, boardFill='rgb(8,9,19)';
+let bgIdx=0, bgFrom=BG_COLORS[0], bgTo=BG_COLORS[0], bgT=1, bgNoise=null, bgW=1, bgH=1, bgDirty=true, boardFill=LOOK.board;
 const hexRgb=hx=>{ const n=parseInt(hx.slice(1),16); return [n>>16,(n>>8)&255,n&255]; };
 const mixRgb=(a,b,k)=>[a[0]+(b[0]-a[0])*k, a[1]+(b[1]-a[1])*k, a[2]+(b[2]-a[2])*k];
 function perlinField(w,h,seed){                     // smooth 2-octave noise, normalised to 0..1
@@ -287,7 +287,7 @@ function bgChange(){                                  // called on every line cl
 }
 function setBase(rgb){
   const c='rgb('+rgb.map(v=>v|0).join(',')+')'; document.documentElement.style.setProperty('--base',c);
-  boardFill='rgb('+rgb.map(v=>(v*.5)|0).join(',')+')';
+  boardFill='rgb('+rgb.map(v=>(v*LOOK.dark)|0).join(',')+')';
 }
 function updateBg(dt){
   if(bgT<1){ bgT=Math.min(1,bgT+dt/(reduce?250:1300)); drawBg(); }
@@ -297,7 +297,7 @@ function drawBg(){
   bgDirty=false; const A=hexRgb(bgFrom), B=hexRgb(bgTo);
   if(bgT>=1||!bgNoise){ bgx.fillStyle=bgTo; bgx.fillRect(0,0,bgW,bgH); setBase(B); return; }
   const img=bgx.createImageData(bgW,bgH), d=img.data, e=1-Math.pow(1-bgT,2), th=e*1.3-.15, E=.09;
-  const glow=B.map(v=>Math.min(255,v*2.6+34));
+  const glow=LOOK.glow?hexRgb(LOOK.glow):B.map(v=>Math.min(255,v*2.6+34));
   for(let i=0,p=0;i<bgNoise.length;i++,p+=4){ const n=bgNoise[i]; let r,g,b;
     if(n<=th-E){ r=B[0]; g=B[1]; b=B[2]; }
     else if(n>=th){ r=A[0]; g=A[1]; b=A[2]; }
@@ -535,7 +535,7 @@ let stainLife=0, frontDirty=false;   // ms of fading left on the stain layer; wh
 function stain(p){
   stainLife=3500;
   const k=p.s*(1.4+Math.random()*1.6);
-  sbx.globalAlpha=.55; sbx.fillStyle=p.c; sbx.fillRect((p.x-k/2)*dpr,(p.y-k/2)*dpr,k*dpr,k*dpr);
+  sbx.globalAlpha=.55; sbx.fillStyle=p.c; sbx.save(); sbx.translate(p.x*dpr,p.y*dpr); sbx.rotate(p.rot); LOOK.bit(sbx,k*dpr); sbx.restore();
   for(let j=0;j<3;j++){ const d=k*.35; sbx.fillRect((p.x+(Math.random()-.5)*k*2.2-d/2)*dpr,(p.y+(Math.random()-.5)*k*2.2-d/2)*dpr,d*dpr,d*dpr); }
   sbx.globalAlpha=1;
 }
@@ -560,10 +560,10 @@ function renderSplash(){
   sfc.save(); sfc.scale(dpr,dpr);
   for(const r of rings){ if(r.t<0) continue; const p=r.t/r.max, e=1-Math.pow(1-p,3), R=r.R*e;
     sfc.globalAlpha=(1-p)*.9; sfc.strokeStyle=r.c; sfc.lineWidth=Math.max(1,10*(1-p));
-    sfc.save(); sfc.translate(r.x,r.y); sfc.rotate(Math.PI/4*e*.5); sfc.strokeRect(-R,-R*.55,R*2,R*1.1); sfc.restore(); }
+    sfc.save(); sfc.translate(r.x,r.y); sfc.rotate(Math.PI/4*e*.5); LOOK.ring(sfc,R); sfc.restore(); }
   for(const p of sparks){ const a=1-p.life/p.max;
-    sfc.globalAlpha=a*.45; sfc.strokeStyle=p.c; sfc.lineWidth=p.s*.5; sfc.beginPath(); sfc.moveTo(p.lx-(p.x-p.lx)*1.5,p.ly-(p.y-p.ly)*1.5); sfc.lineTo(p.x,p.y); sfc.stroke();
-    sfc.globalAlpha=Math.min(1,a*1.4); sfc.fillStyle=p.c; sfc.save(); sfc.translate(p.x,p.y); sfc.rotate(p.rot); const s=p.s*(.55+a*.45); sfc.fillRect(-s/2,-s/2,s,s); sfc.restore(); }
+    if(MK.arcade){ sfc.globalAlpha=a*.45; sfc.strokeStyle=p.c; sfc.lineWidth=p.s*.5; sfc.beginPath(); sfc.moveTo(p.lx-(p.x-p.lx)*1.5,p.ly-(p.y-p.ly)*1.5); sfc.lineTo(p.x,p.y); sfc.stroke(); }
+    sfc.globalAlpha=Math.min(1,a*1.4); sfc.fillStyle=p.c; sfc.save(); sfc.translate(p.x,p.y); sfc.rotate(p.rot); const s=p.s*(.55+a*.45); LOOK.bit(sfc,s); sfc.restore(); }
   sfc.restore(); sfc.globalAlpha=1;
 }
 
