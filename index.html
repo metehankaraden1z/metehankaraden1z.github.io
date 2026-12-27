@@ -417,6 +417,8 @@
 .gamelist b { font-weight: 600; }
 .gamelist span { color: var(--sc-ink-soft); }
 .liner:has(.rack) { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+.leadgame { padding-bottom: clamp(40px, 5vw, 64px); margin-bottom: clamp(40px, 5vw, 64px); border-bottom: 1px solid var(--rule); }
+.leadgame h3 { font-size: clamp(30px, 3.6vw, 44px); line-height: 1; margin: 0 0 20px; }
 .sidegame { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) auto; align-items: center; gap: 16px clamp(24px, 4vw, 64px); margin-top: clamp(40px, 5vw, 64px); padding-block: 28px; border-block: 1px solid var(--rule); }
 .sidegame h3 { font-size: clamp(30px, 3.6vw, 44px); line-height: 1; text-wrap: balance; }
 .sidegame p { margin: 0; color: var(--sc-ink-soft); line-height: 1.6; text-wrap: pretty; }
@@ -746,10 +748,30 @@
       </div>
     </section>
 
-    <!-- 5 · A3 the games: four small games, one save, a classic and an arcade look -->
+    <!-- 5 · A3 the games: Dust & Daggers first, then four small games with one save, a classic and an arcade look -->
     <section id="games" class="chapter" data-sc-act="flow" data-sc-drift="#070A20" aria-labelledby="games-h">
       <div class="sc-wrap">
-        <h2 id="games-h" class="signage chapter-h" data-sc-in><span class="pos">A3</span>I designed 4 games</h2>
+        <h2 id="games-h" class="signage chapter-h" data-sc-in><span class="pos">A3</span>I designed 5 games</h2>
+        <div class="liner leadgame" data-sc-in data-sc-stagger="70">
+          <div>
+            <h3 class="signage">Dust &amp; Daggers</h3>
+            <p class="lede">A turn-based gladiator RPG in pixel art. You are a captured soldier in an iron collar with six
+              links, one for each arena. Beat all six champions and you walk free.</p>
+            <ol class="gamelist">
+              <li><b>Fight</b><span>Read what your opponent plans, then strike, guard, push or cast.</span></li>
+              <li><b>Grow</b><span>Spend points on nine strengths and coins on weapons, armour and spells.</span></li>
+              <li><b>Fall</b><span>The winner decides if you live. If not, the next captive keeps one thing of yours.</span></li>
+            </ol>
+            <div class="actions">
+              <a class="act primary" href="dust-and-daggers/">Play in the browser</a>
+              <a class="act" href="dust-and-daggers/DustAndDaggers.apk" download><svg class="icon" aria-hidden="true"><use href="#i-down" /></svg>Android app, APK</a>
+            </div>
+          </div>
+          <figure class="crate rack">
+            <div id="armoury" class="crate__fig"></div>
+            <figcaption id="armoury-read">Draw a weapon from the crate</figcaption>
+          </figure>
+        </div>
         <div class="liner" data-sc-in data-sc-stagger="70">
           <div>
             <p class="lede">Four small puzzle games that run in the browser and on Android. They share one save, and a
@@ -826,6 +848,7 @@
   <script src="scrollcraft.js?v=3"></script>
   <script src="crate-figure.js?v=2" defer></script>
   <script src="rack-figure.js?v=2" defer></script>
+  <script src="armoury-figure.js?v=1" defer></script>
   <script>
     ScrollCraft.mount(document.body);
     const root = document.documentElement;
