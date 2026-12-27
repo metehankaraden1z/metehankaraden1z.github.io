@@ -27,6 +27,8 @@ small{font-size:20px;font-family:"Jersey 10",monospace;line-height:1.25}.sr{posi
 .btn:hover,.btn:active{background:var(--blue);color:#fff}.btn:focus-visible{outline:0;background:var(--blue);color:#fff}
 .btn[aria-disabled=true]{background:#1a151380;color:#e6c4aeb0}
 .lk{min-height:44px;padding:4px 6px;color:var(--lime);display:inline-flex;align-items:center;gap:8px}.lk .ic{width:24px;height:24px}.lk:hover{color:var(--ochre)}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:0 16px}
+.site{min-height:44px;padding:4px 6px;display:inline-flex;align-items:center;gap:8px;color:var(--lime);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}.site svg{width:22px;height:20px;fill:currentColor}.site:hover{color:var(--ochre)}
 /* the painted wall */
 .panel,.foot,#sheet .box,.acts{background:var(--wall) var(--plaster);background-size:auto,192px;image-rendering:pixelated}
 .panel{position:relative;padding:28px 18px 18px;display:flex;flex-direction:column;gap:16px}
