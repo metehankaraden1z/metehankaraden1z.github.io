@@ -419,6 +419,10 @@
 .liner:has(.rack) { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
 .leadgame { padding-bottom: clamp(40px, 5vw, 64px); margin-bottom: clamp(40px, 5vw, 64px); border-bottom: 1px solid var(--rule); }
 .leadgame h3 { font-size: clamp(30px, 3.6vw, 44px); line-height: 1; margin: 0 0 20px; }
+@media (min-width: 901px) {
+  .leadgame:has(.rack) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+  .leadgame .rack { order: -1; }
+}
 .sidegame { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) auto; align-items: center; gap: 16px clamp(24px, 4vw, 64px); margin-top: clamp(40px, 5vw, 64px); padding-block: 28px; border-block: 1px solid var(--rule); }
 .sidegame h3 { font-size: clamp(30px, 3.6vw, 44px); line-height: 1; text-wrap: balance; }
 .sidegame p { margin: 0; color: var(--sc-ink-soft); line-height: 1.6; text-wrap: pretty; }
