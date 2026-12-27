@@ -52,12 +52,12 @@ trophy('cinderblade', { slot: 'weapon', cls: 'sword', t: 6, lv: 1, n: 'Cinderjaw
 trophy('crown', { slot: 'helmet', t: 4, lv: 1, n: 'The Emperor’s Laurel', ar: 110, cost: 9000, crown: 1 });
 
 const SPELLS = {
-  fire: { n: 'Firebolt', cost: 140, lv: 1, d: 'Hurls flame that may set them burning', col: '#ff7a2e', range: 1 },
+  fire: { n: 'Firebolt', cost: 60, lv: 1, d: 'Hurls flame that may set them burning', col: '#ff7a2e', range: 1 },
   mend: { n: 'Mend', cost: 220, lv: 3, d: 'Restores your health', col: '#7ee06a' },
   frost: { n: 'Frost Shackles', cost: 520, lv: 7, d: 'Hurts, and may freeze them for a turn', col: '#8fe6ff', range: 1 },
   stone: { n: 'Stoneskin', cost: 800, lv: 10, d: 'Rebuilds your armour', col: '#d9c3a0' },
   rage: { n: 'Bloodrage', cost: 1100, lv: 13, d: '50% more weapon damage for 3 turns', col: '#ff3b4e' },
-  bolt: { n: 'Skybolt', cost: 1900, lv: 17, d: 'Lightning that ignores armour', col: '#fff06b', range: 1 },
+  bolt: { n: 'Skybolt', cost: 1900, lv: 17, d: 'Lightning that gets through half of any armour', col: '#fff06b', range: 1 },
 };
 const POTIONS = {
   hp: { n: 'Health potion', cost: 45, d: 'Heals 45% of your health', col: '#e8394a' },
@@ -75,24 +75,25 @@ const spellCost = (id, rank) => Math.round(SPELLS[id].cost * [1, 2.2, 4.5][rank]
 
 const ARENAS = [
   { id: 'pit', n: 'The Dust Pit', d: 'Slaves are thrown in. Some climb out.',
-    foes: ['Otho the Lame', 'Quintus Nettle', 'Gorm of the Fens', 'Sister Cudgel'],
+    foes: ['Otho the Lame', 'Quintus Nettle', 'Mila Half-Ear', 'Gorm of the Fens', 'Rufus Ditch', 'Dagna the Debtor', 'Sister Cudgel', 'The Gravedigger'],
     boss: { n: 'Brakka Mudfist', title: 'Champion of the pit', arch: 'brute', w: 'mace', sp: 'slam', temper: 1, spn: 'Ground slam', tip: 'Slams the ground and knocks you flying. Rebuild your stamina while the gap is open.', drop: 'mudmaul', look: { skin: '#a87148', hair: 0, beard: 2, hairCol: '#33211a', extra: 'tusks', tunic: '#6b4a34', build: 2, scale: 1.25 } } },
   { id: 'harbour', n: 'Saltwater Ring', d: 'The dead go straight into the water.',
-    foes: ['Wen the Diver', 'Tavo Two-Coin', 'Ilsa of the Rocks', 'The Eel'],
+    foes: ['Wen the Diver', 'Tavo Two-Coin', 'Brine Hollis', 'Ilsa of the Rocks', 'Dockhand Moro', 'Nessa Hookhand', 'The Eel', 'First Mate Grole'],
     boss: { n: 'Captain Saltjaw', title: 'Terror of the tide', arch: 'duelist', w: 'axe', sp: 'net', temper: 2, spn: 'Drag net', tip: 'Nets you, so you lose a turn. Hit hard early while your turns are your own.', drop: 'salthook', look: { skin: '#935d3a', hair: 8, hairCol: '#1c1413', beard: 3, extra: 'patch', tunic: '#2f5f5a', build: 1, scale: 1.15 } } },
   { id: 'temple', n: 'Serpent Temple', d: 'Blood is an offering here, and the god is hungry.',
-    foes: ['Moss Akari', 'Drumhand Pell', 'Orchid Knife', 'Old Fang Ruo'],
+    foes: ['Moss Akari', 'Drumhand Pell', 'Sworn Teyo', 'Orchid Knife', 'The Blind Acolyte', 'Isha Coil', 'Old Fang Ruo', 'The Snake Keeper'],
     boss: { n: 'Vexa the Viper', title: 'Voice of the temple', arch: 'duelist', w: 'spear', sp: 'venom', temper: 1, spn: 'Venom spit', tip: 'Her venom ignores armour. End this one quickly, or bring healing.', drop: 'viperhelm', look: { skin: '#7f4d30', hair: 3, hairCol: '#1c1413', beard: 0, paint: 6, eye: '#c98a1e', extra: 'snake', tunic: '#5c6438', build: 0, scale: 1.15 } } },
   { id: 'frost', n: 'Frosthold', d: 'Wounds freeze before they can close.',
-    foes: ['Pale Ingrid', 'Mord of the Ice', 'Sorrel Ice-Nail', 'Ulf Half-Bear'],
+    foes: ['Pale Ingrid', 'Mord of the Ice', 'Runa Black-Toe', 'Sorrel Ice-Nail', 'Hakon the Widower', 'Thora Whitehand', 'Ulf Half-Bear', 'The Jarl’s Shield'],
     boss: { n: 'Jarl Hrimgar', title: 'The winter that walks', arch: 'tank', w: 'axe', sp: 'freeze', temper: 1, spn: 'Winter breath', tip: 'Freezes you solid. A mace gets through that armour fastest.', drop: 'hrimplate', look: { skin: '#cda58c', hair: 3, hairCol: '#b9b2a6', beard: 3, paint: 4, extra: 'ice', tunic: '#33424f', build: 2, scale: 1.3 } } },
   { id: 'volcano', n: 'The Caldera', d: 'The losers are fed to the mountain.',
-    foes: ['Ashen Dov', 'Marrow', 'Rhea the Branded', 'The Furnace Twin'],
+    foes: ['Ashen Dov', 'Marrow', 'Slag Petra', 'Rhea the Branded', 'Korr Bellows', 'Old Clinker', 'The Furnace Twin', 'The Other Twin'],
     boss: { n: 'Cinderjaw', title: 'Born under the mountain', arch: 'brute', w: 'sword', sp: 'breath', temper: 2, spn: 'Fire breath', tip: 'Breathes fire from any distance, so running will not save you.', drop: 'cinderblade', look: { skin: '#6b3f28', hair: 0, beard: 0, extra: 'horns', tunic: '#26211f', build: 2, scale: 1.35 } } },
   { id: 'palace', n: 'The Grand Colosseum', d: 'A hundred thousand people, and all of them want a death.',
-    foes: ['Aurelia Vane', 'Praetor Kess', 'The Gilded Mute', 'Shieldmaster Oru'],
+    foes: ['Aurelia Vane', 'Praetor Kess', 'Lucan the Adored', 'The Gilded Mute', 'Livia Ninelives', 'The Executioner', 'Shieldmaster Oru', 'Captain of the Guard'],
     boss: { n: 'Emperor Malgrave', title: 'Undefeated, by law', arch: 'tank', w: 'sword', sp: 'decree', temper: 2, spn: 'Imperial decree', tip: 'Calls down lightning, and gets a second wind when he nears defeat. Save something for it.', drop: 'crown', look: { skin: '#cd9a72', hair: 11, hairCol: '#8a8378', beard: 9, extra: 'crown', tunic: '#5c2f4a', build: 1, scale: 1.3 } } },
 ];
+const ARENA_FIGHTS = 9, STORY = 6 * ARENA_FIGHTS; // eight fighters, then the champion
 /* After the Emperor: endless floors, recycled bosses, curses, and souls to spend at the shrine. */
 const CURSES = {
   thorn: { n: 'Thorned', d: 'Your weapon hits hurt you too' }, vamp: { n: 'Vampiric', d: 'Heals from the damage it deals' },
@@ -119,9 +120,9 @@ const ARCH = {
 };
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const xpNeed = l => 50 + 32 * l;
+const xpNeed = l => Math.round((50 + 32 * l) * (l <= 30 ? 1.8 : 1)); // the story is long, so its levels are too
 const xpGain = l => 45 + 26 * l;
-const coinGain = l => Math.round(45 + 30 * l + 1.3 * l * l);
+const coinGain = l => Math.round((45 + 30 * l + 1.3 * l * l) * (l <= 30 ? .62 : 1));
 const tierFor = l => MATS.reduce((r, m, i) => l >= m.lv ? i : r, 0);
 const priceFor = (h, c) => Math.round(c * (1 - Math.min(.25, h.stats.cha * .01)));
 
@@ -144,7 +145,7 @@ const TUNICS = ['#8c2f22', '#a8632c', '#b58f3c', '#5c6438', '#2f5f5a', '#23577f'
 function makeFoe(level, o = {}, rng = Math.random) {
   const pick = a => a[Math.floor(rng() * a.length)];
   const arch = o.arch || pick(Object.keys(ARCH)), boss = !!o.sp;
-  const stats = spread(arch, Math.round((START_POINTS + LEVEL_POINTS * (level - 1)) * (boss ? 1 : .88)), rng);
+  const stats = spread(arch, Math.round((START_POINTS + LEVEL_POINTS * (level - 1)) * (boss ? 1 : o.hard ? .96 : .88)), rng);
   const t = tierFor(level), cls = o.w || pick(Object.keys(WCLASS)), gear = { weapon: cls + (boss ? t : Math.max(0, t - (rng() < .4 ? 1 : 0))) };
   for (const s in SLOTS) {
     const chance = boss ? .9 : level < 3 ? .3 : .68;
@@ -161,7 +162,7 @@ function makeFoe(level, o = {}, rng = Math.random) {
   };
 }
 const seeded = s => () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648;
-const ARENA_POW = [1, 1.12, 1.22, 1.28, 1.4, 1.5];
+const ARENA_POW = [1, 1.16, 1.3, 1.27, 1.4, 1.46], BOSS_POW = [1, 1.02, 1.18, 1.02, 1.25, 1.42];
 function underFoe(floor) { // floor counts from 0; every fifth is a boss from the campaign, back as a shade
   const rng = seeded((floor + 3) * 15485863 % 2147483647); rng(); rng();
   const boss = floor % 5 === 4, lap = Math.floor(floor / 30), level = 31 + floor, nth = Math.floor(floor / 5), pick = a => a[Math.floor(rng() * a.length)];
@@ -175,11 +176,11 @@ function underFoe(floor) { // floor counts from 0; every fifth is a boss from th
   return f;
 }
 const soulGain = floor => (3 + Math.floor(floor / 4)) * (floor % 5 === 4 ? 3 : 1);
-const ladderLevel = (a, i) => 1 + a * 5 + i;
+const ladderLevel = (a, i) => 1 + Math.round((a * ARENA_FIGHTS + i) * 29 / (STORY - 1));
 function ladderFoe(a, i) { // the same rung always gives the same opponent
   const rng = seeded((a + 1) * 7919 + i * 104729), A = ARENAS[a];
-  const f = i === 4 ? makeFoe(ladderLevel(a, 4), A.boss, rng) : makeFoe(ladderLevel(a, i), { n: A.foes[i] }, rng);
-  f.pow = ARENA_POW[a]; return f;
+  const f = i === ARENA_FIGHTS - 1 ? makeFoe(ladderLevel(a, i), A.boss, rng) : makeFoe(ladderLevel(a, i), { n: A.foes[i], hard: 1 }, rng);
+  f.pow = (f.boss ? BOSS_POW : ARENA_POW)[a]; return f;
 }
 
 function derive(f) {
@@ -222,7 +223,7 @@ const cryKill = s => Math.min(.34, .1 + s.f.stats.cha * .006);
 const cryChance = (b, i) => clamp(.6 + (b.s[i].f.stats.cha - b.s[1 - i].f.stats.cha * .7) * .02 + (b.s[1 - i].f.boss ? -.12 : 0), .2, .95);
 const cryPower = s => Math.round((8 + 2.3 * s.f.stats.cha) * (s.f.pow || 1) * (1 + .06 * ((s.f.boons || {}).edge || 0)));
 /* Spells are aimed with Magic and avoided with Defence, Agility and the target's own Magic. Shields catch part of what lands. */
-const SPELL_ACC = { fire: 0, frost: -.03, bolt: -.06 }, BURN = .4, FREEZE = .5;
+const SPELL_ACC = { fire: 0, frost: -.03, bolt: -.06 }, BURN = .4, FREEZE = 0.35;
 function spellChance(b, i, id) {
   const a = b.s[i], t = b.s[1 - i], x = t.f.stats;
   if (t.fx.stun) return .97;
@@ -235,10 +236,12 @@ const PUSH = { st: 12, wait: 2, far: 2.6, reach: 2 };
 const pushChance = (b, i) => { const a = b.s[i], t = b.s[1 - i], q = t.f.stats; return t.fx.stun ? .97 : clamp(.66 + (a.f.stats.str + .4 * a.f.stats.agi - .55 * q.str - .35 * q.vit - .4 * q.agi) * .018 + (t.fx.rattle ? .1 : 0) - (t.f.boss ? .15 : 0), .15, .92); };
 const nearWall = (b, i) => (i ? FIELD - b.s[i].x : b.s[i].x) < PUSH.far - .4;
 const tauntChance = (b, i) => clamp(.5 + (b.s[i].f.stats.cha - b.s[1 - i].f.stats.cha * .6) * .025 + (b.s[1 - i].f.boss ? -.12 : 0), .15, .92);
+const SPELL_WAIT = { fire: 1, frost: 2, bolt: 3, mend: 2, stone: 2, rage: 3 }; // turns before the same spell can be cast again
+const canCast = (s, id) => !!s.f.spells[id] && !(s.cd && s.cd[id]) && s.mp >= manaCost(s.f, id);
 const manaCost = (f, id) => Math.round(({ fire: 13, mend: 16, frost: 18, stone: 16, rage: 15, bolt: 24 })[id] + f.stats.mag * .86);
 const spellPower = (f, id) => {
-  const m = f.stats.mag, r = [1, 1.3, 1.65][(f.spells[id] || 1) - 1] * (f.pow || 1) * (1 + .06 * ((f.boons || {}).edge || 0));
-  return Math.round(({ fire: 13 + 1.7 * m, mend: 18 + 3.1 * m, frost: 9 + 1.5 * m, stone: 18 + 3.2 * m, rage: 0, bolt: 14 + 1.75 * m })[id] * r);
+  const m = f.stats.mag, r = [1, 1.2, 1.4][(f.spells[id] || 1) - 1] * (f.pow || 1) * (1 + .06 * ((f.boons || {}).edge || 0));
+  return Math.round(({ fire: 13 + 0.78 * m, mend: 16 + 1.5 * m, frost: 8 + 0.68 * m, stone: 20 + 2.4 * m, rage: 0, bolt: 16 + 1.02 * m })[id] * r);
 };
 function options(b, i) { // what a fighter may do right now
   const a = b.s[i], D = dist(b), o = {}, near = D <= a.d.reach + .01;
@@ -247,13 +250,13 @@ function options(b, i) { // what a fighter may do right now
   o.fwd = D > GAP + .05 && a.st >= 4;
   o.back = (i ? FIELD - a.x : a.x) > .3 && a.st >= 4;
   o.taunt = a.st >= 6; o.rest = true; o.guard = true; o.cry = a.f.stats.cha >= CRY_CHA && a.st >= 16 && !a.cry; o.push = D <= PUSH.reach && a.st >= PUSH.st && !a.push;
-  o.magic = Object.keys(a.f.spells).some(k => a.mp >= manaCost(a.f, k));
+  o.magic = Object.keys(a.f.spells).some(k => canCast(a, k));
   o.potion = Object.values(a.pots).some(n => n > 0);
   return o;
 }
 function hurt(t, dmg, { pierce = 0, smash = 1 } = {}) {
   const r = { ar: 0, hp: 0 };
-  if (!pierce && t.ar > 0) { const soak = Math.min(t.ar, Math.round(dmg * .85 * smash)); t.ar -= soak; r.ar = soak; dmg = Math.max(0, dmg - soak / smash); }
+  if (pierce < 1 && t.ar > 0) { const soak = Math.min(t.ar, Math.round(dmg * .85 * smash * (1 - pierce))); t.ar -= soak; r.ar = soak; dmg = Math.max(0, dmg - soak / smash); }
   r.hp = Math.min(t.hp, Math.round(dmg)); t.hp -= r.hp;
   return r;
 }
@@ -271,9 +274,9 @@ function checkEnd(b, ev) {
   }
 }
 function beginTurn(b, i) { // returns {ev, skip}
-  const s = b.s[i], ev = []; let skip = false; s.turns++; delete s.fx.guard; if (s.cry) s.cry--; if (s.push) s.push--;
+  const s = b.s[i], ev = []; let skip = false; s.turns++; delete s.fx.guard; if (s.cry) s.cry--; if (s.push) s.push--; for (const k in s.cd) if (s.cd[k]) s.cd[k]--;
   for (const k of ['burn', 'venom']) if (s.fx[k]) {
-    const r = hurt(s, s.fx[k].d, { pierce: k === 'venom' });
+    const r = hurt(s, s.fx[k].d, { pierce: k === 'venom' ? 1 : 0 });
     if (--s.fx[k].n <= 0) delete s.fx[k];
     say(b, ev, { t: 'dot', k, i, ...r });
   }
@@ -342,7 +345,7 @@ function act(b, i, a) {
       if (en === 'frost' && foe.hp > 0 && R() < .16 && stun(foe, 'ice')) say(b, ev, { t: 'fx', i: 1 - i, k: 'ice' });
     }
   } else if (k === 'spell') {
-    const id = a.id, p = spellPower(me.f, id); me.mp -= manaCost(me.f, id); crowd(b, i, 7);
+    const id = a.id, p = spellPower(me.f, id); me.mp -= manaCost(me.f, id); (me.cd ||= {})[id] = SPELL_WAIT[id] + 1; crowd(b, i, 7);
     if (id === 'mend') { const h = Math.min(me.d.hp - me.hp, p); me.hp += h; say(b, ev, { t: 'spell', id, i, heal: h }); }
     else if (id === 'stone') { const h = Math.min(Math.max(me.d.ar, 40 + p) - me.ar, p); me.ar += Math.max(0, h); say(b, ev, { t: 'spell', id, i, armour: h }); }
     else if (id === 'rage') { me.fx.rage = { n: 4 }; say(b, ev, { t: 'spell', id, i }); }
@@ -350,7 +353,7 @@ function act(b, i, a) {
       const hit = R() < spellChance(b, i, id), block = hit && R() < wardChance(foe);
       if (!hit) { crowd(b, i, -9); say(b, ev, { t: 'spell', id, i, hit }); }
       else {
-      const r = hurt(foe, Math.round(p * (.88 + R() * .24) * (block ? .4 : 1) * (foe.fx.guard ? .6 : 1)), { pierce: id === 'bolt' });
+      const r = hurt(foe, Math.round(p * (.88 + R() * .24) * (block ? .4 : 1) * (foe.fx.guard ? .6 : 1)), { pierce: id === 'bolt' ? .5 : 0 });
       say(b, ev, { t: 'spell', id, i, hit, block, ...r });
       if (foe.hp > 0 && !block && id === 'fire' && R() < BURN) { foe.fx.burn = { n: 2, d: Math.round(p * .16) + 2 }; say(b, ev, { t: 'fx', i: 1 - i, k: 'burn' }); }
       if (foe.hp > 0 && !block && id === 'frost' && R() < FREEZE && stun(foe, 'ice')) say(b, ev, { t: 'fx', i: 1 - i, k: 'ice' });
@@ -381,7 +384,7 @@ function act(b, i, a) {
 }
 function aiChoose(b, i) {
   const me = b.s[i], foe = b.s[1 - i], o = options(b, i), R = b.rng, hpf = me.hp / me.d.hp, D = dist(b);
-  const can = id => me.f.spells[id] && me.mp >= manaCost(me.f, id);
+  const can = id => canCast(me, id);
   if (me.f.sp && me.turns % 3 === 2 && (me.f.sp !== 'slam' || D < 4)) return { k: 'special' };
   if (hpf < .4 && me.pots.hp > 0) return { k: 'potion', id: 'hp' };
   if (hpf < .45 && can('mend') && R() < .75) return { k: 'spell', id: 'mend' };
@@ -418,7 +421,7 @@ const WITS = { in: [1.4, .65], out: [.8, 1.25] };
 const wits = (b, i) => b.sense === undefined || b.sense === null ? 1 : WITS[i ? 'in' : 'out'][b.sense];
 function follow(b) { // carry the plan out, unless what you did has made it impossible
   const a = b.plan, me = b.s[1], o = options(b, 1); b.plan = null; if (!a) return aiChoose(b, 1);
-  const ok = a.k === 'special' ? me.f.sp !== 'slam' || dist(b) < 4 : a.k === 'spell' ? me.mp >= manaCost(me.f, a.id) : a.k === 'potion' ? me.pots[a.id] > 0 : a.k === 'fwd' ? o.fwd && !o.strike : o[a.k];
+  const ok = a.k === 'special' ? me.f.sp !== 'slam' || dist(b) < 4 : a.k === 'spell' ? canCast(me, a.id) : a.k === 'potion' ? me.pots[a.id] > 0 : a.k === 'fwd' ? o.fwd && !o.strike : o[a.k];
   return ok ? a : aiChoose(b, 1);
 }
 function aiReact(b) { // stands in for a player who watches the enemy
@@ -430,9 +433,11 @@ function aiReact(b) { // stands in for a player who watches the enemy
 }
 function playout(b, max = 300) { let n = 0; while (b.over === null && n++ < max) { if (!beginTurn(b, 0).skip) { think(b); act(b, 0, aiReact(b)); } else b.plan = b.sense = null; if (b.over !== null) break; if (!beginTurn(b, 1).skip) act(b, 1, follow(b)); } return b; }
 /* When you lose, the winner decides. Their temper, the crowd, your charisma and your own record of mercy all count. */
-function mercy(h, f, { pit = 0, favour = 30, yielded = 0 } = {}) {
+const MERCY = { pit: [.93, .85, .75], arena: [.84, .75, .64], boss: [.52, .44, .36] };
+function mercy(h, f, { pit = 0, favour = 30, yielded = 0, lad = 0 } = {}) {
   const r = h.rec || {}, sp = r.spare || 0, ki = r.kill || 0;
-  return clamp([.93, .85, .75][f.temper || 0] + favour * .0008 + Math.min(.06, h.stats.cha * .0015) + .07 * (sp - ki) / (sp + ki + 5) + (pit ? .08 : 0) + (yielded ? .06 : 0) + (h.arena ? 0 : .05), .4, .985);
+  const story = lad && h.arena < 6;
+  return clamp(MERCY[story ? f.boss ? 'boss' : 'arena' : 'pit'][f.temper || 0] + favour * .0008 + Math.min(.06, h.stats.cha * .0015) + .07 * (sp - ki) / (sp + ki + 5) + (pit ? .08 : 0) + (yielded ? .06 : 0) + (h.arena ? 0 : .09), story ? .2 : .4, .985);
 }
 /* Is this fight winnable as things stand? Play it out quietly and count, then name what is holding you back. */
 function odds(h, f, rule = '', n = 60) {
@@ -492,4 +497,4 @@ function newHero(name, look, stats) {
 }
 function addXp(h, n) { h.xp += n; let up = 0; while (h.xp >= xpNeed(h.level)) { h.xp -= xpNeed(h.level); h.level++; h.points += LEVEL_POINTS; up++; } return up; }
 
-if (typeof module !== 'undefined') module.exports = { WITS, playout, think, follow, aiReact, readChance, SHOWS, showNow, newShow, remember, afterFight, friends, legacy, dailyHero, dailyFoe, carryOn, coinGain, odds, shortfall, spellChance, wardChance, pushChance, mercy, STATS, ITEMS, SLOTS, ARENAS, ARCH, WCLASS, MATS, SPELLS, START_POINTS, LEVEL_POINTS, makeFoe, ladderFoe, underFoe, soulGain, BOONS, boonCost, forgeCost, ladderLevel, derive, makeBattle, beginTurn, act, aiChoose, options, newHero, addXp, xpGain, coinGain, priceFor, spread, spellCost, tierFor, dist };
+if (typeof module !== 'undefined') module.exports = { ARENA_FIGHTS, canCast, spellPower, WITS, playout, think, follow, aiReact, readChance, SHOWS, showNow, newShow, remember, afterFight, friends, legacy, dailyHero, dailyFoe, carryOn, coinGain, odds, shortfall, spellChance, wardChance, pushChance, mercy, STATS, ITEMS, SLOTS, ARENAS, ARCH, WCLASS, MATS, SPELLS, START_POINTS, LEVEL_POINTS, makeFoe, ladderFoe, underFoe, soulGain, BOONS, boonCost, forgeCost, ladderLevel, derive, makeBattle, beginTurn, act, aiChoose, options, newHero, addXp, xpGain, coinGain, priceFor, spread, spellCost, tierFor, dist };
