@@ -141,7 +141,7 @@ const ODD_SKINS = ['#4f86b8', '#2f4f8a', '#3f9a94', '#5f9a4e', '#3f6b38', '#7a55
 const SOUL_SKINS = ['#8fb8a6', '#a8462c', '#b98f3a', '#8a8fa0']; // unlocked by beating the Emperor
 const HAIRC = ['#1c1413', '#33211a', '#4e3022', '#6e4a2e', '#8c4a26', '#a8713a', '#c9a668', '#b9b2a6', '#e0dace', '#6d241c', '#2c4a5c', '#4a5232'];
 const EYES = ['#5a3420', '#2f6fae', '#3c8a4c', '#c98a1e', '#7a8088', '#a8323a'];
-const HAIRS = 14, BEARDS = 10, MARKS = 9;
+const HAIRS = 18, BEARDS = 14, MARKS = 9;
 const TUNICS = ['#8c2f22', '#a8632c', '#b58f3c', '#5c6438', '#2f5f5a', '#23577f', '#5c2f4a', '#6b4a34', '#cdbf9e', '#26211f'];
 
 function makeFoe(level, o = {}, rng = Math.random) {

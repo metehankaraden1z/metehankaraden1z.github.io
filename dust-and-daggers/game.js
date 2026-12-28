@@ -118,7 +118,7 @@ function draw() {
   }
   if (scr === 'grave' && tomb) { const y = g.y + g.h - 24, s = clamp(g.h / 260, .5, 1.3); drawArena(cx, vw, vh, tomb.won ? 'under' : ARENAS[Math.min(5, tomb.arena)].id, t, { gy: y }); cx.fillStyle = 'rgba(8,5,5,.5)'; cx.fillRect(0, 0, vw, vh); cx.fillStyle = '#3c0a08'; cx.beginPath(); cx.ellipse(vw * .5, y + 2, 120 * s, 13 * s, 0, 0, 7); cx.fill(); put({ ...tomb, bare: 1 }, vw * .62, y, s, 1, POSES.ko, 'ko', { tint: '#8c1712', wound: 1 }); return; }
   if (scr === 'create') { // close on the face, the way a coin portrait is cut
-    const z = g.h / 62, f = { look: D.look, gear: {}, ench: {} }, x = vw / 2 - 4 * z; drawArena(cx, vw, vh, id, t, { gy: gy + g.h * .5, z: 1.9 }); cx.fillStyle = 'rgba(12,7,6,.42)'; cx.fillRect(0, 0, vw, vh); closeUp(f, x, g.y + g.h + 126 * z, z, t); return;
+    const z = g.h / 80, f = { look: D.look, gear: {}, ench: {} }, x = vw / 2 + 4 * z; drawArena(cx, vw, vh, id, t, { gy: gy + g.h * .5, z: 1.9 }); cx.fillStyle = 'rgba(12,7,6,.42)'; cx.fillRect(0, 0, vw, vh); closeUp(f, x, g.y + g.h + 119 * z, z, t); return;
   }
   drawArena(cx, vw, vh, id, t, { gy, z: 1 });
   const s = clamp((g.h - 50) / 235, .4, 1.8);
@@ -159,7 +159,7 @@ function paintThumbs(root) { for (const k of root.querySelectorAll('canvas.th'))
 const row = (art, name, text, act, cls = '', at = '') => `<div class="item ${cls}"${at}>${art}<div><b>${name}</b><small>${text}</small></div>${act}</div>`;
 
 /* ---------- Screens ---------- */
-const HAIRN = ['Shaved', 'Cropped', 'Crest', 'Long', 'Topknot', 'Curls', 'Horsetail', 'Full curls', 'Ropes', 'Squared', 'Knotted', 'Fringed', 'Swept back', 'Plait'], BEARDN = ['None', 'Stubble', 'Full', 'Long', 'Moustache', 'Chin', 'Side whiskers', 'Plaited', 'Horseshoe', 'Trimmed'], PAINTN = ['None', 'Red band', 'Tally bars', 'Blue stripe', 'Scar', 'Freckles', 'Black band', 'Claw paint', 'Woad spirals'], BUILDN = ['Lean', 'Athletic', 'Heavy'];
+const HAIRN = ['Shaved', 'Cropped', 'Crest', 'Long', 'Topknot', 'Curls', 'Horsetail', 'Full curls', 'Ropes', 'Squared', 'Knotted', 'Fringed', 'Swept back', 'Plait', 'Receding', 'Mane', 'War braid', 'Waves'], BEARDN = ['None', 'Stubble', 'Full', 'Long', 'Moustache', 'Chin', 'Side whiskers', 'Plaited', 'Horseshoe', 'Trimmed', 'Goatee', 'Forked', 'Bushy', 'Ringed'], PAINTN = ['None', 'Red band', 'Tally bars', 'Blue stripe', 'Scar', 'Freckles', 'Black band', 'Claw paint', 'Woad spirals'], BUILDN = ['Lean', 'Athletic', 'Heavy'];
 const NAMES = ['Maximo', 'Tindra', 'Orsa', 'Drusk', 'Kallia', 'Bront', 'Vesna', 'Rook', 'Sabina', 'Talos', 'Juno', 'Hark'];
 const randLook = () => ({ skin: rnd(Math.random() < .25 ? ODD_SKINS : SKINS), hair: Math.floor(Math.random() * HAIRS), hairCol: rnd(HAIRC.slice(0, 9)), eye: rnd(EYES), beard: Math.floor(Math.random() * BEARDS), paint: Math.floor(Math.random() * MARKS), tunic: rnd(TUNICS), build: Math.floor(Math.random() * 3), scale: 1 });
 const PRESET = { Bruiser: 'brute', Duelist: 'duelist', Guardian: 'tank', Sorcerer: 'mage' };
