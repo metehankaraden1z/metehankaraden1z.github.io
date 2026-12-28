@@ -56,7 +56,7 @@ function cheer(v = .4) { Sound.play(v < .2 ? 'gasp' : 'roar', { v: Math.min(1, v
 
 /* ---------- Tweens and particles ---------- */
 let stains = [], waves = [], gibs = [];
-let tweens = [], parts = [], texts = [], shots = [], arcs = [], shake = 0, flash = 0, freeze = 0, slowT = 0;
+let tweens = [], parts = [], texts = [], shots = [], arcs = [], shake = 0, flash = 0, freeze = 0, slowT = 0, dusk = 0;
 const ease = { out: t => 1 - (1 - t) ** 3, in: t => t * t * t, io: t => t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2, lin: t => t };
 const tween = (ms, fn, e = 'io') => new Promise(res => tweens.push({ t: 0, ms: Math.max(1, ms), fn, e: ease[e], res }));
 const wait = ms => tween(ms, () => {});
@@ -70,7 +70,7 @@ function tick(dt) {
   const s = k / 1000;
   for (const p of parts) { p.l += s; p.vy += p.g * s; p.x += p.vx * s; p.y += p.vy * s; if (p.y > 0 && p.g > 0) { p.y = 0; p.vy *= -.35; p.vx *= .6; } }
   parts = parts.filter(p => p.l < p.m); for (const x of texts) x.l += s; texts = texts.filter(x => x.l < 1.15);
-  shake = Math.max(0, shake - dt * .045); flash = Math.max(0, flash - dt / 260);
+  shake = Math.max(0, shake - dt * .045); dusk = Math.max(0, dusk - dt / 1300); flash = Math.max(0, flash - dt / 260);
 }
 
 /* ---------- Stage ---------- */
@@ -314,7 +314,7 @@ const DANCES = [
 function startFight(foe, mode, opt = {}) {
   const h = S.h; B = makeBattle(h, foe, mode === 'train' ? () => .3 : Math.random, opt); B.mode = mode; B.queue = opt.queue || []; B.stake = opt.stake || 0; B.step = 0; const t0 = Date.now(); B.mins = () => Math.max(1, Math.min(30, Math.round((Date.now() - t0) / 60000))); B.arena = mode === 'daily' ? ARENAS[day().i % 6].id : mode === 'pit' ? ARENAS[h.arena > 5 ? h.wins % 6 : h.arena].id : curArena(); B.before = h.level;
   act2 = B.s.map((s, i) => ({ pose: { ...POSES.idle }, name: 'idle', x: s.x + (i ? 5 : -5), mood: '', white: 0, tint: '', b: { hp: s.hp, ar: s.ar, st: s.st, mp: s.mp } }));
-  parts = []; texts = []; shots = []; arcs = []; freeze = 0; slowT = 0; tweens = []; stains = []; waves = []; gibs = []; cam = { x: 6, z: .7 }; scr = 'battle'; ui.dataset.s = 'battle'; shut();
+  parts = []; texts = []; shots = []; arcs = []; freeze = 0; slowT = 0; dusk = 0; tweens = []; stains = []; waves = []; gibs = []; cam = { x: 6, z: .7 }; scr = 'battle'; ui.dataset.s = 'battle'; shut();
   const sd = (s, i) => `<div class="side s${i}"><div class="nm"><b>${esc(s.f.name)}</b></div><div class="bar hp"><i id="hp${i}"></i><em id="hpt${i}"></em></div><div class="bar ar"><i id="ar${i}"></i><em id="art${i}"></em></div><div class="bar st"><i id="st${i}"></i></div>${Object.keys(s.f.spells).length ? `<div class="bar mp"><i id="mp${i}"></i></div>` : ''}<div class="fxs" id="fx${i}"></div></div>`;
   ui.innerHTML = `<div class="hud">${sd(B.s[0], 0)}${sd(B.s[1], 1)}</div><div class="mob"><span id="favt"></span><div class="bar"><i id="fav"></i></div>${bare('pause', 'Pause')}</div><div class="gap"></div><div class="acts wait" id="acts"></div>`;
   bars(); actions(); Sound.setFight(true); fightLoop(B);
@@ -357,14 +357,16 @@ const pick = () => new Promise(r => { pickRes = r; actions(true); });
 function choose(a) { if (!pickRes) return; const r = pickRes; pickRes = null; shut(); actions(false); r(a); }
 
 const sx = x => vw / 2 + (x - cam.x) * U * cam.z;
+function fightBox() { const g = gapBox(); if (!sheetEl.hidden && sheetEl.firstChild) { const top = sheetEl.firstChild.getBoundingClientRect().top - stage.getBoundingClientRect().top; if (top < g.y + g.h) g.h = Math.max(90, top - g.y); } return g; } // a sheet never hides the fighters
 function drawBattle() {
-  const g = gapBox(); if (!sheetEl.hidden && sheetEl.firstChild) { const top = sheetEl.firstChild.getBoundingClientRect().top - stage.getBoundingClientRect().top; if (top < g.y + g.h) g.h = Math.max(90, top - g.y); } // a sheet never hides the fighters
+  const g = fightBox();
   const gy = g.y + g.h - Math.max(26, g.h * .1), d = Math.abs(act2[1].x - act2[0].x), sc = B.s[1].f.look.scale || 1;
   const wide = B.wide ? 1 : 0, tz = clamp(vw / (d * U + 160 + wide * 190 + (sc - 1) * 120), .42, Math.min(1.5, (g.h + 22) / (226 * sc))), k = calm ? 1 : .07;
-  cam.x += ((act2[0].x + act2[1].x) / 2 + (B.wide || 0) * 1.3 - cam.x) * k; cam.z += (tz * (slowT > 0 ? 1.12 : 1) - cam.z) * k;
+  cam.x += ((act2[0].x + act2[1].x) / 2 + (B.wide || 0) * 1.3 - cam.x) * k; cam.z += (tz * (slowT > 0 ? 1.12 : 1) * (B.close || 1) - cam.z) * k;
   cx.save(); if (shake && !calm) cx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake);
   drawArena(cx, vw, vh, B.arena, calm ? 0 : T, { gy, z: cam.z, x: cam.x / 12, excite: B.favour / 100 });
   const tint = THEMES[B.arena].tint; cx.save(); cx.translate(sx(6), gy); cx.scale(cam.z, cam.z); for (const s of stains) { cx.globalAlpha = .55; cx.fillStyle = '#4a0c0a'; cx.beginPath(); cx.ellipse(s.x, 4 + s.y, s.r * clamp((T - s.t) / s.g, 0, 1), s.r * .24 * clamp((T - s.t) / s.g, 0, 1), 0, 0, 7); cx.fill(); } cx.globalAlpha = 1; cx.restore();
+  if (dusk > 0) { cx.fillStyle = `rgba(38,5,5,${Math.min(.8, dusk * .85)})`; cx.fillRect(0, 0, vw, vh); } // the arena goes dark behind a killing blow
   const order = B.over === 0 ? [1, 0] : [0, 1];
   for (const i of order) {
     const a = act2[i], f = B.s[i].f, x = sx(a.x + (a.dx || 0)), q = Math.sin(T / 520 + i * 2), walk = a.name === 'idle' && B.s[i].fx.guard ? POSES.block : calm ? a.pose : a.name === 'idle' ? { ...a.pose, aF: a.pose.aF + q * 3, w: a.pose.w + q * 3.5, f1: a.pose.f1 + q * 1.4, f2: a.pose.f2 - q * 1.6, b1: a.pose.b1 + q * 1.4, lean: a.pose.lean + q * .8, head: a.pose.head - q * 1.2 } : a.name === 'win' ? { ...a.pose, aU: a.pose.aU + Math.sin(T / 150) * 9, aF: a.pose.aF + Math.sin(T / 150) * 12, w: a.pose.w + Math.sin(T / 150) * 14, y: Math.abs(Math.sin(T / 300)) * 7, head: a.pose.head - 4 } : a.name === 'kneel' ? { ...a.pose, lean: a.pose.lean + Math.sin(T / 380) * 2.4, head: a.pose.head + Math.sin(T / 380 + .6) * 3 } : a.pose;
@@ -384,6 +386,7 @@ function drawBattle() {
   arcs = arcs.filter(q => T - q.t < q.ms); for (const q of arcs) { const u = (T - q.t) / q.ms; cx.save(); cx.translate(q.x, q.y); cx.scale(q.d, 1); cx.fillStyle = q.col || '#fbf3dc';
     if (q.kind === 'slash') { const r = q.big ? 104 : 84, a0 = -2.1 + u * 1.5, a1 = -1.3 + Math.min(1, u * 1.6) * 2.1; cx.globalAlpha = u < .45 ? 1 : 1 - (u - .45) / .55; cx.beginPath(); cx.arc(0, 0, r, a0, a1); cx.arc(-r * .2, r * .05, r * .84, a1, a0, true); cx.fill(); }
     else if (q.kind === 'stab') { cx.globalAlpha = 1 - u; const x0 = 10 + u * 46, l = q.big ? 128 : 100; cx.beginPath(); cx.moveTo(x0, -5); cx.lineTo(x0 + l, 0); cx.lineTo(x0, 5); cx.fill(); }
+    else if (q.kind === 'cut') { cx.rotate(q.ang); const l = q.len * Math.min(1, u * 5), wd = 8 * (1 - u); cx.beginPath(); cx.moveTo(-l, 0); cx.lineTo(0, -wd); cx.lineTo(l, 0); cx.lineTo(0, wd); cx.fill(); }
     else { cx.globalAlpha = 1 - u * u; for (let k = 0; k < 8; k++) { cx.save(); cx.rotate(k * .785 + q.t % 1); const l = (k % 2 ? 16 : 30) * (q.big ? 1.5 : 1); cx.fillRect(8 + u * l, -2.5, l * (1 - u * .6), 5); cx.restore(); } }
     cx.restore(); } cx.globalAlpha = 1;
   waves = waves.filter(w => T - w.t < 620); for (const w of waves) { const u = (T - w.t) / 620; cx.strokeStyle = '#efe6d2'; for (let q = 0; q < 4; q++) { const r = 20 + u * 330 - q * 34; if (r < 12) continue; cx.globalAlpha = .4 * (1 - u); cx.lineWidth = 7 - q; cx.beginPath(); cx.arc(w.x, w.y, r, (w.d < 0 ? Math.PI : 0) - .5, (w.d < 0 ? Math.PI : 0) + .5); cx.stroke(); } } cx.globalAlpha = 1;
@@ -480,38 +483,75 @@ async function play(ev) {
 /* Killing blows. The weapon decides which are possible, chance decides which one it is. */
 const DEATHS = { sword: ['head', 'arm', 'waist', 'run'], axe: ['head', 'arm', 'waist'], mace: ['crush', 'fling', 'head'], spear: ['run', 'fling', 'arm'], fist: ['fling'], fire: ['ash'], frost: ['ice'], bolt: ['zap'] };
 const gush = (x, y, ms, d = -Math.PI / 2, arc = .7) => tween(ms, t => { if (Math.random() < .8) puff(x(), y(), 3, ['#6b0f0c', '#8c1712', '#a82015'], { dir: d, arc, v: 300 * (1 - t * .7), g: 680, r: 3.4, m: .8 }); }, 'lin');
+const RED = ['#6b0f0c', '#8c1712', '#a82015'], DUST = ['#b89a70', '#8c7250'];
+/* a heart still beating: blood comes in pulses, each weaker than the last */
+async function spurt(x, y, n, d = -Math.PI / 2, arc = .6) { const b = B; for (let q = 0; q < n && B === b; q++) { await tween(120, () => puff(x(), y(), 4, RED, { dir: d, arc, v: 400 - q * 55, g: 720, r: 3.6, m: .9 }), 'lin'); await wait(190 + q * 45); } }
+const cutLine = (x, y, ang, len = 150, ms = 280) => arcs.push({ x, y, d: 1, t: T, ms, kind: 'cut', ang, len });
 function toss(i, kind, x, y, vx, vy, vr, rest, pose) { const q = { i, kind, x, y, r: 0, pose }; gibs.push(q); let hops = 0; return tween(1500, t => { const s = 1500 / 90 / 1000; if (q.done) return; vy += 1500 * s; q.x += vx * s; q.y += vy * s; q.r += vr * s; if (q.y > -rest && vy > 0) { q.y = -rest; SFX.step(i); puff(q.x, 0, 5, ['#b89a70', '#6b0f0c'], { v: 110, g: -10, r: 5, m: .5 }); stains.push({ x: q.x, y: 4, r: 24, t: T, g: 900 }); vy *= -.32; vx *= .45; vr *= .4; if (++hops > 2) q.done = 1; } }, 'lin'); }
 async function slay(v, cls, down) {
-  if (!calm) slowT = 560;
+  if (!calm) { slowT = 620; dusk = 1; freeze = 140; }
   const a = act2[v], dir = v ? 1 : -1, k = B.s[v].f.look.scale || 1, set = SPELLS[cls] ? DEATHS[cls] : down ? (cls === 'mace' ? ['crush'] : cls === 'spear' ? ['run'] : ['head', 'head', 'run']) : DEATHS[cls] || DEATHS.fist, how = B.last = rnd(set), top = down ? 118 : 172, X = () => wx(v), at = n => () => -n * k;
+  const step = (dx, ms) => { const x0 = a.x, x1 = clamp(x0 + dir * dx, -.6, 12.6); return tween(ms, t => { a.x = x0 + (x1 - x0) * t; }, 'out'); }, thud = () => { shake = 9; SFX.step(v); puff(X(), 0, 8, DUST, { v: 120, g: -10, r: 6, m: .5 }); };
   a.mood = 'ko'; B.wide = dir; shake = 18; if (!calm) flash = .35; if (!SPELLS[cls] && how !== 'run' && how !== 'fling') Sound.play('chop', { v: 1.1, pan: side(v) });
   if (how === 'ash') { // they burn standing, and what is left falls as ash
     a.ice = a.net = false; const fl = () => puff(X() + (Math.random() - .5) * 60 * k, -Math.random() * top * k, 4, ['#ff7a2e', '#ffce6b', '#d8653c', '#6f1912'], { g: -420, v: 70, r: 10, m: .7 }), A = pz(-20, -26, 150, 190, 60, 165, 205, 40, -10, -26, -40), Z = pz(18, 20, 60, 120, 60, 80, 130, 20, 0, -30, -50);
-    SFX.fire(v); SFX.die(v); cheer(.8); const go = tween(1700, t => { a.over = ['#1a1210', Math.min(.93, t * 1.1)]; fl(); if (t > .2) fl(); }, 'lin'); if (!down) for (const [q, ms] of [[A, 260], [Z, 300], [A, 260], [Z, 300]]) await pose(v, q, ms, 'io'); await pose(v, 'kneel', 420, 'in'); await go; SFX.fire(v);
+    SFX.fire(v); SFX.die(v); cheer(.8); const go = tween(1700, t => { a.over = t < .28 ? ['#d8653c', t * 1.7] : ['#1a1210', Math.min(.93, .32 + (t - .28) * 1.05)]; fl(); if (t > .2) fl(); }, 'lin'); if (!down) for (const [q, ms] of [[A, 260], [Z, 300], [A, 260], [Z, 300]]) await pose(v, q, ms, 'io'); await pose(v, 'kneel', 420, 'in'); await go; SFX.fire(v);
     await tween(1100, t => { a.gone = t; if (Math.random() < .8) puff(X() + (Math.random() - .5) * 50 * k, -90 * k * (1 - t), 3, ['#39434d', '#5c4233', '#15100f', '#d8653c'], { g: -60, v: 80, r: 6, m: 1.1 }); }, 'lin'); a.gone = 2;
-    await toss(v, 'skull', X(), -50 * k, dir * 40, -120, dir * 3, 8, null); stains.push({ x: X(), y: 4, r: 70, t: T, g: 700 }); await wait(250); return;
+    await toss(v, 'skull', X(), -50 * k, dir * 40, -120, dir * 3, 8, null); stains.push({ x: X(), y: 4, r: 70, t: T, g: 700 }); await tween(700, () => { if (Math.random() < .6) puff(X() + (Math.random() - .5) * 70 * k, -4, 1, ['#ff8a3a', '#ffc45e', '#b8402a'], { g: -200, v: 40, r: 4, m: 1.3 }); }, 'lin'); return;
   } else if (how === 'ice') { // frozen through, one breath of silence, then pieces
-    a.ice = a.net = false; SFX.ice(); a.name = ''; await tween(620, t => { a.over = ['#8cbccb', t * .86]; if (Math.random() < .6) puff(X() + (Math.random() - .5) * 70 * k, -Math.random() * top * k, 2, ['#c9f4ff', '#fff'], { g: 40, v: 40, r: 5, m: .6 }); }, 'lin'); await wait(620); SFX.blunt(v); SFX.ice(); Sound.play('clang', { v: .9, r: 1.5 }); shake = 26; if (!calm) flash = .5; a.gone = 2;
+    a.ice = a.net = false; SFX.ice(); a.name = ''; await tween(620, t => { a.over = ['#8cbccb', t * .86]; if (Math.random() < .6) puff(X() + (Math.random() - .5) * 70 * k, -Math.random() * top * k, 2, ['#c9f4ff', '#fff'], { g: 40, v: 40, r: 5, m: .6 }); }, 'lin'); await wait(360); for (const [h, g] of [[.62, .9], [.34, -.7]]) { cutLine(X(), -top * k * h, g, 70 * k, 520); Sound.play('clang', { v: .35, r: 2.2 }); shake = 4; await wait(250); } await wait(140); SFX.blunt(v); SFX.ice(); Sound.play('clang', { v: .9, r: 1.5 }); shake = 26; if (!calm) flash = .5; a.gone = 2;
     for (let q = 0; q < 9; q++) puff(X() + (Math.random() - .5) * 30 * k, -(q + .5) / 9 * top * k, 12, ['#cfd9d9', '#8cbccb', '#4584a6', '#a5d2bd', '#8c1712'], { v: 430, g: 900, r: 9, m: 1.5 }); cheer(.8); bleed(v, 7); await wait(1500); return;
   } else if (how === 'zap') { // the sky takes them
     SFX.die(v); cheer(.8); for (let q = 0; q < 3; q++) { a.over = ['#fbf3dc', .9]; pose(v, pz(-26 + q * 14, -26, 100 + q * 20, 140, 60, 120, 150, 40, -6, -26, -40), 80); await strikeSky(v); a.over = ['#0b0809', .92]; await wait(130); }
     a.over = ['#15100f', .84]; for (let q = 0; q < 8; q++) puff(X(), -q * 20 * k, 3, ['#ffe9b8', '#edc766', '#55626d'], { v: 240, g: 200, r: 5, m: .8 }); await pose(v, 'kneel', 460, 'in'); await wait(280); await pose(v, 'ko', 380, 'in'); shake = 12; SFX.fall(v); await tween(1100, () => { if (Math.random() < .5) puff(X() + dir * (Math.random() * 120), -14, 2, ['#55626d', '#39434d'], { g: -160, v: 30, r: 8, m: 1.2 }); }, 'lin'); return;
   } else if (how === 'head' || how === 'crush') {
-    a.cut = 'head'; if (how === 'head') toss(v, 'head', X() - dir * 4, -top * k, dir * (120 + Math.random() * 130), -560, dir * (7 + Math.random() * 5), 16 * k); else { SFX.blunt(v); puff(X(), -top * k, 46, ['#8c1712', '#6b0f0c', '#d8caa6', '#4a0a08'], { v: 420, g: 760, r: 5, m: 1 }); }
-    gush(X, at(top - 22), 1500); pose(v, 'hurt', 90); cheer(.8); await wait(520); await pose(v, 'kneel', 420, 'in'); await wait(260);
+    a.cut = 'head'; cheer(.8);
+    if (how === 'head') { // the body does not know yet: it stands, takes one step back, and only then goes down
+      cutLine(X(), -(top - 16) * k, -dir * .2, 120 * k); toss(v, 'head', X() - dir * 4, -top * k, dir * (150 + Math.random() * 120), -650, dir * (8 + Math.random() * 5), 16 * k); spurt(X, at(top - 22), 5);
+      if (!down) { await pose(v, pz(-8, 0, -8, 8, 78, 6, 30, 12, 2, -8, -16), 220, 'io'); await wait(420); await Promise.all([step(.34, 380), pose(v, pz(-15, 0, 12, 30, 90, 22, 52, 30, 10, -22, -32), 380, 'io')]); SFX.step(v); await wait(220); await pose(v, 'kneel', 380, 'in'); thud(); await wait(430); } else await wait(700);
+    } else { // hammered straight down into the sand
+      SFX.blunt(v); shake = 28; puff(X(), -top * k, 60, ['#8c1712', '#6b0f0c', '#d8caa6', '#4a0a08'], { v: 460, g: 760, r: 5, m: 1 }); puff(X(), -top * k, 10, ['#eedcb4', '#d6b98a'], { v: 520, g: 900, r: 4, m: 1.3 });
+      if (!down) await pose(v, 'kneel', 120, 'in'); puff(X(), 0, 18, DUST, { v: 240, g: -10, r: 8, m: .6 }); for (const d of [0, Math.PI]) puff(X(), -2, 10, DUST, { dir: d, arc: .4, v: 380, g: 40, r: 7, m: .5 }); gush(X, at(98), 900); await wait(820);
+    }
   } else if (how === 'arm') {
-    a.cut = 'arm'; toss(v, 'armonly', X(), -138 * k, dir * 150, -470, dir * 9, 8, { ...POSES.stand, aU: 84, aF: 96, w: 60 }); gush(X, at(136), 1500, v ? -2.4 : -.7, .5); cheer(.8); await pose(v, pz(-26, -26, 0, 0, 0, 40, 120, 38, 0, -10, -40), 130); SFX.die(v); await wait(560); await pose(v, 'kneel', 420, 'in'); await wait(420);
+    a.cut = 'arm'; toss(v, 'armonly', X(), -138 * k, dir * 150, -470, dir * 9, 8, { ...POSES.stand, aU: 84, aF: 96, w: 60 }); cutLine(X(), -140 * k, dir * .95, 100 * k); cheer(.8); await pose(v, pz(-26, -26, 0, 0, 0, 40, 120, 38, 0, -10, -40), 130); SFX.die(v); spurt(X, at(136), 6, v ? -2.4 : -.7, .5);
+    if (!down) { await wait(260); for (let q = 0; q < 2; q++) { await Promise.all([step(.3, 310), pose(v, pz(-20 + q * 14, -8 + q * 26, 0, 0, 0, 72, 128, 30 - q * 12, 6, -14 - q * 10, -32), 310, 'io')]); SFX.step(v); stains.push({ x: X(), y: 4, r: 28, t: T, g: 500 }); } await wait(240); } else await wait(520);
+    await pose(v, 'kneel', 420, 'in'); thud(); await wait(420);
   } else if (how === 'waist') {
-    const h = 92 * k, q = { i: v, kind: 'upper', x: X(), y: -h, r: 0, pose: { ...a.pose, rot: 0, aU: 130, aF: 150, bU: 60, bF: 90 } }; a.cut = 'lower'; gibs.push(q); cheer(.8); SFX.die(v); gush(X, at(92), 1100); const x0 = q.x; await tween(620, t => { q.x = x0 + dir * 78 * t; q.y = -h - Math.sin(t * Math.PI) * 30 + (h - 14 * k) * t * t; q.r = dir * 1.5 * t; }, 'lin'); shake = 10; SFX.fall(v); stains.push({ x: q.x, y: 4, r: 60, t: T, g: 1800 }); await wait(240); await pose(v, 'kneel', 380, 'in');
+    const h = 92 * k, q = { i: v, kind: 'upper', x: X(), y: -h, r: 0, pose: { ...a.pose, rot: 0, aU: 130, aF: 150, bU: 60, bF: 90 } }; cutLine(X(), -92 * k, -dir * .12, 170 * k, 420); pose(v, 'hurt', 90); if (!calm) { puff(X(), -92 * k, 6, RED, { v: 90, g: 300, r: 3, m: .5 }); await wait(380); } a.cut = 'lower'; q.pose = { ...a.pose, rot: 0, aU: 130, aF: 150, bU: 60, bF: 90 }; gibs.push(q); cheer(.8); SFX.die(v); gush(X, at(92), 1300); const x0 = q.x; await tween(760, t => { t = t * t * (1.6 - .6 * t); q.x = x0 + dir * 78 * t; q.y = -h - Math.sin(t * Math.PI) * 30 + (h - 14 * k) * t * t; q.r = dir * 1.5 * t; }, 'lin'); shake = 10; SFX.fall(v); stains.push({ x: q.x, y: 4, r: 60, t: T, g: 1800 }); puff(q.x, 0, 10, DUST, { v: 140, g: -10, r: 7, m: .5 }); await wait(420); await pose(v, 'kneel', 380, 'in'); thud(); await wait(200);
   } else if (how === 'run') {
-    const o = 1 - v; Sound.play('flesh', { v: 1.1 }); pose(o, 'thrust', 80); pose(v, pz(20, 30, 40, 70, 60, 50, 90, 30, 0, -8, -30), 160); gush(() => X() + dir * 14, at(down ? 74 : 122), 700, v ? 0 : Math.PI, .4); cheer(.6); await wait(850); SFX.die(v); Sound.play('chop', { v: .7 }); gush(() => X() - dir * 12, at(down ? 74 : 122), 700, v ? Math.PI : 0, .6); await pose(o, 'draw', 200); await wait(240);
-  } else { SFX.blunt(v); SFX.die(v); cheer(.8); const x0 = a.x, x1 = clamp(x0 + dir * 1.9, -.6, 12.6), p0 = { ...a.pose }; a.name = ''; await tween(620, t => { a.x = x0 + (x1 - x0) * t; a.pose = lerpPose(p0, POSES.ko, Math.min(1, t * 1.2)); a.pose.y = POSES.ko.y * t + Math.sin(t * Math.PI) * 90; }, 'lin'); }
+    const o = 1 - v; Sound.play('flesh', { v: 1.1 }); pose(o, 'thrust', 80); pose(v, pz(20, 30, 40, 70, 60, 50, 90, 30, 0, -8, -30), 160); gush(() => X() + dir * 14, at(down ? 74 : 122), 700, v ? 0 : Math.PI, .4); cheer(.6); const ao = act2[o], ox = ao.x;
+    if (!down) { await Promise.all([step(.5, 430), tween(430, t => { ao.x = ox + dir * .5 * t; }, 'out')]); thud(); await wait(430); shake = 13; Sound.play('flesh', { v: .8 }); puff(X() + dir * 14, -122 * k, 10, RED, { dir: v ? 0 : Math.PI, arc: .5, v: 260, g: 620, r: 3.4, m: .7 }); await wait(330); } else await wait(850);
+    SFX.die(v); Sound.play('chop', { v: .7 }); gush(() => X() - dir * 12, at(down ? 74 : 122), 800, v ? Math.PI : 0, .6); const bx = ao.x; await Promise.all([pose(o, 'draw', 220), tween(260, t => { ao.x = bx + (ox - bx) * t; }, 'out')]);
+    if (!down) { await pose(v, pz(-12, 18, 20, 44, 70, 30, 62, 24, 4, -10, -30), 320, 'io'); await wait(260); await pose(v, 'kneel', 380, 'in'); thud(); await wait(320); } else await wait(240);
+  } else { SFX.blunt(v); SFX.die(v); cheer(.8); const x0 = a.x, x1 = clamp(x0 + dir * 2.3, -.6, 12.6), x2 = clamp(x1 + dir * .7, -.6, 12.6), p0 = { ...a.pose }; a.name = ''; puff(X(), -HH(v) * .5, 14, RED, { dir: v ? 0 : Math.PI, arc: 1, v: 300, g: 600, r: 3.4, m: .7 });
+    await tween(700, t => { a.x = x0 + (x1 - x0) * t; a.pose = lerpPose(p0, POSES.ko, Math.min(1, t * 1.2)); a.pose.y = POSES.ko.y * t + Math.sin(t * Math.PI) * 115; a.pose.rot = POSES.ko.rot * t - 360 * t; }, 'lin');
+    shake = 18; SFX.fall(v); puff(X() + dir * 40, 0, 16, DUST, { v: 200, g: -10, r: 8, m: .6 }); bleed(v, 4);
+    await tween(330, t => { a.x = x1 + (x2 - x1) * t; a.pose = { ...POSES.ko, y: POSES.ko.y + Math.sin(t * Math.PI) * 26 }; if (Math.random() < .6) puff(X() + dir * 30, 0, 1, DUST, { v: 60, g: -20, r: 6, m: .5 }); }, 'out'); a.pose = { ...POSES.ko }; }
   if (how !== 'fling') await pose(v, 'ko', 380, 'in'); shake = 12; if (how !== 'waist') SFX.fall(v); puff(X() + dir * 60, 0, 18, ['#b89a70', '#8c7250'], { v: 170, g: -10, r: 8, m: .8 }); stains.push({ x: X() + dir * (how === 'head' || how === 'crush' ? 130 : 60), y: 4, r: 86, t: T, g: 2600 }); await wait(300);
+}
+/* Walk up to the one on their knees. Never backs away. */
+async function approach(i, gap = 1.6) { const a = act2[i], o = act2[1 - i], d = Math.sign(o.x - a.x) || 1, x0 = a.x, x1 = o.x - d * gap; if ((x1 - x0) * d < .15) return; const n = Math.max(1, Math.round(Math.abs(x1 - x0) / .9)); let k = 0; a.name = ''; await tween(300 + Math.abs(x1 - x0) * 260, t => { a.x = x0 + (x1 - x0) * t; a.pose = lerpPose(POSES.walk1, POSES.walk2, .5 - .5 * Math.cos(t * n * Math.PI)); if (Math.floor(t * n) > k) { k++; SFX.step(i); puff(wx(i), 0, 3, '#fff1cf', { v: 50, g: -20, r: 5, m: .4 }); } }, 'lin'); }
+/* While a life is being weighed the stands shout for it or against it, in about the proportion they feel. */
+const CALLS = { k: ['Kill!', 'Blood!', 'Finish it!'], m: ['Mercy!', 'Spare!', 'Let them live!'] };
+async function clamour(b, p, on) { while (B === b && on()) { const m = Math.random() < p, g = fightBox(), gy = g.y + g.h - Math.max(26, g.h * .1), X = 50 + Math.random() * (vw - 100), Y = g.y + 70 + Math.random() * g.h * .4; floatText((X - sx(6)) / cam.z, (Y - gy) / cam.z, rnd(CALLS[m ? 'm' : 'k']), m ? '#c3d69a' : '#e2553f', 24); if (Math.random() < .3) cheer(.12); await wait(190 + Math.random() * 240); } }
+/* Mercy: the weapon comes down, a hand goes out, and the beaten one is pulled to their feet. */
+async function spare(w, b) {
+  const l = 1 - w, a = act2[w], q = act2[l]; a.mood = ''; await approach(w, 1.35); if (B !== b) return;
+  await pose(w, 'stand', 380, 'io'); await wait(180); await pose(w, { ...POSES.cast, lean: 20, head: 6 }, 320, 'io'); if (B !== b) return; await wait(220);
+  q.mood = ''; Sound.play('grunt', { v: .4, pan: side(l) }); await Promise.all([pose(l, { ...POSES.stand, lean: 17, head: 16, bU: 70, bF: 96 }, 640, 'io'), pose(w, { ...POSES.cast, lean: 0, head: 0 }, 640, 'io')]); if (B !== b) return;
+  cheer(.5); floatText(wx(l), -HH(l) - 10, 'Spared', '#c3d69a', 30); puff((wx(0) + wx(1)) / 2, -400, 44, ['#fbf3dc', '#e0a3c4', '#edc766', '#c06f9e'], { v: 320, g: 170, r: 5, m: 2 });
+  await Promise.all([pose(w, 'stand', 340, 'io'), pose(l, { ...POSES.stand, lean: 12, head: 22 }, 340, 'io')]); await wait(520);
 }
 /* The last blow on someone already down: with the spell that felled them, or with the weapon in hand. */
 async function execute(i, spell) {
   const o = 1 - i;
-  if (!spell) { await pose(i, 'windupBig', i ? 520 : 260, 'io'); if (i) await wait(260); SFX.swing(i, 1); await pose(i, 'slash', 100, 'in'); impact(o, { hp: 0, ar: 0 }, true); bleed(o, 10); return slay(o, B.s[i].d.cls, 1); }
+  if (!spell) { // they walk up, the head goes down, the weapon hangs in the air for a breath
+    const b = B, cls = b.s[i].d.cls, stab = cls === 'spear', dir = i ? -1 : 1; await approach(i, stab ? 1.9 : 1.45); if (B !== b) return;
+    b.close = 1.12; act2[i].mood = 'mad'; pose(o, { ...POSES.kneel, lean: 33, head: 36 }, 520, 'io');
+    await pose(i, stab ? 'draw' : 'windup', 320, 'io'); if (!stab) await pose(i, 'windupBig', i ? 640 : 440, 'io'); Sound.play('drumLow', { v: 1, wet: .6 }); await wait(i ? 460 : 260); if (B !== b) return;
+    SFX.swing(i, 1); arcs.push({ x: wx(i) + dir * 22, y: -HH(i) * .6, d: dir, t: T, ms: 210, kind: stab ? 'stab' : 'slash', big: 1 }); await pose(i, stab ? 'thrust' : 'slash', 90, 'in'); b.close = 1; impact(o, { hp: 0, ar: 0 }, true); bleed(o, 10); return slay(o, cls, 1);
+  }
   await pose(i, spell === 'bolt' ? 'chant' : 'cast', 320, 'io'); if (spell !== 'bolt') { SFX[spell === 'fire' ? 'fire' : 'ice'](i); await shot(i, SPELLS[spell].col, 17, spell === 'fire' ? ['#ff7a2e', '#ffce6b'] : ['#8fe6ff', '#fff']); } return slay(o, spell, 1);
 }
 async function fall(i) { SFX.die(i); await pose(i, 'ko', 520, 'in'); shake = 12; SFX.fall(i); puff(wx(i) + (i ? 60 : -60), 0, 20, ['#b89a70', '#8c7250'], { v: 170, g: -10, r: 8, m: .8 }); stains.push({ x: wx(i) + (i ? 70 : -70), y: 4, r: 74, t: T, g: 2600 }); }
@@ -550,7 +590,7 @@ async function drill(b) { // training: the same rules and the same animations, w
   const q = (i, n, t) => `<div class="item tip">${ic(i, 24)}<div><b>${n}</b><small>${t}</small></div></div>`;
   sheet(`<h2>You are ready to be thrown in</h2><div class="list">${q('axe', 'Pit fights', 'Find these at the barracks. Easy coins and experience, any time you need to grow stronger.')}${q('strike', 'Arena clashes', 'Nine in every arena, the last against its champion. Each champion breaks a link of your collar, and champions rarely show mercy.')}${q('market', 'Market', 'Coins buy weapons, armour, spells and potions.')}${q('skull', 'Losing', 'The winner decides whether you live, and mercy is rarer in the arena than in the pit. If they kill you, that captive is gone for good.')}</div>${btn('leave', 'To the barracks', 'lime big', 0, 'home')}`, 1);
 }
-function victory(b) { const e = b.s[1].f; sheet(`<h2>${esc(e.name)} is on their knees</h2><p class="dimmer">The arena goes quiet. They are waiting for your answer. The mercy you show is remembered when you fall.</p><div class="two">${btn('end', 'Spare<small>25% more experience</small>', 'dark tall', 0, 'mercy')}${btn('end', 'Kill<small>25% more coins</small>', 'lime tall', 0, 'finish')}</div>`, 1); }
+function victory(b) { const e = b.s[1].f; clamour(b, .4, () => !b.paid); sheet(`<h2>${esc(e.name)} is on their knees</h2><p class="dimmer">The arena goes quiet. They are waiting for your answer. The mercy you show is remembered when you fall.</p><div class="two">${btn('end', 'Spare<small>25% more experience</small>', 'dark tall', 0, 'mercy')}${btn('end', 'Kill<small>25% more coins</small>', 'lime tall', 0, 'finish')}</div>`, 1); }
 async function finish(how) {
   const b = B, h = S.h, e = b.s[1].f; if (!b || b.paid) return; b.paid = 1; shut();
   const pitf = b.mode === 'pit', lad = b.mode === 'ladder', W = SHOWS[b.rule], m = (pitf ? .5 : W ? W.c : 1) * (e.boss ? 1.6 : 1);
@@ -560,7 +600,7 @@ async function finish(how) {
   const news = afterFight(h, b.mode); if (how === 'mercy' && !ally) remember(h, e);
   if (lad) { if (h.arena > 5) { h.souls += souls; h.endless++; h.best = Math.max(h.best, h.endless); } else if (++h.rung >= ARENA_FIGHTS) { const d = ARENAS[h.arena].boss.drop; if (!h.owned.includes(d)) { h.owned.push(d); drop = ITEMS[d]; } h.rung = 0; h.arena++; opened = ARENAS[h.arena]; if (h.arena > 5) crowned = h.won = true; } } else if (pitf) pit = null;
   save();
-  if (how === 'finish') { act2[0].name = ''; await execute(0, b.mag); if (B !== b) return; pose(0, 'win', 260); } else if (how === 'mercy') { act2[1].mood = ''; await pose(1, 'stand', 700); cheer(.3); }
+  if (how === 'finish') { act2[0].name = ''; await execute(0, b.mag); if (B !== b) return; pose(0, 'win', 260); } else if (how === 'mercy') await spare(0, b);
   if (B !== b) return; await wait(300); SFX.coin(); if (ups) SFX.up();
   sheet(`<h2>${crowned ? 'The Emperor is beaten' : how === 'blood' ? 'You drew first blood' : how === 'terror' ? 'They died of fear' : how === 'finish' || how === 'slain' ? { head: 'Beheaded', crush: 'Skull crushed', arm: 'Cut down', waist: 'Cut in two', run: 'Run through', fling: 'Broken', ash: 'Burned to ash', ice: 'Shattered', zap: 'Struck by lightning' }[b.last] : 'You let them live'}</h2>${boss && !crowned ? `<p>${BOSS_BEATEN[at]}</p>` : ''}${opened || crowned ? collar(h) : ''}${crowned ? '<p>The last link is broken.</p>' : ''}
     <dl class="sum loot"><div><dt>Coins</dt><dd class="gold">${num(c)}</dd></div><div><dt>Experience</dt><dd>${num(x)}</dd></div>${b.stake ? `<div><dt>Wager</dt><dd class="gold">+${num(b.stake)}</dd></div>` : ''}${souls ? `<div><dt>Souls</dt><dd class="soul">${souls}</dd></div>` : ''}</dl>
@@ -577,10 +617,10 @@ async function judge(b, fled) {
   save(); if (b.limit) { Sound.setFight(false); SFX.lose(); await wait(500); if (B === b) defeat({ e, c, x, ups, fell, fled, news }); return; }
   const say2 = s => { const el = $('#acts'); if (el) el.innerHTML = s; }, name = esc(e.name); $('#acts').className = 'acts verdict';
   say2(`<div class="two judge">${ic('spare', 24)}${ic('skull', 24)}</div><p>${name} ${rnd(VERDICT.ask)}</p>`); act2[1].mood = 'mad'; act2[0].mood = 'hurt'; if (act2[0].name !== 'kneel') await pose(0, 'kneel', 420);
-  const x0 = act2[1].x, x1 = Math.min(x0, act2[0].x + 1.7), n = Math.max(1, Math.round((x0 - x1) / .9)); if (x0 - x1 > .1) { let k = 0; await tween(300 + (x0 - x1) * 260, t => { act2[1].x = x0 + (x1 - x0) * t; act2[1].pose = lerpPose(POSES.walk1, POSES.walk2, .5 - .5 * Math.cos(t * n * Math.PI)); if (Math.floor(t * n) > k) { k++; SFX.step(1); } }, 'lin'); }
-  if (B !== b) return; await pose(1, 'stand', 260); Sound.setFight(false); if (voice) { say2(`<div class="two judge">${ic('spare', 24)}${ic('skull', 24)}</div><p>${esc(voice.n)}, whom you once spared, shouts from the stands: “This one let me live!”</p>`); cheer(.5); await wait(2600); if (B !== b) return; } for (let i = 0; i < 3; i++) { Sound.play('drumLow', { v: .9, wet: .6 }); await wait(i < 2 ? 700 : 900); if (B !== b) return; }
+  await approach(1, 1.7);
+  if (B !== b) return; await pose(1, 'stand', 260); Sound.setFight(false); let calling = 1; b.close = 1.08; clamour(b, clamp(p, .15, .85), () => calling); if (voice) { say2(`<div class="two judge">${ic('spare', 24)}${ic('skull', 24)}</div><p>${esc(voice.n)}, whom you once spared, shouts from the stands: “This one let me live!”</p>`); cheer(.5); await wait(2600); if (B !== b) return; } for (let i = 0; i < 3; i++) { Sound.play('drumLow', { v: .9, wet: .6 }); shake = 4 + i * 2; pose(1, { ...POSES.stand, lean: -4 - i * 3, head: -8 - i * 7, aU: 20 + i * 52, aF: 40 + i * 58, w: 100 + i * 40 }, 420, 'io'); await wait(i < 2 ? 700 : 900); if (B !== b) return; } calling = 0; b.close = 1; // the weapon climbs with every drum
   b.bubble = { i: 1, s: rnd(live ? VERDICT.spare : VERDICT.kill) }; say2(`<div class="two judge ${live ? 'l' : 'k'}">${ic('spare', 24)}${ic('skull', 24)}</div><p>${live ? `${name} lets you live.` : `${name} takes your life.`}</p>`);
-  if (live) { cheer(.4); await wait(1500); if (B !== b) return; b.bubble = null; pose(1, 'idle', 300); return defeat({ e, c, x, ups, fell, fled, news, stake: b.stake }); }
+  if (live) { cheer(.4); await wait(1100); if (B !== b) return; b.bubble = null; await spare(1, b); if (B !== b) return; return defeat({ e, c, x, ups, fell, fled, news, stake: b.stake }); }
   await wait(1200); b.bubble = null; await execute(1, e.arch === 'mage' ? ['bolt', 'frost', 'fire'].find(k => e.spells[k]) : null); act2[0].mood = 'ko'; pose(1, 'win', 400); SFX.lose(); await wait(1700); if (B !== b) return; B = null; tweens = []; go('grave');
 }
 function defeat({ c, x, ups, fell, fled, news = [], stake = 0 }) {
