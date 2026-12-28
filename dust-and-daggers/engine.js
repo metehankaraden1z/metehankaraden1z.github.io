@@ -120,9 +120,11 @@ const ARCH = {
 };
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const xpNeed = l => Math.round((50 + 32 * l) * (l <= 30 ? 1.8 : 1)); // the story is long, so its levels are too
+/* A new captive grows quickly. From level 5 the story slows down, and it is at its slowest from level 14 to the Emperor. */
+const slow = l => l > 30 ? 0 : clamp((l - 4) / 10, 0, 1);
+const xpNeed = l => Math.round((50 + 32 * l) * (1 + .95 * slow(l)));
 const xpGain = l => 45 + 26 * l;
-const coinGain = l => Math.round((45 + 30 * l + 1.3 * l * l) * (l <= 30 ? .62 : 1));
+const coinGain = l => Math.round((45 + 30 * l + 1.3 * l * l) * (1 - .42 * slow(l)));
 const tierFor = l => MATS.reduce((r, m, i) => l >= m.lv ? i : r, 0);
 const priceFor = (h, c) => Math.round(c * (1 - Math.min(.25, h.stats.cha * .01)));
 
@@ -162,7 +164,7 @@ function makeFoe(level, o = {}, rng = Math.random) {
   };
 }
 const seeded = s => () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648;
-const ARENA_POW = [1, 1.16, 1.3, 1.27, 1.4, 1.46], BOSS_POW = [1, 1.02, 1.18, 1.02, 1.25, 1.42];
+const ARENA_POW = [1, 1.12, 1.3, 1.27, 1.4, 1.46], BOSS_POW = [1, 1.02, 1.18, 1.02, 1.25, 1.42];
 function underFoe(floor) { // floor counts from 0; every fifth is a boss from the campaign, back as a shade
   const rng = seeded((floor + 3) * 15485863 % 2147483647); rng(); rng();
   const boss = floor % 5 === 4, lap = Math.floor(floor / 30), level = 31 + floor, nth = Math.floor(floor / 5), pick = a => a[Math.floor(rng() * a.length)];
@@ -176,10 +178,10 @@ function underFoe(floor) { // floor counts from 0; every fifth is a boss from th
   return f;
 }
 const soulGain = floor => (3 + Math.floor(floor / 4)) * (floor % 5 === 4 ? 3 : 1);
-const ladderLevel = (a, i) => 1 + Math.round((a * ARENA_FIGHTS + i) * 29 / (STORY - 1));
+const ladderLevel = (a, i) => 1 + Math.floor((a * ARENA_FIGHTS + i) * 29 / (STORY - 1));
 function ladderFoe(a, i) { // the same rung always gives the same opponent
   const rng = seeded((a + 1) * 7919 + i * 104729), A = ARENAS[a];
-  const f = i === ARENA_FIGHTS - 1 ? makeFoe(ladderLevel(a, i), A.boss, rng) : makeFoe(ladderLevel(a, i), { n: A.foes[i], hard: 1 }, rng);
+  const f = i === ARENA_FIGHTS - 1 ? makeFoe(ladderLevel(a, i), A.boss, rng) : makeFoe(ladderLevel(a, i), { n: A.foes[i], hard: a > 0 }, rng);
   f.pow = (f.boss ? BOSS_POW : ARENA_POW)[a]; return f;
 }
 
@@ -436,8 +438,8 @@ function playout(b, max = 300) { let n = 0; while (b.over === null && n++ < max)
 const MERCY = { pit: [.93, .85, .75], arena: [.84, .75, .64], boss: [.52, .44, .36] };
 function mercy(h, f, { pit = 0, favour = 30, yielded = 0, lad = 0 } = {}) {
   const r = h.rec || {}, sp = r.spare || 0, ki = r.kill || 0;
-  const story = lad && h.arena < 6;
-  return clamp(MERCY[story ? f.boss ? 'boss' : 'arena' : 'pit'][f.temper || 0] + favour * .0008 + Math.min(.06, h.stats.cha * .0015) + .07 * (sp - ki) / (sp + ki + 5) + (pit ? .08 : 0) + (yielded ? .06 : 0) + (h.arena ? 0 : .09), story ? .2 : .4, .985);
+  const story = lad && h.arena < 6, first = story && !h.arena; // the first arena forgives more
+  return clamp(MERCY[story && !first ? f.boss ? 'boss' : 'arena' : 'pit'][f.temper || 0] - (first && f.boss ? .15 : 0) + favour * .0008 + Math.min(.06, h.stats.cha * .0015) + .07 * (sp - ki) / (sp + ki + 5) + (pit ? .08 : 0) + (yielded ? .06 : 0) + (h.arena ? 0 : .05), story ? .2 : .4, .985);
 }
 /* Is this fight winnable as things stand? Play it out quietly and count, then name what is holding you back. */
 function odds(h, f, rule = '', n = 60) {

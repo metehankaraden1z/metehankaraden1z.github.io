@@ -38,6 +38,7 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(kept())); } cat
 function load(hot) {
   let d = null; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* unreadable save */ }
   d = d || (hot && hot.S); if (d) S = { h: cleanHero(d.h), snd: d.snd ? 1 : 0, fast: d.fast ? 1 : 0, will: d.will ? 1 : 0, daily: cleanDay(d.daily), dead: (Array.isArray(d.dead) ? d.dead : []).slice(0, 20).map(q => { const h = cleanHero(q); return h && { ...h, by: String(q.by || 'the arena').slice(0, 40), at: String(q.at || '').slice(0, 40) }; }).filter(Boolean) };
+  if (S.h) addXp(S.h, 0); // levels may cost less than when this was saved
 }
 
 /* ---------- Sound: moments to recordings ---------- */
