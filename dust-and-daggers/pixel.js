@@ -15,10 +15,13 @@ function crush(c, w, h, dither = 0) {
   for (let y = 0, i = 0, j = 0; y < h; y++) for (let x = 0; x < w; x++, i++, j += 4) { const o = dither ? (BAYER[(y & 3) * 4 + (x & 3)] - 7.5) * dither : 0, q = v => { v += o; return v < 0 ? 0 : v > 255 ? 31 : v >> 3; }; u[i] = LUT[q(d[j]) << 10 | q(d[j + 1]) << 5 | q(d[j + 2])]; }
   c.putImageData(im, 0, 0);
 }
-/* cut-out sprite: hard edge, palette colours, one dark pixel all the way round */
-function cutout(c, w, h, edge = 1) {
+/* every palette colour knows the colour one step into the light and one step into the shade */
+const TONE = (() => { const m = new Map(); for (const p of PALETTE) { const f = (k, a) => { const q = v => Math.max(0, Math.min(255, v * k + a)) >> 3; return LUT[q(p[0]) << 10 | q(p[1]) << 5 | q(p[2])]; }; m.set((255 << 24 | p[2] << 16 | p[1] << 8 | p[0]) >>> 0, [f(1.2, 16), f(.68, -4)]); } return m; })();
+/* cut-out sprite: hard edge, palette colours, one dark pixel all the way round, and the sun on its upper left */
+function cutout(c, w, h, edge = 1, sun = 1) {
   const im = c.getImageData(0, 0, w, h), d = im.data, u = new Uint32Array(d.buffer), n = w * h, on = new Uint8Array(n);
   for (let i = 0, j = 0; i < n; i++, j += 4) if (d[j + 3] > 118) { on[i] = 1; u[i] = LUT[d[j] >> 3 << 10 | d[j + 1] >> 3 << 5 | d[j + 2] >> 3]; } else u[i] = 0;
+  if (sun) for (let i = w; i < n - w; i++) if (on[i]) { const lit = !on[i - w] || !on[i - 1], dark = !on[i + w] || !on[i + 1]; if (lit !== dark) { const q = TONE.get(u[i]); if (q) u[i] = q[lit ? 0 : 1]; } }
   if (edge) for (let i = w; i < n - w; i++) if (!on[i] && (on[i - 1] || on[i + 1] || on[i - w] || on[i + w])) u[i] = INKPX;
   c.putImageData(im, 0, 0);
 }

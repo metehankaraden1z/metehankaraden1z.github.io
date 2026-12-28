@@ -60,12 +60,23 @@ function arenaArt(id) {
 /* view: x = centre (0..1 of the field), z = zoom, gy = screen y of the ground line */
 function drawArena(c, w, h, id, t, v = {}) {
   const A = arenaArt(id), z = v.z || 1, gy = v.gy ?? h * .8, ex = v.excite || 0, pan = (v.x ?? .5) - .5, s0 = Math.max(w / A.W * 1.5, gy / (A.ground - 14));
-  const layer = (img, k, par, dy = 0) => { const s = s0 * (1 + (z - 1) * k), W = A.W * s, H = A.H * s; c.drawImage(img, w / 2 - W / 2 - pan * (W - w) * par, gy - A.ground * s + dy, W, H); return s; };
-  c.fillStyle = A.T.sky[0]; c.fillRect(0, 0, w, h); layer(A.far, .1, .3); layer(A.mid, .35, .6);
+  const layer = (img, k, par, dy = 0) => { const s = s0 * (1 + (z - 1) * k), W = A.W * s, H = A.H * s, x = w / 2 - W / 2 - pan * (W - w) * par, y = gy - A.ground * s + dy; c.drawImage(img, x, y, W, H); return [s, x, y]; };
+  const T = A.T, dark = id === 'under' || id === 'volcano', px = v => Math.round(v / PX) * PX;
+  c.fillStyle = A.T.sky[0]; c.fillRect(0, 0, w, h); layer(A.far, .1, .3); const [ms, mx, my] = layer(A.mid, .35, .6);
   for (const i of [0, 1]) layer(A.crowds[i], .35, .6, -Math.max(0, Math.sin(t / (430 - ex * 220) + i * 2.4)) * (.6 + ex * 3.4) * s0);
-  const s = layer(A.near, .5, .9), b = gy + (A.H - A.ground) * s; c.fillStyle = mix(A.T.sand, '#1a1010', .3); c.fillRect(0, b - 1, w, Math.max(0, h - b) + 2);
+  /* flags along the roof of the stands */
+  for (const X of [96, 300, 478, 722, 900, 1104]) { const x = px(mx + X * ms), y = my + (232 - ((X - 600) / 600) ** 2 * 70) * ms, u = Math.max(PX, px(ms * 3)), col = T.cloth[1]; c.fillStyle = '#211816'; c.fillRect(x, y - u * 12, PX, u * 12); for (let j = 0; j < 5; j++) { const wv = Math.round(Math.sin(t / 240 + j * .9 + X) * j * .32) * PX; c.fillStyle = j % 2 ? mix(col, '#120c0c', .25) : col; c.fillRect(x + PX + j * u, y - u * 12 + wv, u, u * (4 - j * .4)); } }
+  /* distance: the stands sink into the air so the fighters stand clear of them */
+  c.globalAlpha = dark ? .18 : .3; c.fillStyle = T.sky[2]; c.fillRect(0, 0, w, gy); c.globalAlpha = 1;
+  if (!dark) { const [sx0, , sc] = T.sun, dir = sx0 > 600 ? -1 : 1; c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = sc; for (let i = 0; i < 4; i++) { const x0 = w * (dir > 0 ? -.1 : 1.1) + dir * i * w * .2, bw = w * (.07 + i * .025); c.globalAlpha = .05 + (i % 2) * .025; c.beginPath(); c.moveTo(x0, 0); c.lineTo(x0 + dir * bw, 0); c.lineTo(x0 + dir * (bw + gy * .62), gy); c.lineTo(x0 + dir * gy * .62 - dir * bw * .4, gy); c.fill(); } c.restore(); }
+  const [s, nx, ny] = layer(A.near, .5, .9), b = gy + (A.H - A.ground) * s;
+  /* light pooled on the sand, and fire either side of the gate */
+  c.save(); c.globalCompositeOperation = 'lighter'; c.translate(w / 2, gy + 8 * s); c.scale(1, .22); const lp = c.createRadialGradient(0, 0, 0, 0, 0, w * .62); lp.addColorStop(0, T.sun[2] + '30'); lp.addColorStop(1, T.sun[2] + '00'); c.fillStyle = lp; c.fillRect(-w, -w, w * 2, w * 2); c.restore();
+  for (const X of [486, 714]) { const x = px(nx + X * s), y = px(ny + 596 * s), u = Math.max(PX, px(s * 3.2)), cols = id === 'under' ? ['#2f5c54', '#5f9484', '#a5d2bd', '#cfd9d9'] : ['#b8402a', '#d8653c', '#ff8a3a', '#ffc45e']; c.fillStyle = '#15100f'; c.fillRect(x - u * 2, y, u * 4, u); c.fillRect(x - u, y + u, u * 2, u); c.fillRect(x - PX / 2, y + u * 2, PX, u * 3);
+    for (let k = 0; k < 4; k++) { const f = Math.sin(t / (83 + k * 29) + X + k * 1.7), hh = px((5.6 - k * 1.25 + f * 1.1) * u), ww = Math.max(PX / 2, px((1.9 - k * .45) * u)); c.fillStyle = cols[k]; c.fillRect(x - ww + (k > 1 ? Math.round(f) * PX : 0), y - hh, ww * 2, hh); }
+    c.save(); c.globalCompositeOperation = 'lighter'; const fg = c.createRadialGradient(x, y - u * 3, 0, x, y - u * 3, u * 16); fg.addColorStop(0, cols[2] + '48'); fg.addColorStop(1, cols[2] + '00'); c.fillStyle = fg; c.globalAlpha = .8 + Math.sin(t / 110 + X) * .2; c.fillRect(x - u * 16, y - u * 19, u * 32, u * 32); c.restore(); } c.fillStyle = mix(A.T.sand, '#1a1010', .3); c.fillRect(0, b - 1, w, Math.max(0, h - b) + 2);
   const F = A.T.air, N = F === 'snow' ? 60 : F === 'ember' ? 26 : 14;
   for (let i = 0; i < N; i++) { const a = i * 137.5, sp = .5 + (i % 5) / 5, x = ((a * 7.3 + t * .016 * sp) % (w + 60)) - 30, y = (a * 3.1 + t * .03 * sp) % h; if (F === 'snow') { c.fillStyle = 'rgba(244,246,246,.75)'; c.fillRect(x + Math.sin(t / 900 + i) * 10, y, 2 * PX * (sp > 1 ? 1 : .5), PX); } else if (F === 'ember') { c.fillStyle = id === 'under' ? '#8fe0c4' : i % 2 ? '#ffb060' : '#e8602a'; c.globalAlpha = .7; c.fillRect(x + Math.sin(t / 700 + i) * 12, h - y, PX, PX); c.globalAlpha = 1; } else if (F === 'leaf') { c.save(); c.translate(x, y); c.rotate(t / 900 + i); c.fillStyle = i % 2 ? '#4c5c34' : '#8a7a3c'; c.globalAlpha = .8; c.beginPath(); c.ellipse(0, 0, 3.4, 1.4, 0, 0, 7); c.fill(); c.restore(); } else { c.fillStyle = 'rgba(255,236,200,.35)'; c.fillRect(x, gy - 150 + (i * 31) % 190, PX, PX); } }
-  const g = c.createRadialGradient(w / 2, h * .42, Math.min(w, h) * .4, w / 2, h * .46, Math.max(w, h) * .75); g.addColorStop(0, '#0c070600'); g.addColorStop(1, '#0c0706b0'); c.fillStyle = g; c.fillRect(0, 0, w, h);
-  crush(c, c.canvas.width, c.canvas.height, 1.5);
+  const g = c.createRadialGradient(w / 2, h * .42, Math.min(w, h) * .4, w / 2, h * .46, Math.max(w, h) * .75); g.addColorStop(0, '#0c070600'); g.addColorStop(1, '#0c070688'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  crush(c, c.canvas.width, c.canvas.height, 1.1);
 }
