@@ -80,6 +80,7 @@ button{font-family:inherit}
 .howto div{background:var(--panel);border:1px solid var(--line);padding:10px 8px;line-height:1.35}
 .howto b{display:block;font:900 15px/1 var(--f-display);color:var(--ink);margin-bottom:6px}
 @media (prefers-reduced-motion:reduce){ .pop{animation-duration:.01s;animation-fill-mode:none} }
+.gain{position:fixed;z-index:5;pointer-events:none;opacity:0;font:800 14px/1 var(--f-num);color:var(--c-o,var(--ink));white-space:nowrap}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=VT323&display=swap">
 <link rel="stylesheet" href="shared/mk-mix.css">
@@ -214,9 +215,12 @@ function move(dir){
   }
   if(!moved){ sfx.bump(); nudge(dx,dy); return; }
   history=before; sfx.slide(); busy=SPAWN_DELAY;
+  const board=grid;
   setTimeout(()=>{
+    if(grid!==board) return;                        // restarted during the slide
     for(const [t,o] of merges){ o.v*=2; o.vs=9; gained+=o.v; maxMerged=Math.max(maxMerged,o.v); tiles=tiles.filter(k=>k!==t); mergeFx(o); }
-    score+=gained; if(gained) sfx.merge(maxMerged);
+    if(FEEL.beat(score,score+gained,best)) popup('New best',(score+gained).toLocaleString(),LOOK.colors.O);
+    score+=gained; if(gained){ sfx.merge(maxMerged); gain(gained); }
     if(maxMerged>=128){ bgChange(); buzz(Math.min(4,Math.log2(maxMerged)-6)); sfx.big(maxMerged); }
     else if(merges.length>=2) buzz(1);
     if(maxMerged>bestTile){ bestTile=maxMerged; store.set('merge-tile',bestTile); }
@@ -224,10 +228,18 @@ function move(dir){
     spawn(); busy=0;
     if(!won&&tiles.some(t=>t.v>=2048)){ won=true; save(); setTimeout(()=>{ state='won'; sfx.win(); celebrate(); showOverlay('ovWin'); },350); return; }
     save();
-    if(!canMove()){ queued=null; setTimeout(gameOver,450); }
+    if(!canMove()){ queued=null; checkStuck(); }
     else if(queued){ const q=queued; queued=null; move(q); }
   }, SPAWN_DELAY);
   hud(true);
+}
+// no move left: the game is over. Also run on resume and after "Keep going", so a dead board cannot stay open
+function checkStuck(){ if(state==='play'&&!canMove()) setTimeout(()=>{ if(state==='play'&&!canMove()) gameOver(); },450); }
+// the points from a move float up beside the score
+function gain(n){
+  if(reduce) return; const r=$('score').getBoundingClientRect(), el=document.createElement('span');
+  el.textContent='+'+n.toLocaleString(); el.className='gain'; el.style.left=(r.right+6)+'px'; el.style.top=r.top+'px'; document.body.appendChild(el);
+  el.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)',offset:.2},{opacity:0,transform:'translateY(-18px)'}],{duration:700,easing:'ease-out'}).onfinish=()=>el.remove();
 }
 let nudgeT=0, nudgeDir=[0,0];
 function nudge(dx,dy){ nudgeT=1; nudgeDir=[dx,dy]; }
@@ -264,7 +276,7 @@ function undo(){
 }
 function showOverlay(which){ $('overlay').hidden=!which; ['ovPause','ovWin','ovOver'].forEach(id=>$(id).hidden=id!==which); if(which){ const b=$(which).querySelector('.btn'); b&&b.focus({preventScroll:true}); } }
 function showScreen(which){ $('menu').hidden=which!=='menu'; }
-function pause(on){ if(on&&state==='play'){ state='paused'; $('pauseHint').textContent='Quit any time. This game is saved.'; showOverlay('ovPause'); save(); } else if(!on&&state==='paused'){ state='play'; showOverlay(null); } }
+function pause(on){ if(on&&state==='play'){ state='paused'; $('pauseHint').textContent='Quit any time. This game is saved.'; showOverlay('ovPause'); save(); } else if(!on&&state==='paused'){ state='play'; showOverlay(null); checkStuck(); } }
 function openMenu(){ if(state==='play'||state==='paused') save(); state='menu'; showOverlay(null); showScreen('menu'); refreshMenu(); }
 function refreshMenu(){
   const r=savedRun(); $('playName').textContent=r?'Continue':'Play';
@@ -274,9 +286,9 @@ function refreshMenu(){
 /* ---------- input: swipe or arrow keys ---------- */
 let sw=null;
 $('stage').addEventListener('pointerdown',e=>{ if(state!=='play') return; sw={x:e.clientX,y:e.clientY,id:e.pointerId}; });
-addEventListener('pointerup',e=>{ if(!sw||e.pointerId!==sw.id) return; const dx=e.clientX-sw.x, dy=e.clientY-sw.y; sw=null;
-  if(Math.max(Math.abs(dx),Math.abs(dy))<24) return; move(Math.abs(dx)>Math.abs(dy) ? (dx>0?'right':'left') : (dy>0?'down':'up')); });
-addEventListener('pointercancel',()=>{ sw=null; });
+addEventListener('pointermove',e=>{ if(!sw||e.pointerId!==sw.id) return; const dx=e.clientX-sw.x, dy=e.clientY-sw.y;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<24) return; sw=null; move(Math.abs(dx)>Math.abs(dy) ? (dx>0?'right':'left') : (dy>0?'down':'up')); });
+addEventListener('pointerup',()=>{ sw=null; }); addEventListener('pointercancel',()=>{ sw=null; });
 const KEYS={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',KeyA:'left',KeyD:'right',KeyW:'up',KeyS:'down'};
 addEventListener('keydown',e=>{
   if(KEYS[e.code]&&state==='play'){ e.preventDefault(); if(!e.repeat) move(KEYS[e.code]); }
@@ -358,7 +370,7 @@ $('resumeBtn').onclick=()=>pause(false);
 $('restartBtn').onclick=()=>{ sfx.click(); start(); };
 $('quitBtn').onclick=openMenu;
 $('undoBtn').onclick=undo;
-$('keepBtn').onclick=()=>{ state='play'; showOverlay(null); save(); };
+$('keepBtn').onclick=()=>{ state='play'; showOverlay(null); save(); checkStuck(); };
 $('winNewBtn').onclick=start;
 $('againBtn').onclick=start;
 $('overMenuBtn').onclick=openMenu;

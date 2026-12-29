@@ -306,46 +306,64 @@ function newPiece(forced){
   const gem = stage&&stage.kind==='gems'&&Math.random()<.35 ? Math.random()*sh.n|0 : -1;
   return { si, col, gem, ax:0, ay:0, as:1 };
 }
-// how much the dealer helps: 1 = every piece chosen to fit, 0 = plain random. Fades with score (and with stage difficulty)
+/* ---------- the dealer ----------
+   Each tray is built by playing it: pick a shape, put it in its best spot, clear any lines, pick the next.
+   So all three pieces can always be placed, in some order, and most trays hold a way to clear something. */
+// how much the dealer helps: 1 = picks shapes that fit the gaps and clear lines, 0 = any shape that fits
 function helpfulness(){
-  if(stage) return Math.max(.2, Math.min(1, 1-stage.big*.6-score/5000));
-  return Math.max(.12, Math.min(1, 1-score/3500));
+  if(stage) return Math.max(.35, Math.min(1, 1-stage.big*.5-score/8000));
+  return Math.max(.45, Math.min(1, 1.05-score/12000));
 }
-const fitsOn=(b,sh,ox,oy)=>sh.cells.every(([x,y])=>{ const X=ox+x,Y=oy+y; return X>=0&&Y>=0&&X<N&&Y<N&&!b[Y][X]; });
-// best spot for a shape on board b: lines it completes first, then how snugly it fills a gap
-function bestSpot(b,sh){
-  let best=null;
-  for(let oy=0;oy<=N-sh.H;oy++) for(let ox=0;ox<=N-sh.W;ox++){ if(!fitsOn(b,sh,ox,oy)) continue;
-    const t=b.map(r=>r.slice()); sh.cells.forEach(([x,y])=>t[oy+y][ox+x]='X');
-    let lines=0; for(let k=0;k<N;k++){ if(t[k].every(Boolean)) lines++; if(t.every(r=>r[k])) lines++; }
-    let touch=0; sh.cells.forEach(([x,y])=>{ const X=ox+x,Y=oy+y; [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{ const a=X+dx,c=Y+dy; if(a<0||c<0||a>=N||c>=N||(t[c][a]&&!sh.cells.some(([px,py])=>ox+px===a&&oy+py===c))) touch++; }); });
-    const v=lines*20+touch*.6+sh.n*1.4-(sh.n===1?6:0);
-    if(!best||v>best.v) best={v,ox,oy,t};
+// the board as eight 8-bit rows: fast enough to try every shape in every spot
+const MASKS=SHAPES.map(s=>{ const r=Array(s.H).fill(0); s.cells.forEach(([x,y])=>r[y]|=1<<x); return r; });
+const bits=n=>{ let c=0; for(;n;n&=n-1) c++; return c; };
+// puts a shape at ox,oy: the board afterwards, the lines it cleared and how good a move it was
+function tryDrop(rows,si,ox,oy){
+  const m=MASKS[si], sh=SHAPES[si];
+  for(let y=0;y<sh.H;y++) if(rows[oy+y]&(m[y]<<ox)) return null;
+  const next=rows.slice(); for(let y=0;y<sh.H;y++) next[oy+y]|=m[y]<<ox;
+  let fullCols=255, progress=0, touch=0, open=0;
+  for(let y=0;y<N;y++) fullCols&=next[y];
+  for(let y=oy;y<oy+sh.H;y++) progress+=(bits(next[y])/N)**2;
+  for(let x=ox;x<ox+sh.W;x++){ let c=0; for(let y=0;y<N;y++) c+=next[y]>>x&1; progress+=(c/N)**2; }
+  for(const [cx,cy] of sh.cells){ const x=ox+cx, y=oy+cy;                 // how much of its outline rests on walls or blocks
+    for(const [X,Y] of [[x-1,y],[x+1,y],[x,y-1],[x,y+1]]){
+      if(X<0||Y<0||X>=N||Y>=N){ touch++; open++; } else if(!(next[Y]>>X&1)) open++; else if(rows[Y]>>X&1){ touch++; open++; } } }
+  let lines=bits(fullCols); const out=next.map(r=>{ if(r===255){ lines++; return 0; } return r&~fullCols; });
+  let holes=0, filled=0;                                                   // single cells walled in on all four sides
+  for(let y=0;y<N;y++){ const r=out[y]; filled+=bits(r);
+    holes+=bits(~r & ((r<<1)|1) & ((r>>1)|128) & (y?out[y-1]:255) & (y<N-1?out[y+1]:255) & 255); }
+  const v = lines*30 + lines*lines*10 + (filled?0:90) + (open?touch/open:1)*22 + progress*11 + sh.n*2.2 - holes*9;
+  return { rows:out, lines, holes, filled, v };
+}
+function bestDrop(rows,si){
+  const sh=SHAPES[si]; let best=null;
+  for(let oy=0;oy<=N-sh.H;oy++) for(let ox=0;ox<=N-sh.W;ox++){ const d=tryDrop(rows,si,ox,oy); if(d&&(!best||d.v>best.v)) best=d; }
+  return best;
+}
+function weighted(list){
+  let tot=0; for(const o of list) tot+=o.p; let r=Math.random()*tot;
+  for(const o of list){ r-=o.p; if(r<=0) return o; } return list[list.length-1];
+}
+function buildTray(rows,h){
+  const picks=[]; let lines=0, clears=0, multi=0, last=null;
+  for(let k=0;k<3;k++){
+    const fit=[]; SHAPES.forEach((s,si)=>{ const d=bestDrop(rows,si); if(d) fit.push({si,d}); });
+    if(!fit.length) return null;
+    const help=Math.random()<h, top=Math.max(...fit.map(o=>o.d.v));
+    fit.forEach(o=>{ const s=SHAPES[o.si]; o.p=s.w*(picks.includes(o.si)?.3:1)*(help?Math.exp((o.d.v-top)/6):1); });
+    last=weighted(fit); picks.push(last.si); rows=last.d.rows; lines+=last.d.lines; if(last.d.lines) clears++; if(last.d.lines>1) multi+=last.d.lines; if(!last.d.filled) multi+=4;
   }
-  return best;
-}
-function helpfulPick(sim){
-  let best=null;
-  for(let s=0;s<14;s++){ const si=pickShape(stage?stage.big:.5), b=bestSpot(sim,SHAPES[si]); if(b&&(!best||b.v>best.b.v)) best={si,b}; }
-  return best;
+  return { picks, q: lines*8 + clears*3 + multi*14 + (64-last.d.filled)*.4 - last.d.holes*4 };
 }
 function deal(){
-  const h=helpfulness();
-  for(let tries=0;tries<40;tries++){
-    const sim=board.map(r=>r.slice()); tray=[];
-    for(let k=0;k<3;k++){
-      const pick = Math.random()<h ? helpfulPick(sim) : null;
-      if(pick){ // place it in the simulation (and clear its lines) so the three helpful pieces work together
-        const t=pick.b.t, full=new Set(); for(let q=0;q<N;q++){ if(t[q].every(Boolean)) for(let x=0;x<N;x++) full.add(x+','+q); if(t.every(r=>r[q])) for(let y=0;y<N;y++) full.add(q+','+y); }
-        for(let y=0;y<N;y++) for(let x=0;x<N;x++) sim[y][x]=full.has(x+','+y)?null:t[y][x];
-        tray.push(newPiece(pick.si));
-      } else tray.push(newPiece());
-    }
-    // never more than one single block in a tray
-    let singles=0; tray=tray.map(p=>{ if(SHAPES[p.si].n!==1) return p; if(++singles===1) return p; let si; do { si=pickShape(stage?stage.big:.5); } while(SHAPES[si].n===1); return newPiece(si); });
-    if(tray.some(p=>anyFit(SHAPES[p.si]))) break;
-  }
-  tray.forEach((p,i)=>{ p.as=.2; p.ay=40; p.delay=i*70; });
+  const h=helpfulness(), rows=board.map(r=>r.reduce((m,v,x)=>v?m|1<<x:m,0));
+  const trays=[]; for(let i=0;i<12;i++){ const t=buildTray(rows,h); if(t) trays.push(t); }
+  let picks;
+  if(!trays.length) picks=[0,1,2].map(()=>pickShape(.5));               // the board is all but full
+  else picks=(Math.random()<h ? trays.reduce((a,b)=>b.q>a.q?b:a) : trays[0]).picks;
+  for(let i=2;i>0;i--){ const j=Math.random()*(i+1)|0; [picks[i],picks[j]]=[picks[j],picks[i]]; }   // the order to play them in is yours to find
+  tray=picks.map((si,i)=>Object.assign(newPiece(si),{ as:.2, ay:40, delay:i*70 }));
   sfx.deal();
 }
 
@@ -361,8 +379,8 @@ function trayScale(){ return Math.min(.62, ((bs+12)/3-16)/(5*cs)); }
 function resize(){
   sizeFxCanvases();
   const st=$('stage').getBoundingClientRect(); W=Math.floor(st.width); H=Math.floor(st.height);
-  bs=Math.floor(Math.min(W-16, (H-24)/1.42, 560)); cs=bs/N;
-  bx=Math.round((W-bs)/2); by=Math.max(7,Math.round((H-bs*1.42-12)/2)); trayY=by+bs+12; trayH=bs*.42;
+  bs=Math.floor(Math.min(W-16, (H-68)/1.42, 560)); cs=bs/N;
+  bx=Math.round((W-bs)/2); by=Math.max(50,Math.round((H-bs*1.42-12)/2)); trayY=by+bs+12; trayH=bs*.42;
   cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); cv.style.width=W+'px'; cv.style.height=H+'px';
   sizePuzzle(); drawMenuArt();
 }
@@ -372,7 +390,11 @@ addEventListener('resize',resize);
 function snapFor(d){
   const sh=SHAPES[tray[d.i].si];
   const left=d.tx-sh.W*cs/2, top=d.ty-sh.H*cs/2;
-  return [Math.round((left-bx)/cs), Math.round((top-by)/cs)];
+  const gx=(left-bx)/cs, gy=(top-by)/cs, near=[Math.round(gx),Math.round(gy)];
+  if(fits(sh,near[0],near[1])) return near;
+  let pick=near, dist=.75;                                   // a near miss goes to the closest free spot
+  for(const x of [Math.floor(gx),Math.ceil(gx)]) for(const y of [Math.floor(gy),Math.ceil(gy)]){ const d=Math.hypot(x-gx,y-gy); if(d<dist&&fits(sh,x,y)){ dist=d; pick=[x,y]; } }
+  return pick;
 }
 function linesIfPlaced(sh,ox,oy){
   const tmp=board.map(r=>r.slice()); sh.cells.forEach(([x,y])=>tmp[oy+y][ox+x]='X');
@@ -400,7 +422,7 @@ if('onpointerrawupdate' in window) cv.addEventListener('pointerrawupdate',onDrag
 function endDrag(e){
   if(!drag||e.pointerId!==drag.id) return; const d=drag; drag=null; const p=tray[d.i]; if(!p) return;
   const sh=SHAPES[p.si], [ox,oy]=snapFor(d);
-  if(state==='play'&&fits(sh,ox,oy)){ place(d.i,ox,oy); return; }
+  if(e.type!=='pointercancel'&&state==='play'&&fits(sh,ox,oy)){ place(d.i,ox,oy); return; }
   // back to the tray with a spring
   const [sx,sy]=slotCenter(d.i); p.ax=d.x-sx; p.ay=d.y-sy; p.as=d.s/trayScale(); sfx.bad();
 }
@@ -424,8 +446,9 @@ function place(i,ox,oy){
       renderGoal(bumped); }
     cells.forEach(c=>board[c.y][c.x]=null);
     combo++; miss=0;
-    const pts=(10*n+10*(n-1)*n)*(1+(combo-1)*.5)|0; score+=pts;
+    const pts=(10*n+10*(n-1)*n)*(1+(combo-1)*.5)|0, before=score; score+=pts;
     const allClear=board.every(r=>r.every(v=>!v)); if(allClear) score+=300;
+    if(!stage&&FEEL.beat(before,score,best)) setTimeout(()=>popup('New best','Keep going',COLORS.O,true),900);
     clears.push({ cells, t:0, rows, cols });
     splashCells(cells,n); buzz(Math.min(4,n)); bgChange(); sfx.clear(n);
     shake=Math.max(shake,3+n*2.5); if(n>=3) flash=.7;
@@ -435,8 +458,11 @@ function place(i,ox,oy){
   if(tray.every(v=>!v)) deal();
   if(stage&&goalMet()){ win(); return; }
   saveRun();
-  if(!tray.some(p=>p&&anyFit(SHAPES[p.si]))) setTimeout(()=>{ if(state==='play') gameOver(); },500);
+  checkStuck();
 }
+// no piece fits: the game is over. Also run on resume, so pausing during the delay cannot leave a dead board
+const stuck=()=>state==='play'&&tray&&!tray.some(p=>p&&anyFit(SHAPES[p.si]));
+function checkStuck(){ if(stuck()) setTimeout(()=>{ if(stuck()) gameOver(); },500); }
 function splashCells(cells,n){
   const r=cv.getBoundingClientRect(), power=[0,1,1.4,1.9,2.5,3][Math.min(5,n)], per=reduce?1:Math.min(16,4+n*3);
   for(const c of cells) burst(r.left+bx+(c.x+.5)*cs, r.top+by+(c.y+.5)*cs, isGem(c.t)?[colOf(c.t),'#fff']:[colOf(c.t)], per, power, {drift:(c.x-3.5)*.3, size:cs*.26});
@@ -502,6 +528,7 @@ function start(m,si){
   board=empty(); score=shown=0; combo=0; miss=0; placed=0; collected={}; gemsGot=0;
   if(stage){ let p; do { p=Math.random()*PATTERNS_N|0; } while(p===lastPattern&&PATTERNS_N>1); lastPattern=p;
     buildStartBoard({...stage, pattern:p}, (Math.random()*1e6)|0); }
+  else buildStartBoard({ pattern:[0,3,5,6,10,11][Math.random()*6|0], fill:.85 }, (Math.random()*1e6)|0);
   deal(); state='play'; showScreen(null); showOverlay(null); hud(true);
   if(stage){ $('goalBody').innerHTML=''; renderGoal(); popup('Stage '+(si+1),goalText(stage),COLORS.T,true); }
   else if(!store.get('blocks-hint')){ store.set('blocks-hint','1'); popup('Drag a piece','Fill a row or column to clear it',COLORS.I,true); }
@@ -543,7 +570,7 @@ function win(){
   $('winTitle').textContent='Stage '+(stageIdx+1)+' cleared'; $('wScore').textContent=score.toLocaleString(); $('wPieces').textContent=placed;
   setTimeout(()=>{ if(state==='win') showOverlay('ovWin'); },650);
 }
-function pause(on){ if(on&&state==='play'){ state='paused'; $('pauseHint').textContent='Quit any time. This game is saved.'; showOverlay('ovPause'); saveRun(); } else if(!on&&state==='paused'){ state='play'; showOverlay(null); } }
+function pause(on){ if(on&&state==='play'){ state='paused'; $('pauseHint').textContent='Quit any time. This game is saved.'; showOverlay('ovPause'); saveRun(); } else if(!on&&state==='paused'){ state='play'; showOverlay(null); checkStuck(); } }
 function leave(){ saveRun(); state='menu'; showOverlay(null); if(mode==='adventure') openPuzzle(false); else openMenu(); }
 function openMenu(){ state='menu'; showOverlay(null); showScreen('menu'); refreshMenu(); }
 function refreshMenu(){
@@ -676,8 +703,12 @@ function render(now){
     const a=Math.sin(Math.min(1,p)*Math.PI); ctx.fillStyle='rgba('+LOOK.clear+','+(.8*a)+')';
     c.rows.forEach(y=>ctx.fillRect(bx,by+y*cs+cs*(.5-.3*a),bs*Math.min(1,p*2.2),cs*.6*a)); c.cols.forEach(x=>ctx.fillRect(bx+x*cs+cs*(.5-.3*a),by,cs*.6*a,bs*Math.min(1,p*2.2))); }
   ctx.restore();
+  // the running combo, with a pip for each placement left before it breaks
+  if(combo>0){ const cy=by-32, k=1+(land&&!reduce?.18*Math.exp(-land.t/90):0);
+    ctx.save(); ctx.translate(W/2,cy); ctx.scale(k,k); ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.font=`900 22px ${LOOK.font}, system-ui, sans-serif`; ctx.fillStyle=COLORS.O; ctx.fillText('Combo ×'+combo,0,0); ctx.restore();
+    for(let i=0;i<3;i++){ ctx.fillStyle=i<3-miss?COLORS.O:'rgba(255,255,255,.16)'; ctx.fillRect(W/2-22+i*16,cy+14,12,5); } }
   // tray
-  if(!MK.arcade) LOOK.drawBoard(ctx,bx-6,trayY+2,bs+12,trayH-3);
+  if(!MK.arcade) LOOK.drawBoard(ctx,bx-6,trayY+2,bs+12,trayH-3,-1);
   const ts=trayScale();
   if(tray) tray.forEach((p,i)=>{ if(!p||(drag&&drag.i===i)||p.delay>0) return; const sh=SHAPES[p.si], [cx,cy]=slotCenter(i), sc=ts*p.as, ok=anyFit(sh);
     const ox=cx+p.ax-sh.W*cs*sc/2, oy=cy+p.ay-sh.H*cs*sc/2; LOOK.begin(); sh.cells.forEach(([x,y],k)=>drawCell(ctx,cellOf(p,k),ox+x*cs*sc,oy+y*cs*sc,cs*sc,ok?1:.3)); LOOK.end(ctx); });

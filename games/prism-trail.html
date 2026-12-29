@@ -176,8 +176,8 @@ let cs=20, bx=0, by=0, W=360, H=600, headSq=0;
 /* ---------- game model ---------- */
 function freeCell(){
   const taken=new Set(snake.map(s=>s.x+','+s.y)); if(food) taken.add(food.x+','+food.y); if(power) taken.add(power.x+','+power.y);
-  for(let i=0;i<400;i++){ const x=Math.random()*COLS|0, y=Math.random()*ROWS|0; if(!taken.has(x+','+y)) return [x,y]; }
-  return [0,0];
+  const free=[]; for(let y=0;y<ROWS;y++) for(let x=0;x<COLS;x++) if(!taken.has(x+','+y)) free.push([x,y]);
+  return free.length?free[Math.random()*free.length|0]:[0,0];
 }
 function placeFood(){ const [x,y]=freeCell(); food={x,y,c:PALETTE[Math.random()*7|0],t:0}; }
 function maybePower(){ if(power||active||Math.random()>.18) return; const keys=Object.keys(POWERS), k=keys[Math.random()*keys.length|0], [x,y]=freeCell(); power={x,y,k,life:12000,t:0}; }
@@ -218,13 +218,16 @@ function eat(){
   const f=food; eaten++;
   // every bite adds a segment of its colour right behind the head; the bands travel with the body
   cols.unshift(f.c);
-  if(comboT>0){ combo=Math.min(8,combo+1); } else combo=1; comboT=comboWindow(combo); maxCombo=Math.max(maxCombo,combo);
-  let pts=10*combo; score+=pts;
+  if(comboT>0){ combo++; } else combo=1; comboT=comboWindow(combo); maxCombo=Math.max(maxCombo,combo);
+  const bonus=Math.min(8,combo);   // the count keeps climbing, the bonus stops at 8x
+  let pts=10*bonus; const before=score; score+=pts;
   speed=Math.min(10,4+eaten*.12);   // calmer: 4 cells/s at the start, 10 at most
   wave.push(0);
-  const r=cv.getBoundingClientRect(); burst(r.left+bx+(f.x+.5)*cs, r.top+by+(f.y+.5)*cs, [f.c,'#fff'], reduce?2:10+combo*2, .9+combo*.12, {size:cs*.3, stain:.3});
-  sfx.eat(combo); buzz(combo>=5?2:1);
+  const r=cv.getBoundingClientRect(); burst(r.left+bx+(f.x+.5)*cs, r.top+by+(f.y+.5)*cs, [f.c,'#fff'], reduce?2:10+bonus*2, .9+bonus*.12, {size:cs*.3, stain:.3});
+  sfx.eat(bonus); buzz(combo>=5?2:1);
   if(combo>=3){ popup('Combo ×'+combo,'+'+pts,f.c); if(combo===3||combo===5||combo===8) sfx.combo(combo); }
+  else FEEL.rise(r.left+bx+(f.x+.5)*cs, r.top+by+f.y*cs, '+'+pts, f.c);
+  if(FEEL.beat(before,score,best)) popup('New best',score.toLocaleString(),LOOK.colors.O);
   if(eaten%5===0) bgChange();
   placeFood(); maybePower();
 }
@@ -255,7 +258,7 @@ addEventListener('keydown',e=>{ if(KEYS[e.code]&&state==='play'){ e.preventDefau
 
 /* ---------- flow ---------- */
 function popup(text,sub,col,long){ const el=document.createElement('div'); el.className='pop'+(long?' long':''); el.style.setProperty('--c',col);
-  el.innerHTML='<strong></strong><span></span>'; el.firstChild.textContent=text; el.lastChild.textContent=sub||''; fx.appendChild(el); setTimeout(()=>el.remove(),long?2100:1200); }
+  el.innerHTML='<strong></strong><span></span>'; el.firstChild.textContent=text; el.lastChild.textContent=sub||''; fx.replaceChildren(el); /* one message at a time */ setTimeout(()=>el.remove(),long?2100:1200); }
 function save(){ if(state!=='play'&&state!=='paused') return;
   store.set('trail-run',JSON.stringify({v:3,arena,snake,cols,dir,food,power,active,score,combo,comboT,maxCombo,eaten,speed})); }
 function clearSave(){ try{ localStorage.removeItem('trail-run'); }catch(e){} }

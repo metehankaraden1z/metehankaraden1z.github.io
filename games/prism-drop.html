@@ -1075,7 +1075,7 @@ function doHold(){
   if(!canHold) return;
   const cur=piece.t; sfx.hold();
   if(hold){ const h=hold; hold=cur; spawn(h); } else { hold=cur; spawn(); }
-  canHold=false; drawHold();
+  canHold=false; drawHold(); saveRun();            // saved as used, so quitting cannot give the hold back
 }
 function isTSpin(){
   if(piece.t!=='T'||!lastRot) return false;
@@ -1096,12 +1096,16 @@ function lock(){
     const hard = n===4 || (ts&&n>0);
     let pts = base*level, wasB2b=false;
     if(n){ combo++; if(hard&&b2b){ pts=Math.floor(pts*1.5); wasB2b=true; } if(combo>0) pts+=50*combo*level; b2b = hard; }
-    score+=pts;
+    const perfect=n>0&&board.every((r,y)=>full.includes(y)||r.every(v=>!v));
+    if(perfect) pts+=[0,800,1200,1800,2000][n]*level;
+    const before=score; score+=pts;
+    if(mode==='classic'&&FEEL.beat(before,score,best)) setTimeout(()=>popup('New best','Keep going',COLORS.O,true),900);
     const names=['','Single','Double','Triple','Quad'];
     const label = ts ? (n?'T-spin '+names[n].toLowerCase():'T-spin') : names[n];
     const subs=[]; if(wasB2b) subs.push('Back to back'); if(combo>0) subs.push('Combo ×'+combo);
     const col = n===4?COLORS.I:ts?COLORS.T:n===3?COLORS.L:n===2?COLORS.S:COLORS.O;
-    popup(label,subs.join(' · ')||('+'+pts.toLocaleString()),col);
+    if(n&&!perfect&&subs.length){ const b=cv.getBoundingClientRect(); FEEL.rise(b.left+b.width/2, b.top+(full[0]-HIDDEN)*b.height/(ROWS-HIDDEN), '+'+pts.toLocaleString(), col); }
+    popup(perfect?'All clear':label,perfect?'+'+pts.toLocaleString():subs.join(' · ')||('+'+pts.toLocaleString()),perfect?COLORS.S:col);
   } else combo=-1;
   if(n){
     if(stage){ const bumped=new Set(); let g=0;
@@ -1421,7 +1425,7 @@ function press(a){
   if(a==='sfx'){ toggleSfx(); return; }
   if(a==='music'){ toggleMusic(); return; }
   if(a==='pause'){ if(state==='puzzle'||state==='ultimate') openMenu(); else pause(state==='play'); return; }
-  if(state!=='play'||!piece) { if(a==='left'||a==='right') held[a]=true; if(a==='soft') soft=true; return; }
+  if(state!=='play'||!piece) { if(a==='left'||a==='right'){ held[a]=true; if(state==='play'){ hDir=a==='left'?-1:1; hT=0; hA=0; } } if(a==='soft') soft=true; return; }
   if(a==='left'||a==='right'){ held[a]=true; hDir=a==='left'?-1:1; hT=0; hA=0; if(move(hDir,0)) sfx.move(); }
   else if(a==='soft'){ soft=true; softT=SOFT_MS; }
   else if(a==='cw') rotate(1); else if(a==='ccw') rotate(-1);

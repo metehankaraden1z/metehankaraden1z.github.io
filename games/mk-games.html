@@ -134,6 +134,7 @@ html[data-skin="arcade"] .game .name{color:var(--c)}
 .pic.done .cap span{color:var(--c-s)}
 #bigPic{width:100%;max-width:560px;image-rendering:pixelated;display:block}
 @media (prefers-reduced-motion:reduce){ .play .m,.play .k{animation-duration:1ms} .play .games-word{animation-duration:1ms;animation-delay:0ms} }
+.game .hook,.game .go{display:none}   /* Classic look only, see melt.css */
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=VT323&display=swap">
 <link rel="stylesheet" href="shared/mk-mix.css">
@@ -171,25 +172,25 @@ html[data-skin="arcade"] .game .name{color:var(--c)}
       <canvas aria-hidden="true"></canvas>
       <div class="meta"><span class="kind">Falling blocks</span><span class="name">Prism Drop</span>
         <span class="tag">Move and turn the falling pieces. Fill a whole row to clear it. Each Adventure stage fills in part of a picture.</span>
-        <span class="ctl">Arrow keys and Space, or swipe and tap</span><span class="stat" data-stat="drop"></span></div>
+        <span class="ctl">Arrow keys and Space, or swipe and tap</span><span class="hook">Stack it. Clear it.</span><span class="stat" data-stat="drop"></span><span class="go">Play</span></div>
     </button>
     <button class="game" data-href="prism-blocks.html" data-preview="blocks" style="--c:var(--c-s)" type="button">
       <canvas aria-hidden="true"></canvas>
       <div class="meta"><span class="kind">Block puzzle</span><span class="name">Prism Blocks</span>
         <span class="tag">Drag pieces onto the 8×8 board. Fill a row or a column to clear it. Nothing falls and there is no timer.</span>
-        <span class="ctl">Drag with the mouse or a finger</span><span class="stat" data-stat="blocks"></span></div>
+        <span class="ctl">Drag with the mouse or a finger</span><span class="hook">Place, clear, combo.</span><span class="stat" data-stat="blocks"></span><span class="go">Play</span></div>
     </button>
     <button class="game" data-href="prism-merge.html" data-preview="merge" style="--c:var(--c-o)" type="button">
       <canvas aria-hidden="true"></canvas>
       <div class="meta"><span class="kind">Number puzzle</span><span class="name">Prism Merge</span>
         <span class="tag">Every swipe slides all the tiles. Two equal numbers join into one, double the size. Reach 2048.</span>
-        <span class="ctl">Arrow keys or swipe</span><span class="stat" data-stat="merge"></span></div>
+        <span class="ctl">Arrow keys or swipe</span><span class="hook">Swipe up to 2048.</span><span class="stat" data-stat="merge"></span><span class="go">Play</span></div>
     </button>
     <button class="game" data-href="prism-trail.html" data-preview="trail" style="--c:var(--c-i)" type="button">
       <canvas aria-hidden="true"></canvas>
       <div class="meta"><span class="kind">Snake</span><span class="name">Prism Trail</span>
         <span class="tag">Steer the snake to the coloured squares to grow longer. Don’t hit the wall or your own tail.</span>
-        <span class="ctl">Arrow keys or swipe</span><span class="stat" data-stat="trail"></span></div>
+        <span class="ctl">Arrow keys or swipe</span><span class="hook">Eat, grow, survive.</span><span class="stat" data-stat="trail"></span><span class="go">Play</span></div>
     </button>
   </div>
 
@@ -306,6 +307,8 @@ const PREVIEWS = {
     const rows={9:[1,0,0,0,0,0,0,0],10:[1,1,0,0,0,0,0,1],11:[1,1,0,0,0,0,1,1]};
     const cols={9:['#3b6cff'],10:['#ff8a1f','#ffd21f','','','','','','#2ee07a'],11:['#d946ef','#ff3b5c','','','','','#1fd4f2','#3b6cff']};
     const cleared=t>1900, drop=ease(span(t,1900,2150));
+    [[0,6,'#2ee07a'],[0,7,'#2ee07a'],[0,8,'#ffd21f'],[1,8,'#ffd21f'],[7,7,'#d946ef'],[7,8,'#d946ef'],[6,8,'#d946ef'],[6,9,'#ff3b5c'],[7,9,'#ff3b5c']]
+      .forEach(([x,y,c])=>cell(g,ox+x*s,oy+(y+(cleared?drop:0))*s,s,c));
     for(const r of [9,10,11]){ if(cleared&&r===11) continue; const y=r+(cleared?drop:0);
       rows[r].forEach((v,x)=>{ if(v) cell(g,ox+x*s,oy+y*s,s,cols[r][x]||cols[r][0]); }); }
     const px=t<700?4:t<950?3:2, fall=Math.max(0,Math.min(11,Math.floor(span(t,250,1550)*12)));
@@ -319,7 +322,8 @@ const PREVIEWS = {
     const N=8, s=Math.min(W/N,H/(N+3.2))*.92, ox=(W-N*s)/2, oy=(H-(N+3.2)*s)/2;
     for(let y=0;y<N;y++) for(let x=0;x<N;x++) hole(g,ox+x*s,oy+y*s,s);
     const filled=[[0,4,'#ff3b5c'],[1,4,'#ff8a1f'],[5,4,'#3b6cff'],[6,4,'#d946ef'],[7,4,'#ffd21f'],[1,5,'#1fd4f2'],[2,5,'#1fd4f2'],[6,5,'#ff8a1f'],
-      [0,6,'#d946ef'],[3,6,'#2ee07a'],[4,6,'#2ee07a'],[7,6,'#3b6cff'],[5,2,'#ffd21f'],[6,2,'#ffd21f'],[2,1,'#ff3b5c']];
+      [0,6,'#d946ef'],[3,6,'#2ee07a'],[4,6,'#2ee07a'],[7,6,'#3b6cff'],[5,2,'#ffd21f'],[6,2,'#ffd21f'],[2,1,'#ff3b5c'],
+      [0,0,'#3b6cff'],[1,0,'#3b6cff'],[7,0,'#2ee07a'],[7,1,'#2ee07a'],[0,2,'#d946ef'],[0,3,'#d946ef'],[7,3,'#ff8a1f'],[0,7,'#1fd4f2'],[1,7,'#1fd4f2'],[2,7,'#ffd21f'],[5,7,'#ff3b5c'],[6,7,'#ff3b5c'],[7,7,'#ff3b5c']];
     const placed=t>1500, cleared=t>1850;
     filled.forEach(([x,y,c])=>{ if(!(cleared&&y===4)) cell(g,ox+x*s,oy+y*s,s,c); });
     const tray=oy+(N+.9)*s, ts=s*.6, slots=[ox+N*s*.17,ox+N*s*.5,ox+N*s*.83];
@@ -348,7 +352,7 @@ const PREVIEWS = {
     const i=Math.min(2,Math.floor(t/1100)), T=t-i*1100, [dir,tiles,spawn]=SW[i];
     const slide=ease(span(T,250,450)), popK=T>450?1+.2*Math.exp(-(T-450)/90)*Math.cos((T-450)/40):1;
     const at=(x,y)=>[ox+gp+x*(s+gp),oy+gp+y*(s+gp)];
-    const tile=(v,x,y,sc=1,a=1)=>{ const [px,py]=at(x,y);
+    const tile=(n,x,y,sc=1,a=1)=>{ const [px,py]=at(x,y), v=n*4;   // drawn four times bigger, so the tiles are colourful
       if(MK.arcade){ cell(g,px,py,s,TC[v]||'#f6f7ff',.62*a,sc); words(g,String(v),px+s/2,py+s/2+s*.03,s*(v>=10?.34:.42)*sc,'#fff',a); }
       else LOOK.tile(g,v,px,py,s,sc,sc,a); };
     for(const [v,fx,fy,tx,ty,after] of tiles){ if(after===0&&slide>=1) continue;
