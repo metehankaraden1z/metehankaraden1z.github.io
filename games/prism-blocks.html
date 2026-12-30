@@ -333,8 +333,10 @@ function tryDrop(rows,si,ox,oy){
   let holes=0, filled=0;                                                   // single cells walled in on all four sides
   for(let y=0;y<N;y++){ const r=out[y]; filled+=bits(r);
     holes+=bits(~r & ((r<<1)|1) & ((r>>1)|128) & (y?out[y-1]:255) & (y<N-1?out[y+1]:255) & 255); }
-  const v = lines*30 + lines*lines*10 + (filled?0:90) + (open?touch/open:1)*22 + progress*11 + sh.n*2.2 - holes*9;
-  return { rows:out, lines, holes, filled, v };
+  let edges=0;                                                              // filled cells beside empty ones: a measure of mess
+  for(let y=0;y<N;y++){ edges+=bits((out[y]^(out[y]>>1))&127); if(y) edges+=bits(out[y]^out[y-1]); }
+  const v = lines*30 + lines*lines*10 + (filled?0:90) + (open?touch/open:1)*22 + progress*11 + sh.n*2.2 - holes*9 - edges*1.6;
+  return { rows:out, lines, holes, filled, edges, v };
 }
 function bestDrop(rows,si){
   const sh=SHAPES[si]; let best=null;
@@ -354,7 +356,7 @@ function buildTray(rows,h){
     fit.forEach(o=>{ const s=SHAPES[o.si]; o.p=s.w*(picks.includes(o.si)?.3:1)*(help?Math.exp((o.d.v-top)/6):1); });
     last=weighted(fit); picks.push(last.si); rows=last.d.rows; lines+=last.d.lines; if(last.d.lines) clears++; if(last.d.lines>1) multi+=last.d.lines; if(!last.d.filled) multi+=4;
   }
-  return { picks, q: lines*8 + clears*3 + multi*14 + (64-last.d.filled)*.4 - last.d.holes*4 };
+  return { picks, q: lines*8 + clears*3 + multi*14 + (64-last.d.filled)*.4 - last.d.holes*4 - last.d.edges*1.2 };
 }
 function deal(){
   const h=helpfulness(), rows=board.map(r=>r.reduce((m,v,x)=>v?m|1<<x:m,0));
