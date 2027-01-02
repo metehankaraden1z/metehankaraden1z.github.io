@@ -562,7 +562,7 @@ function renderSplash(){
     sfc.globalAlpha=(1-p)*.9; sfc.strokeStyle=r.c; sfc.lineWidth=Math.max(1,10*(1-p));
     sfc.save(); sfc.translate(r.x,r.y); sfc.rotate(Math.PI/4*e*.5); LOOK.ring(sfc,R); sfc.restore(); }
   for(const p of sparks){ const a=1-p.life/p.max;
-    if(MK.arcade){ sfc.globalAlpha=a*.45; sfc.strokeStyle=p.c; sfc.lineWidth=p.s*.5; sfc.beginPath(); sfc.moveTo(p.lx-(p.x-p.lx)*1.5,p.ly-(p.y-p.ly)*1.5); sfc.lineTo(p.x,p.y); sfc.stroke(); }
+    if(MK.led){ sfc.globalAlpha=a*.45; sfc.strokeStyle=p.c; sfc.lineWidth=p.s*.5; sfc.beginPath(); sfc.moveTo(p.lx-(p.x-p.lx)*1.5,p.ly-(p.y-p.ly)*1.5); sfc.lineTo(p.x,p.y); sfc.stroke(); }
     sfc.globalAlpha=Math.min(1,a*1.4); sfc.fillStyle=p.c; sfc.save(); sfc.translate(p.x,p.y); sfc.rotate(p.rot); const s=p.s*(.55+a*.45); LOOK.bit(sfc,s); sfc.restore(); }
   sfc.restore(); sfc.globalAlpha=1;
 }

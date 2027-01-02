@@ -82,19 +82,8 @@ button{font-family:inherit}
 @media (max-width:560px){ .wide canvas{width:72px;height:54px} .apk-ico{width:72px;height:54px} }
 /* look switch in the corner, like a light / dark switch */
 .app{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
-.skin{position:fixed;z-index:12;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;padding:4px;gap:4px;
   background:rgba(13,16,40,.86);border:1px solid var(--line);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.skin button{display:flex;align-items:center;gap:6px;height:40px;padding:0 12px;border:0;background:transparent;color:var(--muted);font:700 13px/1 var(--f-body);cursor:pointer;transition:background-color .175s,color .175s}
-.skin button:hover{color:var(--ink);background:rgba(255,255,255,.06)}
-.skin button[aria-checked="true"]{background:var(--ink);color:#06071a}
-.skin svg{width:16px;height:16px;fill:currentColor;stroke:none}
-.skin button:focus-visible{outline:2px solid var(--c-i);outline-offset:2px}
-html[data-skin="arcade"] .skin{border-color:var(--line);box-shadow:0 0 16px rgba(34,227,232,.2)}
-html[data-skin="arcade"] .skin button{font-family:"Silkscreen",monospace;font-size:11px}
-html[data-skin="arcade"] .skin button[aria-checked="true"]{background:#22e3e8;color:#03070b;box-shadow:0 0 12px rgba(34,227,232,.6)}
-html[data-skin="arcade"] .game .kind,html[data-skin="arcade"] .game .ctl{font-family:"VT323",monospace;font-size:16px}
-html[data-skin="arcade"] .game .name{color:var(--c)}
-@media (prefers-reduced-motion:reduce){ .game,.skin button{transition:none} .game:hover,.game:active{transform:none} }
+@media (prefers-reduced-motion:reduce){ .game{transition:none} .game:hover,.game:active{transform:none} }
 .game:focus-visible,.icon-btn:focus-visible,.wide:focus-visible,.tog:focus-visible,.btn:focus-visible{outline:2px solid var(--c-i);outline-offset:3px}
 .wide{width:min(100%,720px);display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;text-align:left;color:var(--ink);background:var(--panel);border:1px solid var(--line);padding:12px 14px;cursor:pointer;box-sizing:border-box}
 .wide:hover{border-color:var(--c-o)}
@@ -202,7 +191,7 @@ html[data-skin="arcade"] .game .name{color:var(--c)}
 
   <a class="wide apk" id="apkLink" href="MKGames.apk" download="MKGames.apk">
     <span class="apk-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span>
-    <div><div class="name">Android app</div><div class="tag">All four games on your phone, offline. Both looks, the same saves. APK, 0.2 MB.</div></div>
+    <div><div class="name">Android app</div><div class="tag">All four games on your phone, offline. APK, 0.2 MB.</div></div>
     <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
   </a>
 
@@ -211,11 +200,6 @@ html[data-skin="arcade"] .game .name{color:var(--c)}
     <a class="site-link" href="https://metehankaradeniz.com/" target="_blank" rel="noopener"><svg class="mk" viewBox="186 218 708 644" aria-hidden="true"><path id="markPathLink"/><polygon points="521.125,862 521.125,518 631.625,518 631.625,665 754.125,518 891.125,518 767.625,659.5 893.625,862 763.125,862 690.125,733.5 631.625,790 631.625,862"/></svg>metehankaradeniz.com</a>
   </footer>
 </main>
-
-<div class="skin" role="radiogroup" aria-label="Look">
-  <button type="button" role="radio" data-skin="classic" aria-checked="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg><span>Classic</span></button>
-  <button type="button" role="radio" data-skin="arcade" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="leds"><circle cx="6" cy="6" r="1.6"/><circle cx="12" cy="6" r="1.6"/><circle cx="18" cy="6" r="1.6"/><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/><circle cx="6" cy="18" r="1.6"/><circle cx="12" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></g></svg><span>Arcade</span></button>
-</div>
 
 <div class="sheet" id="settings" hidden>
   <div class="box">
@@ -248,8 +232,8 @@ html[data-skin="arcade"] .game .name{color:var(--c)}
 </div>
 
 <canvas class="splash" id="splashFront" aria-hidden="true"></canvas>
-<script src="shared/mk-core.js"></script>
 <script src="shared/arcade.js"></script>
+<script src="shared/mk-core.js"></script>
 <script>
 (() => {
 const M_PATH = document.querySelector('#intro .m path').getAttribute('d');
@@ -276,13 +260,13 @@ else {
 
 /* ---------- previews: a short loop of each game, showing what you do in it ---------- */
 // drawing helpers follow the look: joined flat blocks in Classic, LED cells in Arcade
-function cell(g,x,y,s,col,a=1,sc=1){ if(a<=0) return; if(MK.arcade) return arcadeCell(g,col,x,y,s,a,sc);
+function cell(g,x,y,s,col,a=1,sc=1){ if(a<=0) return; if(MK.led) return arcadeCell(g,col,x,y,s,a,sc);
   LOOK.cell(g,col,x,y,s,a,sc,sc); }
-function hole(g,x,y,s){ if(MK.arcade) return arcadeEmpty(g,x,y,s); LOOK.empty(g,x,y,s); }
-function box(g,x,y,w,h){ if(MK.arcade) return arcadeFrame(g,x,y,w,h); }
-const FACE=()=>MK.arcade?'Silkscreen, monospace':'Gabarito, system-ui, sans-serif';
+function hole(g,x,y,s){ if(MK.led) return arcadeEmpty(g,x,y,s); LOOK.empty(g,x,y,s); }
+function box(g,x,y,w,h){ if(MK.led) return arcadeFrame(g,x,y,w,h); }
+const FACE=()=>MK.led?'Silkscreen, monospace':'Gabarito, system-ui, sans-serif';
 function words(g,text,x,y,size,col,a=1){ LOOK.flush(g); col=LOOK.tint(col); g.globalAlpha=Math.max(0,a); g.font=`900 ${size}px ${FACE()}`; g.textAlign='center'; g.textBaseline='middle';
-  g.lineWidth=size*.22; g.strokeStyle=MK.arcade?'#06071a':LOOK.board; g.strokeText(text,x,y); g.fillStyle=col; g.fillText(text,x,y); g.globalAlpha=1; }
+  g.lineWidth=size*.22; g.strokeStyle=MK.led?'#06071a':LOOK.board; g.strokeText(text,x,y); g.fillStyle=col; g.fillText(text,x,y); g.globalAlpha=1; }
 function flashRow(g,x,y,w,h,a){ if(a<=0) return; LOOK.flush(g); g.globalAlpha=a*.9; g.fillStyle='#fff'; g.fillRect(x,y,w,h); g.globalAlpha=1; }
 function finger(g,x,y,r,down){   // a fingertip: a soft disc, with a ring while pressing
   LOOK.flush(g);
@@ -303,7 +287,7 @@ const PREVIEWS = {
   drop:{ loop:3400, still:1650, draw(g,W,H,t){
     const C=8, R=12, s=Math.min(W/C,H/R)*.92, ox=(W-C*s)/2, oy=(H-R*s)/2;
     box(g,ox-3,oy-3,C*s+6,R*s+6);
-    if(!MK.arcade) LOOK.field(g,ox,oy,C,R,s);
+    if(!MK.led) LOOK.field(g,ox,oy,C,R,s);
     const rows={9:[1,0,0,0,0,0,0,0],10:[1,1,0,0,0,0,0,1],11:[1,1,0,0,0,0,1,1]};
     const cols={9:['#3b6cff'],10:['#ff8a1f','#ffd21f','','','','','','#2ee07a'],11:['#d946ef','#ff3b5c','','','','','#1fd4f2','#3b6cff']};
     const cleared=t>1900, drop=ease(span(t,1900,2150));
@@ -353,7 +337,7 @@ const PREVIEWS = {
     const slide=ease(span(T,250,450)), popK=T>450?1+.2*Math.exp(-(T-450)/90)*Math.cos((T-450)/40):1;
     const at=(x,y)=>[ox+gp+x*(s+gp),oy+gp+y*(s+gp)];
     const tile=(n,x,y,sc=1,a=1)=>{ const [px,py]=at(x,y), v=n*4;   // drawn four times bigger, so the tiles are colourful
-      if(MK.arcade){ cell(g,px,py,s,TC[v]||'#f6f7ff',.62*a,sc); words(g,String(v),px+s/2,py+s/2+s*.03,s*(v>=10?.34:.42)*sc,'#fff',a); }
+      if(MK.led){ cell(g,px,py,s,TC[v]||'#f6f7ff',.62*a,sc); words(g,String(v),px+s/2,py+s/2+s*.03,s*(v>=10?.34:.42)*sc,'#fff',a); }
       else LOOK.tile(g,v,px,py,s,sc,sc,a); };
     for(const [v,fx,fy,tx,ty,after] of tiles){ if(after===0&&slide>=1) continue;
       const x=fx+(tx-fx)*slide, y=fy+(ty-fy)*slide; tile(after&&slide>=1?after:v,x,y,after&&slide>=1?popK:1); }
@@ -365,14 +349,14 @@ const PREVIEWS = {
   trail:{ loop:4800, still:2300, draw(g,W,H,t){
     const C=11, R=11, s=Math.min(W/C,H/R)*.92, ox=(W-C*s)/2, oy=(H-R*s)/2;
     box(g,ox-3,oy-3,C*s+6,R*s+6);
-    if(MK.arcade) arcadeField(g,ox,oy,C*s,R*s,s); else LOOK.field(g,ox,oy,C,R,s);
+    if(MK.led) arcadeField(g,ox,oy,C*s,R*s,s); else LOOK.field(g,ox,oy,C,R,s);
     const path=[]; for(let x=2;x<9;x++) path.push([x,2]); for(let y=3;y<9;y++) path.push([8,y]); for(let x=7;x>=2;x--) path.push([x,8]); for(let y=7;y>2;y--) path.push([2,y]);
     const L=path.length, pos=(t/4800)*L, head=Math.floor(pos), frac=pos-head;
     const eatAt=[5,12,19], bands=['#ff3b5c','#ffd21f','#1fd4f2'], eaten=eatAt.filter(e=>head>=e).length;
     const len=3+eaten*2, cols=[]; for(let i=0;i<eaten;i++) cols.push(bands[eaten-1-i],bands[eaten-1-i]); while(cols.length<len) cols.push('#2ee07a');
     eatAt.forEach((e,i)=>{ if(head<e){ const [fx,fy]=path[e], p=1+.12*Math.sin(t/140);
-      if(MK.arcade) arcadeFood(g,ox+(fx+.5)*s,oy+(fy+.5)*s,s*p,bands[i]); else { const w=s*.9*p; LOOK.cell(g,bands[i],ox+(fx+.5)*s-w/2,oy+(fy+.5)*s-w/2,w,1,1,1,'gem'); LOOK.flush(g); } } });
-    if(!MK.arcade){ const S=[]; for(let i=0;i<=len;i++) S.push(path[(head+1-i+L*2)%L].slice()); const h1=S[0], h0=S[1], t1=S[len-1], t0=S[len];   // the head glides out, the tail follows
+      if(MK.led) arcadeFood(g,ox+(fx+.5)*s,oy+(fy+.5)*s,s*p,bands[i]); else { const w=s*.9*p; LOOK.cell(g,bands[i],ox+(fx+.5)*s-w/2,oy+(fy+.5)*s-w/2,w,1,1,1,'gem'); LOOK.flush(g); } } });
+    if(!MK.led){ const S=[]; for(let i=0;i<=len;i++) S.push(path[(head+1-i+L*2)%L].slice()); const h1=S[0], h0=S[1], t1=S[len-1], t0=S[len];   // the head glides out, the tail follows
       S[0]=[h0[0]+(h1[0]-h0[0])*frac,h0[1]+(h1[1]-h0[1])*frac]; S[len]=[t0[0]+(t1[0]-t0[0])*frac,t0[1]+(t1[1]-t0[1])*frac];
       LOOK.snake(g,S,cols,s,ox,oy,{dir:[Math.sign(h1[0]-h0[0]),Math.sign(h1[1]-h0[1])]}); }
     else for(let i=len-1;i>=0;i--){ const a=path[(head-i+L*2)%L], b=path[(head-i+1+L*2)%L], x=a[0]+(b[0]-a[0])*frac, y=a[1]+(b[1]-a[1])*frac, w=s*(i===0?.92:.8);
@@ -384,7 +368,7 @@ const cards=[...document.querySelectorAll('.game')].map(el=>({el, cv:el.querySel
 function drawCard(c,now){
   const r=c.cv.getBoundingClientRect(), w=Math.max(10,r.width), h=Math.max(10,r.height);
   if(c.cv.width!==Math.round(w*dpr)||c.cv.height!==Math.round(h*dpr)){ c.cv.width=Math.round(w*dpr); c.cv.height=Math.round(h*dpr); }
-  const g=c.cv.getContext('2d'), P=PREVIEWS[c.kind]; g.setTransform(dpr,0,0,dpr,0,0); g.fillStyle=MK.arcade?'#06071a':LOOK.board; g.fillRect(0,0,w,h); LOOK.begin();
+  const g=c.cv.getContext('2d'), P=PREVIEWS[c.kind]; g.setTransform(dpr,0,0,dpr,0,0); g.fillStyle=MK.led?'#06071a':LOOK.board; g.fillRect(0,0,w,h); LOOK.begin();
   P.draw(g,w,h,reduce?P.still:((now-c.t0)%P.loop+P.loop)%P.loop); LOOK.end(g);
 }
 // only the cards on screen are animated
@@ -403,12 +387,6 @@ function openGame(c){
 addEventListener('pageshow',()=>{ document.body.style.opacity='1'; refreshStats(); });
 
 /* ---------- look: Classic or Arcade, switched from the corner like a light / dark switch ---------- */
-const skinBtns=[...document.querySelectorAll('.skin button')];
-function syncSkin(){ skinBtns.forEach(b=>b.setAttribute('aria-checked', String(b.dataset.skin===MK.skin))); }
-skinBtns.forEach(b=>b.onclick=()=>{ if(b.dataset.skin===MK.skin) return; audio(); MK.setSkin(b.dataset.skin); syncSkin();
-  tone(b.dataset.skin==='arcade'?520:780,.07,'square',.03); tone(b.dataset.skin==='arcade'?780:520,.09,'square',.03,.07);
-  document.body.style.transition='opacity .16s'; document.body.style.opacity='0'; setTimeout(()=>location.reload(),170); });   // colours and drawing are picked once, as the page loads
-syncSkin(); MK.on(w=>{ if(w==='skin') syncSkin(); });
 
 /* ---------- Android app: offered on the web, hidden inside the app itself ---------- */
 if(MK.inApp) $('apkLink').hidden=true;

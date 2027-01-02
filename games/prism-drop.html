@@ -1112,7 +1112,7 @@ function lock(){
       for(const y of full) for(const t of board[y]){ if(isGem(t)) g++; const T=U(t); if(stage.kind==='colors'&&stage.want[T]){ collected[T]=(collected[T]||0)+1; bumped.add(T); } }
       if(g&&stage.kind==='gems'){ gemsGot+=g; bumped.add('gem'); sfx.gem(); }
       renderGoal(bumped); }
-    splash(full,n); buzz(n); land=null; bgChange();
+    splash(full,n); buzz(n); land=null; bgChange(); if(n===4) ARCADE.next();
     clearing={rows:full,t:0}; piece=null; sfx.clear(n);
     if(n===4){ flash=1; shake=Math.max(shake,16); } else shake=Math.max(shake,3+n*2);
   } else { sfx.lock(); spawn(); }
@@ -1186,7 +1186,7 @@ function renderSplash(){
     sfc.globalAlpha=(1-p)*.9; sfc.strokeStyle=r.c; sfc.lineWidth=Math.max(1,10*(1-p));
     sfc.save(); sfc.translate(r.x,r.y); sfc.rotate(Math.PI/4*e*.5); LOOK.ring(sfc,R); sfc.restore(); }
   for(const p of sparks){ const a=1-p.life/p.max;
-    if(MK.arcade){ sfc.globalAlpha=a*.45; sfc.strokeStyle=p.c; sfc.lineWidth=p.s*.5; sfc.beginPath(); sfc.moveTo(p.lx-(p.x-p.lx)*1.5,p.ly-(p.y-p.ly)*1.5); sfc.lineTo(p.x,p.y); sfc.stroke(); }
+    if(MK.led){ sfc.globalAlpha=a*.45; sfc.strokeStyle=p.c; sfc.lineWidth=p.s*.5; sfc.beginPath(); sfc.moveTo(p.lx-(p.x-p.lx)*1.5,p.ly-(p.y-p.ly)*1.5); sfc.lineTo(p.x,p.y); sfc.stroke(); }
     sfc.globalAlpha=Math.min(1,a*1.4); sfc.fillStyle=p.c; sfc.save(); sfc.translate(p.x,p.y); sfc.rotate(p.rot); const s=p.s*(.55+a*.45); LOOK.bit(sfc,s); sfc.restore(); }
   sfc.restore(); sfc.globalAlpha=1;
 }
@@ -1556,7 +1556,7 @@ function drawLanded(){                                             // the piece 
 }
 
 function render(){
-  const W=cv.width,H=cv.height; ctx.fillStyle=boardFill; ctx.fillRect(0,0,W,H);
+  const W=cv.width,H=cv.height; ctx.fillStyle=ARCADE.name!=='candy'?LOOK.board:boardFill; ctx.fillRect(0,0,W,H);
   LOOK.field(ctx,0,0,COLS,ROWS-HIDDEN,C);
   if(piece&&state!=='over'){ const xs=ROT[piece.t][piece.r].map(c=>c[0]+piece.x), mn=Math.min(...xs), mx=Math.max(...xs)+1;
     ctx.globalAlpha=.07; ctx.fillStyle=COLORS[piece.t]; ctx.fillRect(mn*C,0,(mx-mn)*C,H); ctx.globalAlpha=1; }
@@ -1579,7 +1579,7 @@ function render(){
     const gy=ghostY(), col=COLORS[piece.t], lw=Math.max(2,Math.round(C*.07)), gk=gemAt(piece);
     if(gy!==piece.y){ ctx.lineWidth=lw; LOOK.begin();
       for(const [cx,cy] of ROT[piece.t][piece.r]){ const Y=gy+cy-HIDDEN; if(Y<0) continue; const px=(piece.x+cx)*C, py=Y*C, s=C-Math.max(1,Math.round(C*.07));
-        if(MK.arcade){ ctx.globalAlpha=.1; ctx.fillStyle=col; ctx.fillRect(px,py,s,s); ctx.globalAlpha=.6; ctx.strokeStyle=col; ctx.strokeRect(px+lw/2,py+lw/2,s-lw,s-lw); } else LOOK.cell(ctx,col,px,py,C,.27); }
+        if(MK.led){ ctx.globalAlpha=.1; ctx.fillStyle=col; ctx.fillRect(px,py,s,s); ctx.globalAlpha=.6; ctx.strokeStyle=col; ctx.strokeRect(px+lw/2,py+lw/2,s-lw,s-lw); } else LOOK.cell(ctx,col,px,py,C,.27); }
       LOOK.end(ctx);
       ctx.globalAlpha=1; }
     const lockFade = grounded()? .7+.3*Math.cos(lockT/LOCK_MS*Math.PI*3) : 1;

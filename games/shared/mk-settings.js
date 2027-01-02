@@ -1,4 +1,4 @@
-/* MK Games shared settings: the skin (classic or arcade) and the music and sound volume.
+/* MK Games shared settings: the skin and the music and sound volume.
    Loaded in <head> before anything else, so the skin is in place before the first paint.
    Every game reads the same saves whichever skin is on: the skin only changes how things are drawn. */
 (function () {
@@ -7,12 +7,11 @@
   const level = v => { v = +v; return isFinite(v) ? Math.max(0, Math.min(1, v)) : 0.8; };
   const subs = [];
   const MK = window.MK = {
-    skin: get('mk-skin', 'classic') === 'arcade' ? 'arcade' : 'classic',
-    get arcade() { return this.skin === 'arcade'; },
+    skin: 'arcade',          // one look: its material changes with the game (see arcade.js)
+    arcade: true,
     musicVol: level(get('mk-music-vol', 0.8)),
     sfxVol: level(get('mk-sfx-vol', 0.8)),
     get inApp() { return !!window.PrismNative; },
-    setSkin(s) { MK.skin = s === 'arcade' ? 'arcade' : 'classic'; put('mk-skin', MK.skin); document.documentElement.dataset.skin = MK.skin; emit('skin'); },
     setVol(kind, v) { v = level(v); if (kind === 'music') { MK.musicVol = v; put('mk-music-vol', v); } else { MK.sfxVol = v; put('mk-sfx-vol', v); } emit(kind); },
     on(fn) { subs.push(fn); }
   };
@@ -39,8 +38,6 @@
   // coming back to a page (Back button): pick up a skin or volume changed on another page
   addEventListener('pageshow', e => {
     if (!e.persisted) return;
-    const s = get('mk-skin', 'classic') === 'arcade' ? 'arcade' : 'classic';
-    if (s !== MK.skin) { location.reload(); return; }
     MK.musicVol = level(get('mk-music-vol', 0.8)); MK.sfxVol = level(get('mk-sfx-vol', 0.8)); emit('music');
   });
 })();

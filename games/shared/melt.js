@@ -4,18 +4,26 @@
    - The snake is one continuous body: square turns, no lines, colours that flow into each other.
    Only drawing and colour live here. Rules, scores and saves are the plain edition's own. */
 const LOOK = (() => {
-const colors={ I:'#4fd1ff', J:'#6d8bff', L:'#ff9a3d', O:'#ffc83d', S:'#63e08a', T:'#c98bff', Z:'#ff5d73', G:'#8b95d8' };
+const arcadeOn=!!(window.MK&&MK.arcade);
+// arcade keeps one set of piece colours in saves and logic; each style paints them its own way
+const ARCKEYS={ I:'#1fd4f2', J:'#3b6cff', L:'#ff8a1f', O:'#ffd21f', S:'#2ee07a', T:'#d946ef', Z:'#ff3b5c', G:'#2c2c36' };
+const candy={ I:'#4fd1ff', J:'#6d8bff', L:'#ff9a3d', O:'#ffc83d', S:'#63e08a', T:'#c98bff', Z:'#ff5d73', G:'#8b95d8' };
+const colors=candy;
 const bg=['#2b3a8c','#33378c','#28468a','#3a348a','#27418f','#34308a'];
 const board='#1d2766', HOLE='#27337a', EDGE='#151d55', INK='#141b4d', FONT='Gabarito', root=document.documentElement;
-const arcadeOn=!!(window.MK&&MK.arcade);
-if(arcadeOn){ const l=document.getElementById('meltCss'); if(l) l.disabled=true; }
-else for(const k of 'IJLOSTZ') root.style.setProperty('--c-'+k.toLowerCase(),colors[k]);
-if(!arcadeOn) root.style.setProperty('--base',bg[0]);
+if(!arcadeOn) for(const k of 'IJLOSTZ') root.style.setProperty('--c-'+k.toLowerCase(),colors[k]);
+root.style.setProperty('--base',bg[0]);
 root.dataset.game=(location.pathname.match(/prism-(\w+)/)||[,'home'])[1];
 
 /* saved games can hold the plain edition's neon colours; show them in this palette */
 const KEY={'#1fd4f2':'I','#3b6cff':'J','#ff8a1f':'L','#ffd21f':'O','#2ee07a':'S','#d946ef':'T','#ff3b5c':'Z'};
+for(const k in candy){ KEY[candy[k]]=k; KEY[ARCKEYS[k]]=k; }
 const tint=c=>KEY[c]?colors[KEY[c]]:c;
+const INDEX={}; [...'IJLOSTZG'].forEach((k,i)=>{ INDEX[candy[k]||'#8b95d8']=i; });
+const paint=c=>arcadeOn&&INDEX[c]!==undefined?ARCADE.col(INDEX[c]):c;        // the colour as this style shows it
+// the candy style keeps the base drawing of boards and tiles; the other styles bring their own
+const styled=()=>arcadeOn&&ARCADE.name!=='candy';
+const lit=c=>{ const n=parseInt(c.slice(1),16); return (n>>16)*.3+((n>>8)&255)*.59+(n&255)*.11>112; };
 
 const rgbCache=new Map();
 function rgb(c){ let v=rgbCache.get(c); if(!v){ const n=parseInt(tint(c).slice(1),16); v=[n>>16,(n>>8)&255,n&255]; rgbCache.set(c,v); } return v; }
@@ -28,6 +36,7 @@ const shadeCache=new Map();
 function shade(c){ let v=shadeCache.get(c); if(!v){ v=mixCss(rgb(c),[0,0,0],.3); shadeCache.set(c,v); } return v; }
 function gem(g,x,y,s,c){ const q=s*.4, i=s*.17, m=s/2; g.fillStyle='#fff'; g.beginPath(); rr(g,x+m-q/2,y+m-q/2-s*.06,q,q,s*.09); g.fill(); g.fillStyle=c; g.beginPath(); rr(g,x+m-i/2,y+m-i/2-s*.06,i,i,s*.04); g.fill(); }
 function brick(g,c,x,y,w,h){
+  if(arcadeOn) return ARCADE.brick(g,c,x,y,w,h);
   const u=Math.min(w,h), r=u*.2, lip=u*.15;
   g.fillStyle=shade(c); g.beginPath(); rr(g,x,y,w,h,r); g.fill();
   g.fillStyle=c; g.beginPath(); rr(g,x,y,w,h-lip,r); g.fill();
@@ -35,7 +44,7 @@ function brick(g,c,x,y,w,h){
 }
 function single(g,c,x,y,size,alpha,sx,sy,opt){
   if(!(size>0)||alpha<=0||sx<=0||sy<=0) return; const w=size*.94*sx, h=size*.94*sy;
-  g.globalAlpha=alpha; brick(g,c,x+(size-w)/2,y+(size-h)/2,w,h);
+  c=paint(c); g.globalAlpha=alpha; brick(g,c,x+(size-w)/2,y+(size-h)/2,w,h);
   if(opt==='gem') gem(g,x+size*(1-sx)/2,y+size*(1-sy)/2,size*Math.min(sx,sy),c); g.globalAlpha=1;
 }
 // between begin and end, work queued with after() waits until every block is down
@@ -46,10 +55,10 @@ function end(g){ if(!later) return; const run=later; later=null; run.forEach(f=>
 function flush(g){ end(g); begin(); }
 
 /* ---------- boards ---------- */
-function empty(g,x,y,size){ const a=size*.04; g.fillStyle=HOLE; g.beginPath(); rr(g,x+a,y+a,size-2*a,size-2*a,size*.14); g.fill(); }
+function empty(g,x,y,size){ if(styled()) return ARCADE.slot(g,x+size*.04,y+size*.04,size*.92,size*.12); const a=size*.04; g.fillStyle=HOLE; g.beginPath(); rr(g,x+a,y+a,size-2*a,size-2*a,size*.14); g.fill(); }
 function field(g,x,y,cols,rows,s){ for(let j=0;j<rows;j++) for(let i=0;i<cols;i++) empty(g,x+i*s,y+j*s,s); }
-function slot(g,x,y,size){ g.fillStyle=HOLE; g.beginPath(); rr(g,x,y,size,size,size*.15); g.fill(); }
-function drawBoard(g,x,y,w,h,hot){ g.fillStyle=EDGE; g.beginPath(); rr(g,x,y+5,w,h,12); g.fill();
+function slot(g,x,y,size){ if(styled()) return ARCADE.slot(g,x,y,size,size*.13); g.fillStyle=HOLE; g.beginPath(); rr(g,x,y,size,size,size*.15); g.fill(); }
+function drawBoard(g,x,y,w,h,hot){ if(styled()) return ARCADE.drawBoard(g,x,y,w,h,hot); g.fillStyle=EDGE; g.beginPath(); rr(g,x,y+5,w,h,12); g.fill();
   g.fillStyle=boardFill; g.beginPath(); rr(g,x,y,w,h,12); g.fill();
   if(hot>0){ g.globalAlpha=hot; g.strokeStyle=colors.I; g.lineWidth=3; g.stroke(); g.globalAlpha=1; } }
 
@@ -57,7 +66,10 @@ function drawBoard(g,x,y,w,h,hot){ g.fillStyle=EDGE; g.beginPath(); rr(g,x,y+5,w
 const TILES={ 2:['#e8ebff',INK], 4:[colors.I,INK], 8:[colors.S,INK], 16:[colors.O,INK], 32:[colors.L,INK], 64:[colors.Z,INK], 128:[colors.T,INK], 256:[colors.J,INK], 512:['#ff8fd0',INK], 1024:['#7ff0d8',INK], 2048:['#fff3b0',INK] };
 const tileCol=v=>TILES[v]||TILES[2048];
 function tile(g,v,x,y,size,sx=1,sy=1,alpha=1){
-  const [b,f]=tileCol(v), w=size*sx, h=size*sy, n=String(v).length, fs=size*(n<=2?.48:n===3?.38:n===4?.3:.24)*Math.min(sx,sy);
+  let [b,f]=tileCol(v);
+  if(!styled()) b=paint(b);
+  else { b=ARCADE.col([0,4,3,2,6,5,1][(Math.log2(v)-1)%7]); f=lit(b)?ARCADE.style.ink:'#ffffff'; }
+  const w=size*sx, h=size*sy, n=String(v).length, fs=size*(n<=2?.48:n===3?.38:n===4?.3:.24)*Math.min(sx,sy);
   if(w<=0||h<=0) return;
   g.globalAlpha=alpha; brick(g,b,x+(size-w)/2,y+(size-h)/2,w,h);
   g.fillStyle=f; g.font=`900 ${fs}px ${FONT}, system-ui, sans-serif`; g.textAlign='center'; g.textBaseline='middle'; g.fillText(String(v),x+size/2,y+size/2-size*.05); g.globalAlpha=1;
@@ -74,7 +86,7 @@ function body(g,P,cols,s,ox,oy,o){
   const D=[0]; for(let i=1;i<P.length;i++){ const d=Math.abs(P[i][0]-P[i-1][0])+Math.abs(P[i][1]-P[i-1][1]); D.push(D[i-1]+(d>1.01?1:d)); }
   const L=D[D.length-1], size=o.size===undefined?1:o.size, fade=o.fade||0, dark=[32,31,35], warn=o.warn||0;   // warn: 0 to 1, how far the body flashes to white
   if(size<=0) return;
-  const pick=i=>rgb(cols[Math.max(0,Math.min(cols.length-1,i))]);
+  const pick=i=>rgb(paint(tint(cols[Math.max(0,Math.min(cols.length-1,i))])));
   const colAt=d=>{ const x=d+.5, i=Math.floor(x), f=x-i, Z=.4;     // hold the colour in mid-cell, blend around the border
     let a=pick(i), b=a, k=0; if(f>1-Z){ b=pick(i+1); k=(f-1+Z)/(2*Z); } else if(f<Z){ a=pick(i-1); b=pick(i); k=(f+Z)/(2*Z); }
     k=k*k*(3-2*k); const m=[0,1,2].map(q=>(a[q]+(b[q]-a[q])*k)*(1-(o.shade||0))); return mixCss(m.map((v,q)=>v+(dark[q]-v)*fade),[255,255,255],warn); };
@@ -120,26 +132,13 @@ function snakePath(S,prev,f){
   return P;
 }
 
-function bit(g,s){ g.beginPath(); rr(g,-s/2,-s/2,s,s,s*.2); g.fill(); }
+function bit(g,s){ if(arcadeOn) g.fillStyle=paint(g.fillStyle); g.beginPath(); rr(g,-s/2,-s/2,s,s,s*.2); g.fill(); }
 function ring(g,R){ g.beginPath(); rr(g,-R,-R*.6,R*2,R*1.2,R*.15); g.stroke(); }
 function fontsReady(cb){ if(document.fonts) document.fonts.load(`900 40px ${FONT}`,'0123456789').catch(()=>{}).then(()=>cb&&cb()); }
 
-/* ---------- Arcade: the same calls, drawn as LEDs by arcade.js ---------- */
-const neon={ I:'#1fd4f2', J:'#3b6cff', L:'#ff8a1f', O:'#ffd21f', S:'#2ee07a', T:'#d946ef', Z:'#ff3b5c', G:'#2c2c36' };
-const BACK={}; for(const k in colors) BACK[colors[k]]=neon[k];
-const NTILE={ 2:['#2b3150','#f4f4f6'], 4:['#3a4270','#f4f4f6'], 8:['#1fd4f2','#06121a'], 16:['#3b6cff','#f4f4f6'], 32:['#2ee07a','#06140c'], 64:['#ffd21f','#1a1400'], 128:['#ff8a1f','#1a0b00'], 256:['#ff3b5c','#f4f4f6'], 512:['#d946ef','#f4f4f6'], 1024:['#8b5cf6','#f4f4f6'], 2048:['#f6f7ff','#0e1230'] };
-const none=()=>{};
-if(arcadeOn) return { colors:neon, list:[...'IJLOSTZ'].map(k=>neon[k]), bg:['#11142a','#1e1131','#0d2229','#2a1222','#10251b','#271a0d','#0f1b35','#24102c'],
-  board:'#05060c', dark:.5, emptyColor:'#10121c', num:'#3a3e52', glow:'', clear:'255,255,255', font:'Silkscreen', tint:c=>BACK[c]||c,
-  cell(g,c,x,y,s,a=1,sx=1,sy=sx,opt=''){ arcadeCell(g,c,x,y,s,a,sx,sy); if(opt==='gem') arcadeGem(g,x,y,s,a*Math.min(sx,sy)); },
-  begin:none, end:none, flush:none, after:fn=>fn(), empty:(g,x,y,s)=>arcadeEmpty(g,x,y,s), slot:(g,x,y,s)=>arcadeEmpty(g,x,y,s),
-  field:(g,x,y,cols,rows,s)=>arcadeField(g,x,y,cols*s,rows*s,s),
-  drawBoard(g,x,y,w,h,hot){ g.fillStyle=boardFill; g.fillRect(x,y,w,h); arcadeFrame(g,x,y,w,h,hot?neon.I:ARC_TINT,hot||1); },
-  tileCol:v=>NTILE[v]||NTILE[2048],
-  bit:(g,s)=>g.fillRect(-s/2,-s/2,s,s), ring:(g,R)=>g.strokeRect(-R,-R*.55,R*2,R*1.1),
-  fontsReady(cb){ if(document.fonts) document.fonts.ready.then(cb); } };
-
-return { colors, tint, dark:.78, field, list:[...'IJLOSTZ'].map(k=>colors[k]), bg, board, emptyColor:HOLE, num:'#8b95d8', glow:'#5563c8', clear:'255,255,255', font:FONT,
+return { colors, tint, dark:.78, field, list:[...'IJLOSTZ'].map(k=>colors[k]), bg, clear:'255,255,255', font:FONT,
+  get board(){ return styled()?ARCADE.style.well:board; }, get emptyColor(){ return styled()?ARCADE.style.slot:HOLE; },
+  get num(){ return styled()?ARCADE.style.num:'#8b95d8'; }, get glow(){ return styled()?ARCADE.style.glow:'#5563c8'; },
   cell, begin, end, flush, after, empty, slot, drawBoard, tile, tileCol, snake, snakePath, bit, ring, fontsReady };
 })();
 

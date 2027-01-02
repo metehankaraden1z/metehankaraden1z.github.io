@@ -157,8 +157,8 @@ button{font-family:inherit}
 </section>
 
 <canvas class="splash" id="splashFront" aria-hidden="true"></canvas>
-<script src="shared/mk-core.js"></script>
 <script src="shared/arcade.js"></script>
+<script src="shared/mk-core.js"></script>
 <script>
 (() => {
 const N = 4, SPAWN_DELAY = 110;
@@ -218,9 +218,11 @@ function move(dir){
   const board=grid;
   setTimeout(()=>{
     if(grid!==board) return;                        // restarted during the slide
+    const top=Math.max(...tiles.map(t=>t.v));
     for(const [t,o] of merges){ o.v*=2; o.vs=9; gained+=o.v; maxMerged=Math.max(maxMerged,o.v); tiles=tiles.filter(k=>k!==t); mergeFx(o); }
     if(FEEL.beat(score,score+gained,best)) popup('New best',(score+gained).toLocaleString(),LOOK.colors.O);
     score+=gained; if(gained){ sfx.merge(maxMerged); gain(gained); }
+    if(maxMerged>=32&&maxMerged>top) ARCADE.next();      // a new biggest number on the board
     if(maxMerged>=128){ bgChange(); buzz(Math.min(4,Math.log2(maxMerged)-6)); sfx.big(maxMerged); }
     else if(merges.length>=2) buzz(1);
     if(maxMerged>bestTile){ bestTile=maxMerged; store.set('merge-tile',bestTile); }
@@ -317,9 +319,8 @@ function tileSprite(v,px){
     return {c,pad};
   });
 }
-document.fonts&&document.fonts.ready.then(()=>{ for(const k of [...ARC.cache.keys()]) if(k.startsWith('tile|')) ARC.cache.delete(k); });   // re-render numbers once the pixel font is in
 function drawTile(g,v,x,y,size,sx=1,sy=1,alpha=1){
-  if(MK.arcade){ const k=arcScale(g), px=Math.max(8,Math.round(size*k)), s=tileSprite(v,px), u=1/k, w=s.c.width*u, cx=x+size/2, cy=y+size/2;
+  if(MK.led){ const k=arcScale(g), px=Math.max(8,Math.round(size*k)), s=tileSprite(v,px), u=1/k, w=s.c.width*u, cx=x+size/2, cy=y+size/2;
     g.globalAlpha=alpha; g.drawImage(s.c, cx-w*sx/2, cy-w*sy/2, w*sx, w*sy); g.globalAlpha=1; return; }
   LOOK.tile(g,v,x,y,size,sx,sy,alpha);
 }

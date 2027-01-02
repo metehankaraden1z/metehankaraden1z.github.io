@@ -10,10 +10,6 @@
 .mix input[type=range]::-moz-range-thumb{width:18px;height:18px;background:var(--ink,#f4f4f6);border:0;border-radius:0}
 .mix input[type=range]:focus-visible{outline:2px solid var(--ink,#f4f4f6);outline-offset:3px}
 .mix-row:has(.tog[aria-pressed="false"]) input{opacity:.35}
-html[data-skin="arcade"] .mix input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(to right,#22e3e8 var(--v,80%),rgba(34,227,232,.18) var(--v,80%))}
-html[data-skin="arcade"] .mix input[type=range]::-moz-range-track{background:linear-gradient(to right,#22e3e8 var(--v,80%),rgba(34,227,232,.18) var(--v,80%))}
-html[data-skin="arcade"] .mix input[type=range]::-webkit-slider-thumb{background:#22e3e8;box-shadow:0 0 10px #22e3e8}
-html[data-skin="arcade"] .mix input[type=range]::-moz-range-thumb{background:#22e3e8;box-shadow:0 0 10px #22e3e8}
 
 /* Prism Drop: pause button in the corner of the score card */
 .statc{position:relative}
